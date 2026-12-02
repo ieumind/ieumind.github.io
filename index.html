@@ -5443,6 +5443,7 @@ function viewLexTeacher(r){
   let h = `<div class="kpis nk"><div class="kpi"><b>${c("done")}${names.length && !gs ? `<small> / ${rows.length}</small>` : ""}</b><span>제출</span></div><div class="kpi"><b>${c("doing")}</b><span>작성 중</span></div>
     <div class="kpi"><b>${names.length || gs ? c("none") : "–"}</b><span>미시작</span></div><div class="kpi"><b>${rows.filter(x => x.flags).length}</b><span>다시 볼 곳 있는 학생</span></div></div>
     <p class="muted small" style="margin:8px 0">개념어 ${cfg.pick}개 선택${cfg.words.length ? ` · 보기 ${cfg.words.length}개` : " · 학생이 직접 입력"}${cfg.book ? ` · ${esc(cfg.book)}` : ""}. ‘다시 볼 곳’은 글자 비교로 찾은 참고 표시예요. 정의가 교과서와 같은 뜻인지는 직접 확인해 주세요.</p>
+    <div class="row end" style="margin:6px 0"><button class="btn sm" type="button" data-a="export-go" data-id="${esc(r.id)}" data-v="all">${ic("download", "sm")} 전체 학생 결과 내려받기 (CSV)</button></div>
     <div class="nbar"><div class="mfilters">${[["student", "학생별"], ["word", "개념어별"]].map(([k, l]) => `<button type="button" data-a="lex-tview" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join("")}
       <span class="sp"></span>${v === "student" ? [["all", "전체", rows.length], ["done", "제출", c("done")], ["doing", "작성 중", c("doing")], ["none", "미시작", c("none")], ["flag", "다시 볼 곳", rows.filter(x => x.flags).length]].map(([k, l, n]) => `<button type="button" data-a="lex-tf" data-v="${k}" aria-pressed="${f === k}">${l} ${n}</button>`).join("") : ""}</div></div>`;
   if(v === "word"){
@@ -7077,7 +7078,7 @@ function teacherCard(r, p, ps, nav){
    ========================================================= */
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-11-24b";
+const APP_VERSION = "2026-12-02a";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
