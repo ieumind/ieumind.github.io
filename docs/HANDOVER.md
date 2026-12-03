@@ -6,6 +6,10 @@
 
 ---
 
+## 2026-12-03d — 폰 화면 크기: 뷰포트 배율 방식 되돌림
+- 12-03c의 viewport `initial-scale` 방식은 아이폰 홈 화면 앱에서 화면이 좌우로 밀리고 오른쪽이 비었다(사용자 캡처). viewport는 `initial-scale=1`로 고정하고, head 스크립트가 html `zoom`을 적용(폰 기본 0.9 × 저장값, `window.__zoomBase`). 버튼은 새로고침 없이 바로 적용.
+- `html,body{overflow-x:hidden;overscroll-behavior-x:none}` 추가.
+
 ## 2026-12-03c — 폰 화면 크기를 뷰포트 배율로, 좌우 밀림 방지
 - 폰(`min(screen.width,height) <= 500`)은 html zoom 대신 head의 인라인 스크립트가 viewport `initial-scale = 저장값 × 0.9`로 맞춘다(기본 ‘100%’ = 실제 90%). 버튼을 누르면 저장 후 새로고침. 넓은 화면은 html zoom 유지. 저장 키는 `nonjae.zoom2`(이전 값은 무시 → 모두 기본으로).
 - `body{overflow-x:clip}` 추가. 기존 화면에서 가로 넘침 요소는 찾지 못했다(교사·학생 각 활동 화면 폭 점검).
