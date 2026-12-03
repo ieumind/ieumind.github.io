@@ -135,6 +135,10 @@ p{margin:0}
 .side-me .who-n{color:var(--side-fg);font-weight:600}
 .side-me .linkbtn{color:var(--side-muted);font-size:13px;min-height:28px}
 .side-me .linkbtn:hover{color:var(--side-fg)}
+.side-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px var(--sp-3) 0}
+.side-tools .theme{margin:0}
+.zoomset button{width:auto;min-width:36px;padding:0 10px;font-size:15px;font-weight:600;opacity:.85}
+.zoomset #zoomval{font-size:13px;min-width:52px}
 .side .theme{justify-self:start;margin:4px var(--sp-3) 0;background:rgba(255,255,255,.06);border-color:var(--side-line)}
 .side .theme button{color:var(--side-fg)}
 .side .theme button[aria-pressed="true"]{background:var(--side-active);box-shadow:none}
@@ -2268,7 +2272,10 @@ details.help.helpcta > summary:hover{border-color:var(--accent)}
       <nav class="top-r" id="topr" aria-label="주 메뉴"></nav>
       <div class="side-foot">
         <div class="side-me" id="sideme"></div>
+        <div class="side-tools">
         <div class="theme" id="theme" role="group" aria-label="화면 밝기"><button type="button" data-a="theme-set" data-v="light" title="라이트 모드" aria-label="라이트 모드" data-ti="sun"></button><button type="button" data-a="theme-set" data-v="dark" title="다크 모드" aria-label="다크 모드" data-ti="moon"></button></div>
+        <div class="theme zoomset" id="zoomset" role="group" aria-label="화면 크기"><button type="button" data-a="zoom-step" data-v="-1" title="화면 작게" aria-label="화면 작게">−</button><button type="button" data-a="zoom-step" data-v="0" id="zoomval" title="누르면 100%로" aria-label="화면 크기 100%로">100%</button><button type="button" data-a="zoom-step" data-v="1" title="화면 크게" aria-label="화면 크게">+</button></div>
+        </div>
       </div>
     </div>
   </aside>
@@ -3359,6 +3366,15 @@ function applyTheme(v){
 function setTheme(v){ lsSet("nonjae.theme", v); applyTheme(v) }
 document.querySelectorAll("[data-ti]").forEach(el => { el.innerHTML = ic(el.dataset.ti) });   // 처음부터 화면에 있는 버튼의 아이콘
 applyTheme(curTheme());
+/* 화면 크기: 폰에서 너무 크거나 작게 보일 때 직접 맞춘다 (이 기기에만 저장) */
+const ZOOMS = [0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3];
+function curZoom(){ const v = parseFloat(lsGet("nonjae.zoom")); return ZOOMS.includes(v) ? v : 1 }
+function applyZoom(v){
+  document.documentElement.style.zoom = v === 1 ? "" : String(v);
+  const el = document.getElementById("zoomval"); if(el) el.textContent = Math.round(v * 100) + "%";
+}
+function stepZoom(d){ const i = ZOOMS.indexOf(curZoom()); const v = d === 0 ? 1 : ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, i + d))]; lsSet("nonjae.zoom", String(v)); applyZoom(v) }
+applyZoom(curZoom());
 
 async function init(){
   let db = null, user = null;
@@ -7078,7 +7094,7 @@ function teacherCard(r, p, ps, nav){
    ========================================================= */
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-02a";
+const APP_VERSION = "2026-12-03a";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -10591,6 +10607,7 @@ async function act(a, b){
       break;
     }
     case "fb-skip": { const ok = await savePost(r, {feedbackSkipped:true}); if(ok) goNext(r); break }
+    case "zoom-step": stepZoom(+b.dataset.v || 0); return;
     case "theme-set": setTheme(b.dataset.v === "dark" ? "dark" : "light"); return;
     case "to-mlist": document.getElementById("mlist-h")?.scrollIntoView({block:"start", behavior:"instant"}); return;   // 교사 첫 화면 ‘최근 활동’ → 아래 ‘모든 활동’ 목록으로 (화면 이동만)
     case "to-stage": S.work = S.roomId; S.openPost = null; scrollTo(0,0); break;
