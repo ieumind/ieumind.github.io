@@ -2272,7 +2272,7 @@ details.help.helpcta > summary:hover{border-color:var(--accent)}
   <aside class="side" id="side">
     <div class="side-head">
       <button class="brand" data-a="home-top" type="button" aria-label="생각이음 — 처음 화면으로"><img class="brand-logo" src="img/logo.png" width="286" height="358" alt="생각이음"><span class="brand-tag">생각을 잇다, 생각이 자라다</span></button>
-      <div class="side-r"><button class="side-refresh" id="side-refresh" type="button" data-a="app-refresh" aria-label="새로고침" data-ti="refresh"></button><div class="topbar-m" id="topbar-m"></div>
+      <div class="side-r"><button class="side-refresh" id="side-refresh" type="button" data-a="app-refresh" aria-label="새로고침" title="새로고침 (길게 누르면 전체 새로고침)" data-ti="refresh"></button><div class="topbar-m" id="topbar-m"></div>
       <button class="side-tog" id="side-tog" type="button" aria-expanded="false" aria-controls="side-menu" aria-label="메뉴 열기" data-ti="menu-2"></button></div>
     </div>
     <div class="side-menu" id="side-menu">
@@ -7101,9 +7101,32 @@ function teacherCard(r, p, ps, nav){
    - 교사마다 자기 활동·학생 명단·학생 글만 본다. 학생은 코드로 확인된 선생님 반의 활동만 본다
    - 권한은 Supabase 규칙(RLS)이 서버에서 지킨다. 앱의 저장 방식(collection/doc)은 그대로 쓴다.
    ========================================================= */
+/* 🔄 새로고침 버튼: 보던 화면은 그대로 두고 데이터만 다시 받는다. 새 버전이 있을 때만 전체를 다시 불러온다.
+   버튼을 길게 누르면(0.7초) 예전처럼 전체 새로고침 (화면이 꼬였을 때) */
+let REFRESHING = false, REFRESH_LONG = 0;
+async function appRefresh(b){
+  if(REFRESH_LONG && Date.now() - REFRESH_LONG < 1500) return;          // 길게 눌러 전체 새로고침하는 중
+  if(REFRESHING) return; REFRESHING = true; b?.classList.add("spin"); flushForms();
+  try{
+    await checkVersion();
+    if(S.newVer){ toast("새 버전으로 바꿔요…"); const u = new URL(location.href); u.searchParams.set("v", S.newVer); setTimeout(() => location.replace(u.toString()), 300); return }
+    if(S.db?.reload){
+      const cols = ["rooms","posts","replies","treplies","config","courses", ...(isTeacher() ? ["tnotes","ttemplates","attend"] : [])];
+      await Promise.all(cols.map(c => S.db.reload(c)));
+    }
+    render(); toast("새로 불러왔어요.");
+  }catch(e){ toast("새로 불러오지 못했어요. 길게 누르면 전체 새로고침해요.") }
+  finally{ REFRESHING = false; setTimeout(() => b?.classList.remove("spin"), 300) }
+}
+document.addEventListener("pointerdown", e => {
+  const b = e.target.closest?.("#side-refresh"); if(!b) return;
+  const t = setTimeout(() => { REFRESH_LONG = Date.now(); b.classList.add("spin"); flushForms(); toast("전체 새로고침해요…"); setTimeout(() => location.reload(), 300) }, 700);
+  const stop = () => { clearTimeout(t); ["pointerup","pointercancel","pointerleave"].forEach(k => b.removeEventListener(k, stop)) };
+  ["pointerup","pointercancel","pointerleave"].forEach(k => b.addEventListener(k, stop));
+});
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-07c";
+const APP_VERSION = "2026-12-08a";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -10326,7 +10349,7 @@ async function act(a, b){
       const r2 = await SB.from("students").delete().eq("id", b.dataset.id); if(r2.error){ toast("빼지 못했어요."); return }
       toast("명단에서 뺐어요. 이 학생이 쓴 글은 그대로 남아요."); await loadRoster(); break;
     }
-    case "app-refresh": b.classList.add("spin"); flushForms(); setTimeout(() => location.reload(), 150); return;
+    case "app-refresh": appRefresh(b); return;
     case "roster-print": S.modal = {type:"rprint"}; break;
     case "rprint-back": S.modal = {type:"roster"}; break;
     case "rprint-go": window.print(); return;
