@@ -6,6 +6,9 @@
 
 ---
 
+## 2026-12-07a — PC 사이드바: 밝기·화면 크기 버튼을 한 줄로, 아래에 고정
+- 사이드바 폭(240px)에 두 묶음이 안 들어가 두 번째 줄로 넘어가고, 창이 낮거나 브라우저를 확대하면 메뉴 아래로 잘려 안 보였다. 버튼 폭을 줄여 한 줄(☀☾ | − 100% +)로, `.side-foot`을 메뉴 스크롤 안에서 아래에 고정(sticky).
+
 ## 2026-12-03d — 폰 화면 크기: 뷰포트 배율 방식 되돌림
 - 12-03c의 viewport `initial-scale` 방식은 아이폰 홈 화면 앱에서 화면이 좌우로 밀리고 오른쪽이 비었다(사용자 캡처). viewport는 `initial-scale=1`로 고정하고, head 스크립트가 html `zoom`을 적용(폰 기본 0.9 × 저장값, `window.__zoomBase`). 버튼은 새로고침 없이 바로 적용.
 - `html,body{overflow-x:hidden;overscroll-behavior-x:none}` 추가.

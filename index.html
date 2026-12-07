@@ -139,10 +139,11 @@ p{margin:0}
 .side-me .who-n{color:var(--side-fg);font-weight:600}
 .side-me .linkbtn{color:var(--side-muted);font-size:13px;min-height:28px}
 .side-me .linkbtn:hover{color:var(--side-fg)}
-.side-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px var(--sp-3) 0}
-.side-tools .theme{margin:0}
-.zoomset button{width:auto;min-width:36px;padding:0 10px;font-size:15px;font-weight:600;opacity:.85}
-.zoomset #zoomval{font-size:13px;min-width:52px}
+.side-tools{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin:4px 0 0}
+.side .side-tools .theme{margin:0;flex:none}
+.side .side-foot{position:sticky;bottom:calc(-1 * var(--sp-4));background:var(--side-bg);padding-bottom:var(--sp-2)}
+.zoomset button{width:auto;min-width:30px;padding:0 6px;font-size:15px;font-weight:600;opacity:.85}
+.zoomset #zoomval{font-size:12.5px;min-width:44px;font-variant-numeric:tabular-nums}
 .side .theme{justify-self:start;margin:4px var(--sp-3) 0;background:rgba(255,255,255,.06);border-color:var(--side-line)}
 .side .theme button{color:var(--side-fg)}
 .side .theme button[aria-pressed="true"]{background:var(--side-active);box-shadow:none}
@@ -7099,7 +7100,7 @@ function teacherCard(r, p, ps, nav){
    ========================================================= */
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-03d";
+const APP_VERSION = "2026-12-07a";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
