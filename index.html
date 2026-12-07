@@ -1078,6 +1078,7 @@ a.autolink{color:var(--accent);text-decoration:underline;text-underline-offset:2
 .lexrow input[type=number]{width:100%}
 .lexflag{color:#b45309;font-size:13px;margin:4px 0 0;display:flex;gap:6px;align-items:flex-start}
 .lexcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}
+.lexcard > summary{cursor:pointer;user-select:none;-webkit-user-select:none}
 .lexcard h4{margin:0 0 6px;font-size:17px}
 .lexcard dl{margin:0;display:grid;gap:6px;font-size:14px}.lexcard dt{color:var(--muted,#6b7280);font-size:12px}.lexcard dd{margin:0;white-space:pre-wrap}
 .ncard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px;align-content:start}
@@ -5474,14 +5475,14 @@ function viewLexTeacher(r){
     const map = new Map(); rows.forEach(x => (x.p?.lex?.picked || []).forEach(w => { if(!map.has(w)) map.set(w, []); map.get(w).push(x) }));
     const list = [...map.entries()].sort((a, b) => b[1].length - a[1].length || koCmp(a[0], b[0]));
     if(!list.length) return h + `<div class="empty">아직 고른 개념어가 없어요.</div>`;
-    return h + list.map(([w, xs]) => `<details class="lexcard"><summary><b>${esc(w)}</b> <span class="muted small">${xs.length}명이 골랐어요</span></summary>
+    return h + list.map(([w, xs]) => `<details class="lexcard" data-keep="lexw-${esc(r.id)}-${esc(w)}" ${S.advOpen?.[`lexw-${r.id}-${w}`] ? "open" : ""}><summary><b>${esc(w)}</b> <span class="muted small">${xs.length}명이 골랐어요</span></summary>
       ${xs.map(x => { const cd = x.p.lex.cards?.[w] || {}, fl = lexComplete(cd) ? lexFlags(w, cd) : [];
         return `<div style="margin-top:10px"><b class="small">${esc(x.nm)}</b><dl><div><dt>정의</dt><dd>${esc(cd.def || "–")}</dd></div><div><dt>교과서 속 문장${cd.page ? ` (p.${esc(cd.page)})` : ""}</dt><dd>${esc(cd.src || "–")}</dd></div><div><dt>예문</dt><dd>${esc(cd.own || "–")}</dd></div></dl>${fl.map(t => `<p class="lexflag">${ic("alert-triangle", "sm")}<span>${esc(t)}</span></p>`).join("")}</div>` }).join("")}</details>`).join("");
   }
   const list = rows.filter(x => f === "all" || (f === "flag" ? x.flags > 0 : x.st === f));
   if(!names.length && !gs) h += `<p class="notice" style="margin-top:12px">학생 명단을 넣으면 미시작 학생도 함께 보여요.</p>`;
   if(!list.length) return h + `<div class="empty">${rows.length ? "조건에 맞는 학생이 없어요." : "아직 시작한 학생이 없어요."}</div>`;
-  return h + list.map(({nm, p, st, flags, n}) => `<details class="lexcard"><summary><b>${esc(nm)}</b> <span class="chip nchip ${st}">${LBL[st]}</span> <span class="muted small">${n}/${cfg.pick} 완성${flags ? ` · 다시 볼 곳 ${flags}` : ""}${p?.lex?.submittedAt ? ` · ${esc(fmt(p.lex.submittedAt))}` : ""}</span></summary>${st === "none" ? `<p class="muted small">아직 시작하지 않았어요.</p>` : lexDict(r, p, {flags:true})}</details>`).join("");
+  return h + list.map(({nm, p, st, flags, n}) => `<details class="lexcard" data-keep="lexs-${esc(r.id)}-${esc(nm)}" ${S.advOpen?.[`lexs-${r.id}-${nm}`] ? "open" : ""}><summary><b>${esc(nm)}</b> <span class="chip nchip ${st}">${LBL[st]}</span> <span class="muted small">${n}/${cfg.pick} 완성${flags ? ` · 다시 볼 곳 ${flags}` : ""}${p?.lex?.submittedAt ? ` · ${esc(fmt(p.lex.submittedAt))}` : ""}</span></summary>${st === "none" ? `<p class="muted small">아직 시작하지 않았어요.</p>` : lexDict(r, p, {flags:true})}</details>`).join("");
 }
 function lexExportRows(r){
   const {rows} = lexRows(r), out = [["번호", "학생", "상태", "개념어", "정의", "교과서 속 문장", "쪽수", "내가 만든 예문", "다시 볼 곳", "원픽 개념어", "원픽 이유", "제작 소감"]];
@@ -7102,7 +7103,7 @@ function teacherCard(r, p, ps, nav){
    ========================================================= */
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-07b";
+const APP_VERSION = "2026-12-07c";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
