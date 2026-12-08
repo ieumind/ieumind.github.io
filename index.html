@@ -778,9 +778,6 @@ body.presenting .side,body.presenting .notice{display:none}
 .vtoggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
 .vtoggle button{border:0;background:none;padding:5px 12px;min-height:36px;font-size:14px;cursor:pointer;color:var(--muted)}
 .vtoggle button[aria-pressed="true"]{background:var(--fg);color:var(--bg);font-weight:600}
-.mrates-c{display:none;gap:12px;flex-wrap:wrap;margin:0;color:var(--muted)}.mrates-c b{color:var(--fg)}
-.cdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
-.m-only{display:none}
 .mrates{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:13px;color:var(--muted)}
 .mrates .mprog{height:6px}
 .mrates .mono{color:var(--fg)}
@@ -1125,7 +1122,6 @@ a.autolink{color:var(--accent);text-decoration:underline;text-underline-offset:2
 @media (max-width:700px){
   .mfilters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}.mfilters::-webkit-scrollbar{display:none}.mfilters>*{flex:0 0 auto;white-space:nowrap}
   .mrow2{flex-wrap:wrap}.mrow2 .sp{display:none}.mrow2 select{flex:1 1 calc(50% - 6px);min-width:0;max-width:none}.mrow2 #m-sort{flex:1 1 auto;min-width:7.5em}.mrow2 .vtoggle{flex:0 0 auto}
-  .mcard .mrates{display:none}.mcard .mrates-c{display:flex}.mcard .mctools{display:none}.mcard .m-only{display:block}.mcard .macts .mmore{margin-left:auto}
   .wbanner{min-height:0;padding:16px 18px}.wbanner .wb-art{display:none}.wb-eb{font-size:11px}.wbanner h2{font-size:20px;margin-top:4px}.wbanner p{font-size:14px;line-height:1.55;margin-top:6px}
   .tstat{padding:8px 12px 8px 14px}.tstat em{display:none}
   .kpis{grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:5px;margin-top:10px}.kpis .kpi{padding:6px 8px}.kpis .kpi b{font-size:19px}.kpis .kpi span{font-size:11px;line-height:1.25}
@@ -7192,7 +7188,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-08j";
+const APP_VERSION = "2026-12-08k";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -8814,16 +8810,13 @@ function manageCard(r){
   return `<article class="mcard" style="--c:var(--${cc ? subjTone("c:" + cc.id) : "line"})">
     <div class="mtop">${statusChip(r)}${dueChip(r)}<span class="chip tpl">${t.icon ? ic(t.icon, "sm") : ""}${esc(t.label||"")}${t.mode?` · ${esc(t.mode)}`:""}</span>${r.duration?`<span class="chip">${ic("clock", "sm")} ${esc(r.duration)}분</span>`:""}${asgSummary(r)}</div>
     <h2><button type="button" data-a="open" data-id="${esc(r.id)}" title="${esc(r.title || "제목 없는 활동")}">${esc(r.title || "제목 없는 활동")}</button></h2>
-    <div class="mmeta">${!S.mcourse && courseOf(r.courseId) ? `<span class="cdot" aria-hidden="true" title="과목 색"></span>${courseIcon(courseOf(r.courseId), "sm")} ${esc(courseOf(r.courseId).title)} · ` : ""}${esc([r.grade, r.subject, r.unit].filter(Boolean).join(" / ") || "수업 정보 없음")}</div>
+    <div class="mmeta">${!S.mcourse && courseOf(r.courseId) ? `${courseIcon(courseOf(r.courseId), "sm")} ${esc(courseOf(r.courseId).title)} · ` : ""}${esc([r.grade, r.subject, r.unit].filter(Boolean).join(" / ") || "수업 정보 없음")}</div>
     <div class="mrates"><span>참여</span><span class="mprog" aria-hidden="true"><i style="width:${st.total ? pp : (st.participants ? 100 : 0)}%"></i></span><span class="mono">${st.participants}${st.total ? ` / ${st.total}` : "명"}</span>
       <span>완료</span><span class="mprog" aria-hidden="true"><i style="width:${cp}%"></i></span><span class="mono">${den ? `${st.complete} / ${den}` : "–"}</span></div>
-    <p class="mrates-c small"><span>참여 <b class="mono">${st.participants}${st.total ? `/${st.total}` : "명"}</b></span><span>완료 <b class="mono">${den ? `${st.complete}/${den}` : "–"}</b></span>${st.total && st.participants < st.total ? `<span class="muted">미참여 ${st.total - st.participants}</span>` : ""}</p>
     <div class="mstats"><span>최근 활동 ${fmtRel(lastActivity(r))}</span><span>만든 날 ${fmtDate(r.createdAt) || "–"}</span></div>
     <div class="macts">${s === "draft"
       ? `<button class="btn sm pri" type="button" data-a="edit-room" data-id="${esc(r.id)}">이어서 만들기</button><button class="btn sm" type="button" data-a="preview" data-id="${esc(r.id)}">학생 화면</button><span class="sp"></span><button class="btn sm danger" type="button" data-a="del-ask" data-id="${esc(r.id)}">삭제</button>`
-      : `<button class="btn sm pri" type="button" data-a="open" data-id="${esc(r.id)}">${ic("chart-bar")} 결과 보기</button><button class="btn sm" type="button" data-a="copy-link" data-id="${esc(r.id)}">${ic("link")} 링크</button><button class="btn sm" type="button" data-a="preview" data-id="${esc(r.id)}" title="학생 화면 미리보기">${ic("eye")} 학生 화면</button>${s === "draft" ? "" : `<details class="mmore m-only"><summary aria-label="더보기" title="수정·복제·마감·보관·삭제">${ic("dots", "sm")}</summary><div class="mmore-pop"><button type="button" data-a="edit-room" data-id="${esc(r.id)}">${ic("pencil", "sm")} 수정</button><button type="button" data-a="dup" data-id="${esc(r.id)}">${ic("copy", "sm")} 복제</button>${
-      s === "open" ? `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="closed" title="${STATUS.closed.d}">${ic("player-stop", "sm")} 마감</button>` : s === "closed" ? `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="open" title="${STATUS.open.d}">${ic("player-play", "sm")} 다시 열기</button>` : `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="closed" title="보관을 풀면 ‘마감’ 상태로 돌아가요.">${ic("archive-off", "sm")} 보관 해제</button>`}${
-      s !== "archived" ? `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="archived" title="${STATUS.archived.d}">${ic("archive")} 보관</button>` : ""}<button type="button" class="del" data-a="del-ask" data-id="${esc(r.id)}" aria-label="${esc(r.title)} 삭제">${ic("trash", "sm")} 삭제</button></div></details>`}`}</div>
+      : `<button class="btn sm pri" type="button" data-a="open" data-id="${esc(r.id)}">${ic("chart-bar")} 결과 보기</button><button class="btn sm" type="button" data-a="copy-link" data-id="${esc(r.id)}">${ic("link")} 링크</button><button class="btn sm" type="button" data-a="preview" data-id="${esc(r.id)}" title="학생 화면 미리보기">${ic("eye")} 학生 화면</button>`}</div>
     ${s === "draft" ? "" : `<div class="mctools" role="group" aria-label="활동 관리"><button type="button" data-a="edit-room" data-id="${esc(r.id)}">${ic("pencil", "sm")} 수정</button><button type="button" data-a="dup" data-id="${esc(r.id)}">${ic("copy", "sm")} 복제</button>${
       s === "open" ? `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="closed" title="${STATUS.closed.d}">${ic("player-stop", "sm")} 마감</button>` : s === "closed" ? `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="open" title="${STATUS.open.d}">${ic("player-play", "sm")} 다시 열기</button>` : `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="closed" title="보관을 풀면 ‘마감’ 상태로 돌아가요.">${ic("archive-off", "sm")} 보관 해제</button>`}${
       s !== "archived" ? `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="archived" title="${STATUS.archived.d}">${ic("archive")} 보관</button>` : ""}<details class="mmore"><summary aria-label="더보기" title="더보기">${ic("dots", "sm")}</summary><div class="mmore-pop"><button type="button" class="del" data-a="del-ask" data-id="${esc(r.id)}" aria-label="${esc(r.title)} 삭제">${ic("trash", "sm")} 삭제</button></div></details></div>`}</article>`;
