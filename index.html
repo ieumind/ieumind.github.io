@@ -236,6 +236,9 @@ details.source p{margin-top:6px;font-size:16.5px;line-height:1.8;white-space:pre
 .tmrpanel.on .btn{background:rgba(255,255,255,.95);color:#1f2937;border-color:transparent}.tmrpanel.on .btn.pri{background:#fff;font-weight:700}
 .tmrpanel.on.warn{background:#c0392b;border-color:#c0392b;color:#fff}.tmrpanel.on.paused{background:#6b7280;border-color:#6b7280;color:#fff}.tmrpanel.end{border-color:var(--warn);background:var(--warn-soft)}
 .tmrpanel .tmr-p{background:rgba(255,255,255,.6)}
+.tmr-bs{display:none}
+@media (max-width:560px){.tmrbar .tmr-bs{display:inline}}
+@media (max-width:960px){.tmrbar{top:calc(var(--stk,0px) + 6px)}.preview-banner{top:var(--hdr,0px)}}
 .tmrmini{position:fixed;top:12px;right:18px;z-index:40;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}
 .tmrmini b{font-variant-numeric:tabular-nums;font-size:17px}
 .tmrmini.warn{background:#c0392b;color:#fff}.tmrmini.paused{background:#6b7280;color:#fff}
@@ -1619,6 +1622,7 @@ input[type=datetime-local]{border-radius:var(--r)}
 .rte-bar{display:flex;gap:2px;flex-wrap:wrap;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--sunk)}
 .rte-bar button{min-width:34px;height:34px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:var(--fg);cursor:pointer;font:inherit;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .rte-bar button:hover{background:var(--surface)}
+@media (max-width:560px){.rte-bar{flex-wrap:nowrap;overflow-x:auto;padding:4px 6px}.rte-bar .rte-lbl{display:none}}
 .rte-bar button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:700}
 .rte-sep{width:1px;height:20px;background:var(--line);margin:0 4px}
 .rte-ed{padding:12px 14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;outline:none;font-size:inherit;max-height:60vh;overflow:auto}
@@ -3206,7 +3210,7 @@ function rteHTML(key, k, {rows = 3, ph = "", id} = {}){
   const b = (c, t, l, extra = "") => `<button type="button" data-rt="${c}" title="${l}" aria-label="${l}" aria-pressed="false"${extra}>${t}</button>`;
   return `<div class="rte" data-rte><div class="rte-bar" role="toolbar" aria-label="글 서식">
       ${b("bold", "<b>B</b>", "굵게 (Ctrl+B)")}${b("italic", "<i>I</i>", "기울임 (Ctrl+I)")}${b("underline", "<u>U</u>", "밑줄 (Ctrl+U)")}${b("strikeThrough", "<s>S</s>", "취소선")}<span class="rte-sep" aria-hidden="true"></span>
-      ${b("insertUnorderedList", ic("list", "sm"), "글머리 기호 목록")}${b("insertOrderedList", ic("list-numbers", "sm"), "번호 목록")}<span class="rte-sep" aria-hidden="true"></span>${b("removeFormat", ic("eraser", "sm") + " <span class='small'>서식 지우기</span>", "서식 지우기")}</div>
+      ${b("insertUnorderedList", ic("list", "sm"), "글머리 기호 목록")}${b("insertOrderedList", ic("list-numbers", "sm"), "번호 목록")}<span class="rte-sep" aria-hidden="true"></span>${b("removeFormat", ic("eraser", "sm") + " <span class='small rte-lbl'>서식 지우기</span>", "서식 지우기")}</div>
     <div class="rte-ed" id="${esc(iid)}" contenteditable="true" role="textbox" aria-multiline="true" data-form="${esc(key)}" data-k="${esc(k)}" data-rich="1" data-ph="${esc(ph)}" style="min-height:${h}em">${rtToEditor(v)}</div>
     <div class="rte-ft"><span class="rte-st" aria-live="polite">${rteNote(false)}</span>${key === "create" ? "" : `<button type="button" class="linkbtn" data-a="rte-save">${ic("device-floppy", "sm")} 임시저장</button>`}</div></div>`;
 }
@@ -4893,8 +4897,8 @@ function tmrCls(t){ return t.st === "end" ? "end" : t.st === "paused" ? "paused"
 /* 학생 화면 맨 위 띠 */
 function tmrBarStudent(r){
   const t = tmrOf(r); if(!t || (t.st === "end" && t.ago > 10 * 60000)) return "";
-  const msg = t.st === "end" ? `${ic("alarm")} 시간이 다 됐어요! 쓰던 생각을 마무리해 주세요.` : t.st === "paused" ? `${ic("player-pause")} <span class="tmr-lt">선생님이 타이머를 잠시 멈췄어요</span><span class="tmr-ls">멈춤</span>` : `${ic("clock")} <span class="tmr-lt">남은 시간</span>`;
-  return `<div class="tmrbar ${tmrCls(t)}" data-tmr="${esc(r.id)}" role="timer" aria-live="off"><span class="tmr-l">${msg}</span>${t.st === "end" ? "" : `<b class="tmr-t">${mmss(t.left)}</b>`}<i class="tmr-p" style="width:${Math.round(t.left / t.dur * 100)}%"></i>${t.st === "end" ? "" : tmrSndBtn()}</div>`;
+  const msg = t.st === "end" ? `${ic("alarm")} 시간이 다 됐어요! 쓰던 생각을 마무리해 주세요.` : t.st === "paused" ? `${ic("player-pause")} <span class="tmr-lt">선생님이 타이머를 잠시 멈췄어요</span><span class="tmr-ls">멈춤</span>` : `${ic("clock")} <span class="tmr-lt">남은 시간</span><span class="tmr-ls">남은 시간</span>`;
+  return `<div class="tmrbar ${tmrCls(t)}" data-tmr="${esc(r.id)}" role="timer" aria-live="off"><span class="tmr-l">${msg}</span>${t.st === "end" ? "" : `<b class="tmr-t">${mmss(t.left)}</b>`}<i class="tmr-p" style="width:${Math.round(t.left / t.dur * 100)}%"></i>${t.st === "end" ? "" : tmrSndBtn(true)}</div>`;
 }
 /* 선생님 활동 화면: 시작·멈춤·더하기·끝내기 */
 function tmrPanel(r){
@@ -4965,7 +4969,15 @@ function tmrRing(force){
   }catch(e){ if(!tmrBeepFallback()) blocked() }
 }
 /* 선생님: 타이머 카드가 화면 위로 지나가면 작은 시간 띠가 따라온다 (폰: 위쪽 메뉴 줄 안 · PC: 오른쪽 위). 누르면 타이머로 돌아간다 */
+function setStk(){                                     // 폰: 위쪽 메뉴 줄(+미리보기 띠) 높이만큼 학생 타이머 띠를 아래에 붙인다
+  const mob = matchMedia("(max-width:960px)").matches, side = document.querySelector(".side"), ban = document.querySelector(".preview-banner");
+  const hdr = mob && side ? side.offsetHeight : 0, stk = hdr + (ban ? ban.offsetHeight + 8 : 0), de = document.documentElement.style;
+  if(de.getPropertyValue("--hdr") !== hdr + "px") de.setProperty("--hdr", hdr + "px");
+  if(de.getPropertyValue("--stk") !== stk + "px") de.setProperty("--stk", stk + "px");
+}
+addEventListener("resize", () => setStk());
 function tmrMini(){
+  setStk();
   const panel = document.querySelector(".tmrpanel.on"), side = document.querySelector(".side");
   let m = document.getElementById("tmrmini");
   const r = panel && room(), t = r && tmrOf(r);
@@ -4985,7 +4997,7 @@ function tmrMini(){
   if(m.dataset.k !== txt){ m.dataset.k = txt; m.innerHTML = txt }
 }
 addEventListener("scroll", () => tmrMini(), {passive:true});
-function tmrSndBtn(){ const on = tmrSndOn(); return `<button class="linkbtn tmr-snd" type="button" data-a="tmr-snd" aria-pressed="${on}" title="시간이 끝나면 소리 내기" aria-label="소리 ${on ? "켜짐" : "꺼짐"}">${ic(on ? "bell" : "bell-off")}<span class="tmr-bt"> 소리 ${on ? "켜짐" : "꺼짐"}</span></button><button class="linkbtn tmr-snd" type="button" data-a="tmr-test" title="지금 소리가 나는지 들어 보기" aria-label="소리 들어보기">${ic("bell-ringing")}<span class="tmr-bt"> 들어보기</span></button>` }
+function tmrSndBtn(student){ const on = tmrSndOn(); return `<button class="linkbtn tmr-snd" type="button" data-a="tmr-snd" aria-pressed="${on}" title="시간이 끝나면 소리 내기" aria-label="소리 ${on ? "켜짐" : "꺼짐"}">${ic(on ? "bell" : "bell-off")}<span class="tmr-bt"> 소리 ${on ? "켜짐" : "꺼짐"}</span><span class="tmr-bs"> ${on ? "소리 켬" : "소리 끔"}</span></button>${student ? "" : `<button class="linkbtn tmr-snd" type="button" data-a="tmr-test" title="지금 소리가 나는지 들어 보기" aria-label="소리 들어보기">${ic("bell-ringing")}<span class="tmr-bt"> 들어보기</span></button>`}` }
 setInterval(() => {
   tmrMini();
   if(isTeacher()) S.rooms.forEach(r => { const t = tmrOf(r); if(t && t.st === "end" && t.ago < 6000){ const rk = r.id + ":" + r.timer.endsAt; if(!TMR_RANG[rk]){ TMR_RANG[rk] = 1; if(TMR_RUN[rk]) tmrRing() } } else if(t && t.st === "run") TMR_RUN[r.id + ":" + r.timer.endsAt] = 1 });   // 선생님은 다른 화면에 있어도 울린다
@@ -5009,7 +5021,7 @@ function roomHead(r, {sourceOpen=true, rules=false}={}){
     <h1>${esc(r.title)}</h1>
     ${r.intro ? `<p class="muted" style="margin-top:6px;max-width:62ch">${lnk(r.intro)}</p>` : ""}
     ${isRelay(r) ? `<p class="eyebrow" style="margin-top:12px">오늘의 주제</p>` : ""}
-    <p class="prompt"${isRelay(r) ? ' style="margin-top:2px"' : ""}>${lnk(r.prompt)}</p>
+    ${String(r.prompt || "").trim() === String(r.title || "").trim() && !isRelay(r) ? "" : `<p class="prompt"${isRelay(r) ? ' style="margin-top:2px"' : ""}>${lnk(r.prompt)}</p>`}
     ${r.template==="inquiry" && QTYPES[r.qtype] ? `<div class="row" style="margin-top:8px">${qtypeChip(r.qtype)}<span class="muted small">${esc(QTYPES[r.qtype].d)}</span></div>` : ""}
     ${srcBox(r)}
     ${rules ? rulesHTML(r) : `<details class="help" style="margin-top:10px"><summary>${ic("bulb", "sm")} 어떻게 하는 활동인가요?</summary><div class="help-body">
@@ -5063,9 +5075,11 @@ function viewRoomStudent(r){
     else nxt = submitted(p) ? `다음 · <b>나의 생각 흐름 보기</b>` : `다음 · <b>보내면 끝나요</b>`;
   }
   const phNo = curPh ? phs.findIndex(x=>x.k===curPh.k) : -1;
+  const cqs = effFields(r).filter(x => x.q), cq = sel === "write" && !isSplit(r) && cqs.length > 1 && cqs.length === effFields(r).length;   // 선생님이 직접 만든 질문 여러 개
+  const phL = cq ? "질문에 답하기" : curPh?.l, bT = cq ? `질문 ${cqs.length}개에 답해 보세요` : meta.title, bD = cq ? "질문마다 내 생각을 적어요. 정답은 없어요." : meta.desc;
   h += `<section class="board" aria-labelledby="board-t">
-    <div class="eyebrow">${curPh ? `지금 할 일 · ${phs.length>1 ? `${phNo+1}단계 ` : ""}${esc(curPh.l)}` : "활동을 마쳤어요"}</div>
-    <h2 id="board-t">${meta.ic ? ic(meta.ic, "lg") + " " : ""}${esc(meta.title)}</h2><p>${esc(meta.desc)}</p>${sub}
+    <div class="eyebrow">${curPh ? `지금 할 일 · ${phs.length>1 ? `${phNo+1}단계 ` : ""}${esc(phL)}` : "활동을 마쳤어요"}</div>
+    <h2 id="board-t">${meta.ic ? ic(meta.ic, "lg") + " " : ""}${esc(bT)}</h2><p>${esc(bD)}</p>${sub}
     ${nxt ? `<div class="nxt">${nxt}</div>` : ""}</section>`;
 
   h += classFeedbackHTML(r);
@@ -5763,6 +5777,11 @@ function writeStatus(r){
   const n = fields.reduce((a,x)=>a+cnt(f[x.k]),0);
   const empty = fields.find(x => !(f[x.k]||"").trim());
   let msg, ok = false;
+  const cq = fields.length > 1 && fields.every(x => x.q);                         // 선생님이 직접 만든 질문 여러 개: 몇 번이 남았는지
+  if(cq && !(r.stances||[]).length){
+    const left = fields.map((x, i) => (f[x.k]||"").trim() ? 0 : i + 1).filter(Boolean);
+    if(left.length) return {n, min, ok:false, msg:`아직 안 쓴 질문: ${left.join(", ")}번`, done:fields.length - left.length, tot:fields.length};
+  }
   if((r.stances||[]).length && !f._stance) msg = "먼저 내 생각에 가까운 쪽을 골라 볼까요?";
   else if(empty) msg = `‘${sField(r,empty).q}’에 답을 적어 보세요.`;
   else if(n < min) msg = "자신의 생각이 잘 드러나도록 조금 더 써 볼까요?";
@@ -5770,8 +5789,8 @@ function writeStatus(r){
   return {n, min, ok, msg};
 }
 function statusHTML(r){
-  const s = writeStatus(r), pct = s.min ? Math.min(100, s.n/s.min*100) : 100;
-  const num = isBig(r) ? `<span class="mono small">${s.n} / 최소 ${s.min}자</span>` : "";
+  const s = writeStatus(r), pct = s.tot ? s.done / s.tot * 100 : s.min ? Math.min(100, s.n/s.min*100) : 100;
+  const num = s.tot ? `<span class="mono small">${s.done} / ${s.tot}</span>` : isBig(r) ? `<span class="mono small">${s.n} / 최소 ${s.min}자</span>` : "";
   return `<div class="status ${s.ok?"ok":""}" id="wstatus" aria-live="polite"><span class="meter" aria-hidden="true"><i style="width:${pct}%"></i></span>
     ${num}<span>${s.ok ? ic("check", "sm") + " " : ""}${esc(s.msg)}</span></div>`;
 }
@@ -7166,7 +7185,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-08e";
+const APP_VERSION = "2026-12-08f";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
