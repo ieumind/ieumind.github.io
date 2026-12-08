@@ -778,6 +778,9 @@ body.presenting .side,body.presenting .notice{display:none}
 .vtoggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
 .vtoggle button{border:0;background:none;padding:5px 12px;min-height:36px;font-size:14px;cursor:pointer;color:var(--muted)}
 .vtoggle button[aria-pressed="true"]{background:var(--fg);color:var(--bg);font-weight:600}
+.mrates-c{display:none;gap:12px;flex-wrap:wrap;margin:0;color:var(--muted)}.mrates-c b{color:var(--fg)}
+.cdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
+.m-only{display:none}
 .mrates{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:13px;color:var(--muted)}
 .mrates .mprog{height:6px}
 .mrates .mono{color:var(--fg)}
@@ -1121,7 +1124,8 @@ a.autolink{color:var(--accent);text-decoration:underline;text-underline-offset:2
 .tmrd{flex:1 1 100%;min-width:0}.tmrd>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}.tmrd>summary::-webkit-details-marker{display:none}.tmrd>summary::after{content:"▾";margin-left:auto;color:var(--muted)}.tmrd[open]>summary::after{content:"▴"}.tmrd[open]>summary .tmr-sub{display:none}.tmrd[open]>summary{margin-bottom:8px}.tmrd .tmr-chips{display:flex}.tmrd .tmr-tip{display:block;margin-top:6px}
 @media (max-width:700px){
   .mfilters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}.mfilters::-webkit-scrollbar{display:none}.mfilters>*{flex:0 0 auto;white-space:nowrap}
-  .mrow2{flex-wrap:nowrap}.mrow2 .sp{display:none}.mrow2 select{flex:1 1 0;min-width:0;max-width:150px}.mrow2 .vtoggle{flex:0 0 auto}
+  .mrow2{flex-wrap:wrap}.mrow2 .sp{display:none}.mrow2 select{flex:1 1 calc(50% - 6px);min-width:0;max-width:none}.mrow2 #m-sort{flex:1 1 auto;min-width:7.5em}.mrow2 .vtoggle{flex:0 0 auto}
+  .mcard .mrates{display:none}.mcard .mrates-c{display:flex}.mcard .mctools{display:none}.mcard .m-only{display:block}.mcard .macts .mmore{margin-left:auto}
   .wbanner{min-height:0;padding:16px 18px}.wbanner .wb-art{display:none}.wb-eb{font-size:11px}.wbanner h2{font-size:20px;margin-top:4px}.wbanner p{font-size:14px;line-height:1.55;margin-top:6px}
   .tstat{padding:8px 12px 8px 14px}.tstat em{display:none}
   .kpis{grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:5px;margin-top:10px}.kpis .kpi{padding:6px 8px}.kpis .kpi b{font-size:19px}.kpis .kpi span{font-size:11px;line-height:1.25}
@@ -1967,6 +1971,7 @@ details.help.helpcta > summary:hover{border-color:var(--accent)}
 .mmore-pop{position:absolute;right:0;top:100%;z-index:6;margin-top:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:4px;min-width:110px}
 .mmore-pop button{display:flex;align-items:center;gap:6px;width:100%;margin:0;border:0;background:none;font:inherit;font-size:13.5px;padding:8px 10px;border-radius:8px;cursor:pointer;min-height:40px;color:var(--s2)}
 .mmore-pop button:hover{background:var(--s2-soft)}
+.mmore-pop button:not(.del){color:var(--fg)}.mmore-pop button:not(.del):hover{background:var(--sunk)}
 .q textarea.bad,.q input.bad{border-color:var(--s2);box-shadow:0 0 0 2px var(--s2-soft)}
 /* 💬 실시간 토론 채팅 — 찬성 파랑(--s1) · 반대 빨강(--s2) · LIVE 표시 */
 .lvhead{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 18px;margin:8px 0 12px}
@@ -7187,7 +7192,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-08i";
+const APP_VERSION = "2026-12-08j";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -8758,7 +8763,7 @@ function manageTable(list, stOf){
         <td data-l="과목·학년">${esc([r.subject, r.grade].filter(Boolean).join(" · ") || "–")}${!S.mcourse && courseOf(r.courseId) ? `<div class="muted small">${courseIcon(courseOf(r.courseId), "sm")} ${esc(courseOf(r.courseId).title)}</div>` : ""}</td>
         <td data-l="상태">${statusChip(r)} ${asgSummary(r)}</td>
         <td data-l="참여" class="mono">${st.participants}${st.total ? ` / ${st.total}` : "명"}</td>
-        <td data-l="완료" class="mono">${st.participants ? `${st.complete} / ${st.participants}` : "–"}</td>
+        <td data-l="완료" class="mono">${(st.total || st.participants) ? `${st.complete} / ${st.total || st.participants}` : "–"}</td>
         <td data-l="최근 활동" class="small">${fmtRel(lastActivity(r))}</td>
         <td class="acts"><button class="btn sm ${draft ? "pri" : ""}" type="button" data-a="${draft ? "edit-room" : "open"}" data-id="${esc(r.id)}">${draft ? "이어서 만들기" : "결과 보기"}</button><button class="btn sm" type="button" data-a="racts" data-id="${esc(r.id)}" aria-label="${esc(r.title)} 관리 메뉴">${ic("dots")}</button><button class="btn sm danger" type="button" data-a="del-ask" data-id="${esc(r.id)}" aria-label="${esc(r.title)} 삭제">${ic("trash")}</button></td></tr>` }).join("")}
   </tbody></table></div>`;
@@ -8804,18 +8809,21 @@ function manageFiltered(){
 }
 function manageCard(r){
   const t = TEMPLATES[r.template] || {}, st = teacherStats(r), s = statusOf(r);
-  const pp = st.total ? Math.round(st.participants/st.total*100) : 0, cp = st.participants ? Math.round(st.complete/st.participants*100) : 0;
+  const pp = st.total ? Math.round(st.participants/st.total*100) : 0, den = st.total || st.participants, cp = den ? Math.round(st.complete/den*100) : 0;   // 완료도 전체 학생 기준 (참여 8/11이면 완료도 ○/11)
   const cc = courseOf(r.courseId);
   return `<article class="mcard" style="--c:var(--${cc ? subjTone("c:" + cc.id) : "line"})">
     <div class="mtop">${statusChip(r)}${dueChip(r)}<span class="chip tpl">${t.icon ? ic(t.icon, "sm") : ""}${esc(t.label||"")}${t.mode?` · ${esc(t.mode)}`:""}</span>${r.duration?`<span class="chip">${ic("clock", "sm")} ${esc(r.duration)}분</span>`:""}${asgSummary(r)}</div>
     <h2><button type="button" data-a="open" data-id="${esc(r.id)}" title="${esc(r.title || "제목 없는 활동")}">${esc(r.title || "제목 없는 활동")}</button></h2>
-    <div class="mmeta">${!S.mcourse && courseOf(r.courseId) ? `${courseIcon(courseOf(r.courseId), "sm")} ${esc(courseOf(r.courseId).title)} · ` : ""}${esc([r.grade, r.subject, r.unit].filter(Boolean).join(" / ") || "수업 정보 없음")}</div>
+    <div class="mmeta">${!S.mcourse && courseOf(r.courseId) ? `<span class="cdot" aria-hidden="true" title="과목 색"></span>${courseIcon(courseOf(r.courseId), "sm")} ${esc(courseOf(r.courseId).title)} · ` : ""}${esc([r.grade, r.subject, r.unit].filter(Boolean).join(" / ") || "수업 정보 없음")}</div>
     <div class="mrates"><span>참여</span><span class="mprog" aria-hidden="true"><i style="width:${st.total ? pp : (st.participants ? 100 : 0)}%"></i></span><span class="mono">${st.participants}${st.total ? ` / ${st.total}` : "명"}</span>
-      <span>완료</span><span class="mprog" aria-hidden="true"><i style="width:${cp}%"></i></span><span class="mono">${st.participants ? `${st.complete} / ${st.participants}` : "–"}</span></div>
+      <span>완료</span><span class="mprog" aria-hidden="true"><i style="width:${cp}%"></i></span><span class="mono">${den ? `${st.complete} / ${den}` : "–"}</span></div>
+    <p class="mrates-c small"><span>참여 <b class="mono">${st.participants}${st.total ? `/${st.total}` : "명"}</b></span><span>완료 <b class="mono">${den ? `${st.complete}/${den}` : "–"}</b></span>${st.total && st.participants < st.total ? `<span class="muted">미참여 ${st.total - st.participants}</span>` : ""}</p>
     <div class="mstats"><span>최근 활동 ${fmtRel(lastActivity(r))}</span><span>만든 날 ${fmtDate(r.createdAt) || "–"}</span></div>
     <div class="macts">${s === "draft"
       ? `<button class="btn sm pri" type="button" data-a="edit-room" data-id="${esc(r.id)}">이어서 만들기</button><button class="btn sm" type="button" data-a="preview" data-id="${esc(r.id)}">학생 화면</button><span class="sp"></span><button class="btn sm danger" type="button" data-a="del-ask" data-id="${esc(r.id)}">삭제</button>`
-      : `<button class="btn sm pri" type="button" data-a="open" data-id="${esc(r.id)}">${ic("chart-bar")} 결과 보기</button><button class="btn sm" type="button" data-a="copy-link" data-id="${esc(r.id)}">${ic("link")} 링크</button><button class="btn sm" type="button" data-a="preview" data-id="${esc(r.id)}" title="학생 화면 미리보기">${ic("eye")} 학생 화면</button>`}</div>
+      : `<button class="btn sm pri" type="button" data-a="open" data-id="${esc(r.id)}">${ic("chart-bar")} 결과 보기</button><button class="btn sm" type="button" data-a="copy-link" data-id="${esc(r.id)}">${ic("link")} 링크</button><button class="btn sm" type="button" data-a="preview" data-id="${esc(r.id)}" title="학생 화면 미리보기">${ic("eye")} 학生 화면</button>${s === "draft" ? "" : `<details class="mmore m-only"><summary aria-label="더보기" title="수정·복제·마감·보관·삭제">${ic("dots", "sm")}</summary><div class="mmore-pop"><button type="button" data-a="edit-room" data-id="${esc(r.id)}">${ic("pencil", "sm")} 수정</button><button type="button" data-a="dup" data-id="${esc(r.id)}">${ic("copy", "sm")} 복제</button>${
+      s === "open" ? `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="closed" title="${STATUS.closed.d}">${ic("player-stop", "sm")} 마감</button>` : s === "closed" ? `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="open" title="${STATUS.open.d}">${ic("player-play", "sm")} 다시 열기</button>` : `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="closed" title="보관을 풀면 ‘마감’ 상태로 돌아가요.">${ic("archive-off", "sm")} 보관 해제</button>`}${
+      s !== "archived" ? `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="archived" title="${STATUS.archived.d}">${ic("archive")} 보관</button>` : ""}<button type="button" class="del" data-a="del-ask" data-id="${esc(r.id)}" aria-label="${esc(r.title)} 삭제">${ic("trash", "sm")} 삭제</button></div></details>`}`}</div>
     ${s === "draft" ? "" : `<div class="mctools" role="group" aria-label="활동 관리"><button type="button" data-a="edit-room" data-id="${esc(r.id)}">${ic("pencil", "sm")} 수정</button><button type="button" data-a="dup" data-id="${esc(r.id)}">${ic("copy", "sm")} 복제</button>${
       s === "open" ? `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="closed" title="${STATUS.closed.d}">${ic("player-stop", "sm")} 마감</button>` : s === "closed" ? `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="open" title="${STATUS.open.d}">${ic("player-play", "sm")} 다시 열기</button>` : `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="closed" title="보관을 풀면 ‘마감’ 상태로 돌아가요.">${ic("archive-off", "sm")} 보관 해제</button>`}${
       s !== "archived" ? `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="archived" title="${STATUS.archived.d}">${ic("archive")} 보관</button>` : ""}<details class="mmore"><summary aria-label="더보기" title="더보기">${ic("dots", "sm")}</summary><div class="mmore-pop"><button type="button" class="del" data-a="del-ask" data-id="${esc(r.id)}" aria-label="${esc(r.title)} 삭제">${ic("trash", "sm")} 삭제</button></div></details></div>`}</article>`;
