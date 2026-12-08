@@ -7187,7 +7187,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-08h";
+const APP_VERSION = "2026-12-08i";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -9523,13 +9523,21 @@ function cstepMark(){
   cstepFollow();
 }
 /* 지금 보고 있는 단계 버튼이 위쪽 줄 가운데 오도록 줄만 옆으로 민다 (단계로 이동하는 중에는 도착한 뒤에) */
-let CS_JUMP = 0, CS_FT = 0;
+/* 스크롤하는 동안에는 건드리지 않고, 멈춘 뒤(0.18초) 단계가 바뀌었을 때만 한 번 민다 — 매 프레임 다시 밀면 덜컹거린다 */
+let CS_JUMP = 0, CS_FT = 0, CS_LAST = "";
 function cstepFollow(){
-  const bar = document.getElementById("cstep"), b = bar?.querySelector('button[aria-current="step"]'); if(!b || bar.scrollWidth <= bar.clientWidth) return;
-  if(Date.now() < CS_JUMP){ clearTimeout(CS_FT); CS_FT = setTimeout(cstepFollow, CS_JUMP - Date.now() + 50); return }
-  const left = Math.max(0, b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2);
-  if(Math.abs(bar.scrollLeft - left) > 4) bar.scrollTo({left, behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"});
+  clearTimeout(CS_FT);
+  CS_FT = setTimeout(() => {
+    const bar = document.getElementById("cstep"), b = bar?.querySelector('button[aria-current="step"]'); if(!b) return;
+    if(Date.now() < CS_JUMP){ cstepFollow(); return }
+    if(b.dataset.v === CS_LAST && bar.dataset.sig === CS_LAST_SIG) return;
+    CS_LAST = b.dataset.v; CS_LAST_SIG = bar.dataset.sig;
+    if(bar.scrollWidth <= bar.clientWidth) return;
+    const left = Math.max(0, Math.min(bar.scrollWidth - bar.clientWidth, b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2));
+    if(Math.abs(bar.scrollLeft - left) > 8) bar.scrollTo({left, behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"});
+  }, 180);
 }
+let CS_LAST_SIG = "";
 let CS_RAF = 0;
 window.addEventListener("scroll", () => { if(CS_RAF || !document.getElementById("cstep")) return; CS_RAF = requestAnimationFrame(() => { CS_RAF = 0; cstepMark() }) }, {passive:true});
 function createPreviewHTML(f){
