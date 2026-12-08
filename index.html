@@ -782,6 +782,7 @@ body.presenting .side,body.presenting .notice{display:none}
 .mrates .mprog{height:6px}
 .mrates .mono{color:var(--fg)}
 .mtable td,.mtable th{vertical-align:middle}
+.mt-sum{display:none}
 .mtable .acts{white-space:nowrap;text-align:right}
 .mtable .acts .btn{margin-left:4px}
 .mtable td.mono{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1346,6 +1347,9 @@ details.fsum[open] > summary .chev{transform:rotate(180deg)}
   .mtable td:first-child,.mtable td.acts{grid-column:1/-1}
   .mtable td:first-child::before{display:none}
   .mtable .acts{text-align:left}
+  .mtable tr{display:block;padding:10px 12px}.mtable td[data-l]:not(:first-child){display:none}.mtable .mt-dur{display:none}
+  .mtable .mt-sum{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px;color:var(--muted)}.mtable .mt-sum b{color:var(--fg)}
+  .mtable .acts{margin-top:8px}.mtable .acts .btn.danger{display:none}.mtable .acts .btn:first-child{margin-left:0}
   .sd{grid-template-columns:6.5em 1fr auto;font-size:14px}
   .snav{flex-direction:column;align-items:stretch}
   .snav-c{justify-content:space-between}
@@ -1402,7 +1406,8 @@ details.fsum[open] > summary .chev{transform:rotate(180deg)}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-bottom:18px}
 .chead{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:16px}
 .chead > *{min-width:0}
-.csort{display:inline-flex;gap:6px;align-items:center}.csort select{width:auto;min-height:32px;padding:3px 10px;font-size:13.5px;border-radius:999px;line-height:1.4}
+.csort{display:inline-flex;gap:6px;align-items:center}
+@media (max-width:720px){.sec-h2:has(.csort){flex-wrap:wrap}.sec-h2 .csort{flex:1 1 100%;justify-content:flex-start}}.csort select{width:auto;min-height:32px;padding:3px 10px;font-size:13.5px;border-radius:999px;line-height:1.4}
 .dcard.dedit{cursor:grab;outline:2px dashed color-mix(in srgb,var(--c,var(--accent)) 45%,transparent);outline-offset:-4px;user-select:none}
 .dcard.dedit.dragging{opacity:.45}.dcard.dedit.over{outline:3px solid var(--accent);outline-offset:-3px}
 .dmv{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px}
@@ -7188,7 +7193,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-08l";
+const APP_VERSION = "2026-12-09a";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -7876,7 +7881,7 @@ const COURSE_SHOW = 3;
 const activeCourses = () => S.courses.filter(c => !c.archived);
 /* 과목 순서: 사용자 지정(기본) · 오래된 순 · 최신순 — 고른 방식은 이 기기에 기억
    사용자 지정: 선생님은 과목 문서의 ord(여러 기기에서 같게), 학생은 이 기기의 순서 목록(nonjae.corder) */
-const CSORTS = [["custom","사용자 지정"],["old","오래된 순"],["new","최신순"]];
+const CSORTS = [["custom","직접 정한 순서"],["old","오래된 순"],["new","최신순"]];
 const csortOf = () => { const v = lsGet("nonjae.csort"); return CSORTS.some(x => x[0] === v) ? v : "custom" };
 function orderCourses(list, created, ordOf){
   const m = csortOf(), num = v => (typeof v === "number" && isFinite(v)) ? v : 1e9;
@@ -7887,7 +7892,7 @@ function orderCourses(list, created, ordOf){
 const stuOrder = () => { try{ const v = JSON.parse(lsGet("nonjae.corder") || "[]"); return Array.isArray(v) ? v : [] }catch(e){ return [] } };
 function csortBar(){
   const m = csortOf();
-  return `<span class="csort"><select id="c-sort" aria-label="과목 정렬">${CSORTS.map(([k, l]) => `<option value="${k}" ${m === k ? "selected" : ""}>${l}</option>`).join("")}</select>${m === "custom" ? `<button class="btn sm${S.corderEdit ? " pri" : ""}" type="button" data-a="corder-edit" aria-pressed="${!!S.corderEdit}">${S.corderEdit ? `${ic("check")} 다 바꿨어요` : `${ic("arrows-sort")} 순서 바꾸기`}</button>` : ""}</span>`;
+  return `<span class="csort"><label for="c-sort" class="small muted">정렬</label><select id="c-sort" aria-label="과목 정렬">${CSORTS.map(([k, l]) => `<option value="${k}" ${m === k ? "selected" : ""}>${l}</option>`).join("")}</select>${m === "custom" ? `<button class="btn sm${S.corderEdit ? " pri" : ""}" type="button" data-a="corder-edit" aria-pressed="${!!S.corderEdit}">${S.corderEdit ? `${ic("check")} 다 바꿨어요` : `${ic("arrows-sort")} 순서 바꾸기`}</button>` : ""}</span>`;
 }
 const mvBtns = k => `<span class="dmv"><button type="button" data-a="cmove" data-v="${esc(k)}" data-d="-1" aria-label="앞으로"><span class="pc-only">${ic("chevron-left", "sm")}</span><span class="m-only">${ic("chevron-up", "sm")}</span></button><span class="grip pc-only" aria-hidden="true">${ic("grip-vertical", "sm")} 끌어서 옮기기</span><button type="button" data-a="cmove" data-v="${esc(k)}" data-d="1" aria-label="뒤로"><span class="pc-only">${ic("chevron-right", "sm")}</span><span class="m-only">${ic("chevron-down", "sm")}</span></button></span>`;
 /* 순서 바꾸기: keys = 지금 보이는 순서, from을 to 자리로 → 저장 */
@@ -8754,7 +8759,8 @@ const MDURS = [["le10","10분 이하", d => d <= 10],["10-20","10~20분", d => d
 function manageTable(list, stOf){
   return `<div class="tscroll"><table class="ptable mtable"><thead><tr><th>활동</th><th>유형</th><th>과목·학년</th><th>상태</th><th>참여</th><th>완료</th><th>최근 활동</th><th><span class="sr">관리</span></th></tr></thead><tbody>
     ${list.map(r => { const t = TEMPLATES[r.template] || {}, st = stOf(r), draft = statusOf(r) === "draft";
-      return `<tr><td data-l="활동"><button class="namebtn" type="button" data-a="${draft ? "edit-room" : "open"}" data-id="${esc(r.id)}">${esc(r.title || "제목 없는 활동")}</button>${r.duration ? `<div class="muted small">${ic("clock", "sm")} ${esc(r.duration)}분</div>` : ""}</td>
+      return `<tr><td data-l="활동"><button class="namebtn" type="button" data-a="${draft ? "edit-room" : "open"}" data-id="${esc(r.id)}">${esc(r.title || "제목 없는 활동")}</button>${r.duration ? `<div class="muted small mt-dur">${ic("clock", "sm")} ${esc(r.duration)}분</div>` : ""}
+          <div class="mt-sum small">${statusChip(r)}<span>${t.icon ? ic(t.icon, "sm") : ""} ${esc(t.label||"")}</span><span>참여 <b class="mono">${st.participants}${st.total ? `/${st.total}` : "명"}</b></span><span>완료 <b class="mono">${(st.total || st.participants) ? `${st.complete}/${st.total || st.participants}` : "–"}</b></span>${r.duration ? `<span>${esc(r.duration)}분</span>` : ""}<span class="muted">${fmtRel(lastActivity(r))}</span></div></td>
         <td data-l="유형">${t.icon ? ic(t.icon, "sm") : ""} ${esc(t.label||"")}${t.mode ? ` · ${esc(t.mode)}` : ""}</td>
         <td data-l="과목·학년">${esc([r.subject, r.grade].filter(Boolean).join(" · ") || "–")}${!S.mcourse && courseOf(r.courseId) ? `<div class="muted small">${courseIcon(courseOf(r.courseId), "sm")} ${esc(courseOf(r.courseId).title)}</div>` : ""}</td>
         <td data-l="상태">${statusChip(r)} ${asgSummary(r)}</td>
