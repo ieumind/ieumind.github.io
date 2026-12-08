@@ -1214,6 +1214,9 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .post.tcard .post-h{margin-bottom:0}
 .tc-body{display:grid;gap:4px;cursor:pointer;border-radius:8px}
 .tc-body:hover{background:var(--sunk)}
+.tc-qa{display:grid;gap:2px;padding:6px 0}.tc-qa+.tc-qa{border-top:1px solid var(--line)}
+.tc-q{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tc-q b{color:var(--accent);margin-right:2px}
+.tc-qa .preview{-webkit-line-clamp:3}
 .tc-body .preview{white-space:pre-wrap;overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;line-height:1.6}
 .tc-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--muted)}
 .tc-meta .fbok,.tc-meta .wok{color:var(--accent);font-weight:600}
@@ -6034,8 +6037,15 @@ function padHead(r, p, ps){
   const chip = p.stance && stanceIdx(r, p.stance) < 0 ? stanceChip(r, p.stance) : "";   // 입장 칸 안의 카드는 칸 제목이 입장을 보여 준다
   return `<div class="pad-h"><span class="ava" style="--av:var(--${SC[h%4]})" aria-hidden="true">${esc(ini)}</span><span class="who"><b title="${esc(nm)}">${esc(big)}</b><span>${esc(sub)}${esc(fmtRel(p.updatedAt||p.createdAt))}${p.revision ? " · 다시 쓴 글" : ""}</span></span>${chip}</div>`;
 }
+/* 선생님이 직접 만든 질문이 여러 개면 질문별 답 목록 (카드에서 어느 질문의 답인지 보이게) */
+function qaList(r, p){
+  const fs = effFields(r); if(fs.length < 2 || !fs.every(x => x.q) || p.revision?.essay || p.essay?.text || isRelay(r)) return null;
+  const b = finalBody(p);
+  return fs.map((x, i) => ({n:i + 1, q:x.q, a:String(b[x.k] || "").trim()})).filter(x => x.a && !isImg(x.a));
+}
 function padText(r, p){
   if(p.revision?.essay || p.essay?.text || isRelay(r)) return {title:"", text:previewText(r, p)};
+  if(qaList(r, p)) return {title:"", text:qaList(r, p).map(x => x.a).join("\n\n")};   // 직접 만든 질문: 첫 답만 굵게 보이지 않게
   const b = finalBody(p), vals = effFields(r).map(x => b[x.k]).filter(v => v && !isImg(v)).map(v => String(v).trim()).filter(Boolean);
   if(vals.length >= 2) return {title:vals[0], text:vals.slice(1).join("\n")};
   return {title:"", text:vals.join("\n")};
@@ -7118,7 +7128,7 @@ function teacherCard(r, p, ps, nav){
     const head = `<div class="tc-h"><strong>${esc(displayName(r,p.author,ps))}</strong>${p.revision ? `<span class="chip">다시 쓴 글</span>` : ""}<span class="tc-date">${fmt(p.updatedAt||p.createdAt)}</span></div>${ch ? `<div class="tc-st">${ch}${stanceIdx(r, p.stance) < 0 ? `<span class="tc-warn" title="활동의 입장 이름과 맞지 않아요">${ic("alert-triangle", "sm")} 입장 확인</span>` : ""}</div>` : ""}${isTeacher() && r.anonymous ? `<span class="muted small">학생들에게는 익명</span>` : ""}`;
     const line = `<div class="tc-prog"><span class="sst ${ss.k}">${ic(ss.ic, "sm")} ${ss.l}</span>${marksOf(r).map(m => { const ok = m.ok(p); return `<span class="pm ${ok?"on":"off"}">${esc(m.l)}<span class="sr">${ok?" 완료":" 아직"}</span></span>` }).join("")}</div>`;
     return `<article class="post tcard st-${ss.k}">${head}${line}
-      <div class="tc-body" data-a="open-post" data-id="${esc(p.id)}" title="사고 과정 보기">${img ? `<img class="wimg" src="${esc(img)}" alt="" loading="lazy">` : ""}${title ? `<b class="pad-title">${esc(title)}</b>` : ""}${text ? `<p class="preview">${esc(text)}</p>` : ""}</div>
+      <div class="tc-body" data-a="open-post" data-id="${esc(p.id)}" title="사고 과정 보기">${img ? `<img class="wimg" src="${esc(img)}" alt="" loading="lazy">` : ""}${qaList(r, p) ? qaList(r, p).map(x => `<div class="tc-qa"><span class="tc-q"><b>${x.n}</b> ${esc(x.q)}</span><p class="preview">${esc(x.a)}</p></div>`).join("") : `${title ? `<b class="pad-title">${esc(title)}</b>` : ""}${text ? `<p class="preview">${esc(text)}</p>` : ""}`}</div>
       <div class="tc-meta"><span title="친구들이 누른 하트">${ic("heart", "sm")} ${nH}</span><span title="친구에게 받은 댓글·답">${ic("message-circle", "sm")} 받은 ${nC}</span>${f.comment ? `<span class="${nW ? "wok" : ""}" title="이 학생이 친구 글에 쓴 댓글·답">${ic("pencil", "sm")} 쓴 ${nW}</span>` : ""}${f.feedback ? `<span class="${nfb ? "fbok" : ""}" title="선생님 피드백">${ic("chalkboard-teacher", "sm")} ${nfb ? `피드백 ${nfb}` : "피드백 전"}</span>` : ""}</div>
       ${lastFb ? `<p class="tc-fb">${ic("chalkboard-teacher", "sm")} ${esc(lastFb.text.slice(0, 80))}${lastFb.text.length > 80 ? "…" : ""}</p>` : ""}
       ${qOpen ? `<div class="qfb"><div class="qfb-chips">${QUICK_FB.map(t => `<button type="button" class="chip" data-a="fb-chip" data-id="${esc(p.id)}" data-v="${esc(t)}">${esc(t)}</button>`).join("")}</div>
@@ -7177,7 +7187,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-08g";
+const APP_VERSION = "2026-12-08h";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -9510,6 +9520,15 @@ function cstepMark(){
   let cur = null;
   document.querySelectorAll(".cform > [data-cs]").forEach(c => { if((c.querySelector("h3 .sn") || c.dataset.cs === "more") && c.getBoundingClientRect().top <= line) cur = c.dataset.cs });
   bar.querySelectorAll("button").forEach(b => { if(b.dataset.v === cur) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current") });
+  cstepFollow();
+}
+/* 지금 보고 있는 단계 버튼이 위쪽 줄 가운데 오도록 줄만 옆으로 민다 (단계로 이동하는 중에는 도착한 뒤에) */
+let CS_JUMP = 0, CS_FT = 0;
+function cstepFollow(){
+  const bar = document.getElementById("cstep"), b = bar?.querySelector('button[aria-current="step"]'); if(!b || bar.scrollWidth <= bar.clientWidth) return;
+  if(Date.now() < CS_JUMP){ clearTimeout(CS_FT); CS_FT = setTimeout(cstepFollow, CS_JUMP - Date.now() + 50); return }
+  const left = Math.max(0, b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2);
+  if(Math.abs(bar.scrollLeft - left) > 4) bar.scrollTo({left, behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"});
 }
 let CS_RAF = 0;
 window.addEventListener("scroll", () => { if(CS_RAF || !document.getElementById("cstep")) return; CS_RAF = requestAnimationFrame(() => { CS_RAF = 0; cstepMark() }) }, {passive:true});
@@ -11297,7 +11316,7 @@ async function act(a, b){
     case "cprev-tog": S.cprevOpen = !S.cprevOpen; break;
     case "cs-go": {
       const c = document.querySelector(`.cform > [data-cs="${b.dataset.v}"]`); if(!c) return; if(c.tagName === "DETAILS" && !c.open) c.open = true;
-      const bar = document.getElementById("cstep"), off = bar ? (parseFloat(bar.style.top) || 0) + bar.offsetHeight + 8 : 8;
+      const bar = document.getElementById("cstep"), off = bar ? (parseFloat(bar.style.top) || 0) + bar.offsetHeight + 8 : 8; CS_JUMP = Date.now() + 700;
       window.scrollTo({top:c.getBoundingClientRect().top + window.scrollY - off, behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"});
       return;
     }
