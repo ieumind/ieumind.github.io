@@ -236,6 +236,11 @@ details.source p{margin-top:6px;font-size:16.5px;line-height:1.8;white-space:pre
 .tmrpanel.on .btn{background:rgba(255,255,255,.95);color:#1f2937;border-color:transparent}.tmrpanel.on .btn.pri{background:#fff;font-weight:700}
 .tmrpanel.on.warn{background:#c0392b;border-color:#c0392b;color:#fff}.tmrpanel.on.paused{background:#6b7280;border-color:#6b7280;color:#fff}.tmrpanel.end{border-color:var(--warn);background:var(--warn-soft)}
 .tmrpanel .tmr-p{background:rgba(255,255,255,.6)}
+.tmrmini{position:fixed;top:12px;right:18px;z-index:40;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}
+.tmrmini b{font-variant-numeric:tabular-nums;font-size:17px}
+.tmrmini.warn{background:#c0392b;color:#fff}.tmrmini.paused{background:#6b7280;color:#fff}
+.tmrmini[hidden]{display:none}
+@media (max-width:960px){.tmrmini{position:static;box-shadow:none;padding:4px 10px;margin-right:4px;font-size:13px;background:rgba(255,255,255,.14);color:var(--side-fg)}.tmrmini b{font-size:15px}}
 .tmrpanel.on .tmr-t{margin-right:0}.tmrpanel.on .tmr-at{margin-right:auto;opacity:.85}
 .tmrpanel .tmr-pw{flex-basis:100%;height:6px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden}
 .tmrpanel .tmr-pw .tmr-p{position:static;display:block;height:100%;border-radius:999px;background:rgba(255,255,255,.85)}
@@ -4959,8 +4964,30 @@ function tmrRing(force){
     if(!tmrBeepFallback()) blocked();
   }catch(e){ if(!tmrBeepFallback()) blocked() }
 }
+/* 선생님: 타이머 카드가 화면 위로 지나가면 작은 시간 띠가 따라온다 (폰: 위쪽 메뉴 줄 안 · PC: 오른쪽 위). 누르면 타이머로 돌아간다 */
+function tmrMini(){
+  const panel = document.querySelector(".tmrpanel.on"), side = document.querySelector(".side");
+  let m = document.getElementById("tmrmini");
+  const r = panel && room(), t = r && tmrOf(r);
+  let out = false;
+  if(panel && t && t.st !== "end" && isTeacher() && S.view === "room"){
+    const pr = panel.getBoundingClientRect(), mob = matchMedia("(max-width:960px)").matches, top = mob && side ? side.getBoundingClientRect().bottom : 0;
+    out = pr.bottom < top + 4;
+  }
+  if(!out){ if(m) m.hidden = true; return }
+  if(!m){
+    m = document.createElement("button"); m.type = "button"; m.id = "tmrmini"; m.setAttribute("aria-label", "타이머로 가기");
+    m.addEventListener("click", () => document.querySelector(".tmrpanel.on")?.scrollIntoView({behavior:"smooth", block:"center"}));
+    (document.querySelector(".side-r") || document.body).prepend(m);
+  }
+  m.hidden = false; m.className = "tmrmini " + tmrCls(t);
+  const txt = `${t.st === "paused" ? ic("player-pause", "sm") : ic("clock", "sm")}<b>${mmss(t.left)}</b>`;
+  if(m.dataset.k !== txt){ m.dataset.k = txt; m.innerHTML = txt }
+}
+addEventListener("scroll", () => tmrMini(), {passive:true});
 function tmrSndBtn(){ const on = tmrSndOn(); return `<button class="linkbtn tmr-snd" type="button" data-a="tmr-snd" aria-pressed="${on}" title="시간이 끝나면 소리 내기" aria-label="소리 ${on ? "켜짐" : "꺼짐"}">${ic(on ? "bell" : "bell-off")}<span class="tmr-bt"> 소리 ${on ? "켜짐" : "꺼짐"}</span></button><button class="linkbtn tmr-snd" type="button" data-a="tmr-test" title="지금 소리가 나는지 들어 보기" aria-label="소리 들어보기">${ic("bell-ringing")}<span class="tmr-bt"> 들어보기</span></button>` }
 setInterval(() => {
+  tmrMini();
   if(isTeacher()) S.rooms.forEach(r => { const t = tmrOf(r); if(t && t.st === "end" && t.ago < 6000){ const rk = r.id + ":" + r.timer.endsAt; if(!TMR_RANG[rk]){ TMR_RANG[rk] = 1; if(TMR_RUN[rk]) tmrRing() } } else if(t && t.st === "run") TMR_RUN[r.id + ":" + r.timer.endsAt] = 1 });   // 선생님은 다른 화면에 있어도 울린다
   document.querySelectorAll("[data-tmr]").forEach(el => {
     const r = S.rooms.find(x => x.id === el.dataset.tmr), t = tmrOf(r), key = t ? t.st + tmrCls(t) : "";
@@ -7139,7 +7166,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-08d";
+const APP_VERSION = "2026-12-08e";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
