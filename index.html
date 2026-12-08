@@ -2994,7 +2994,8 @@ const DEPTH_SUM = {
   essay:{quick:"내 생각과 근거로 글을 써요", normal:"글을 쓰고 친구 글을 읽어요", deep:"친구 글을 읽고 생각을 고쳐 써요"}
 };
 /* 감상·성찰: '생각'과 '이유'를 두 화면으로 나눠 쓴다 (칸이 둘 이상일 때) */
-const isSplit = r => !!TEMPLATES[r.template]?.splitWrite && (r.fields || TOOLS[toolOf(r)].fields).length > 1;
+/* 감상·성찰 기본 틀(느낌 → 이유) 두 질문일 때만 두 화면으로 나눈다. 선생님이 직접 만든 질문은 한 화면에 모두 */
+const isSplit = r => { const fs = r.fields || TOOLS[toolOf(r)].fields; return !!TEMPLATES[r.template]?.splitWrite && fs.length === 2 && !fs.some(x => x.q) };
 function stepsOf(r){
   const f = featuresOf(r), t = TEMPLATES[r.template] || TEMPLATES.reflect, d = depthOf(r);
   if(isRelay(r)){
@@ -7126,7 +7127,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-08a";
+const APP_VERSION = "2026-12-08b";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
