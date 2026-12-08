@@ -232,6 +232,12 @@ details.source p{margin-top:6px;font-size:16.5px;line-height:1.8;white-space:pre
 .tmrpanel.on .btn{background:rgba(255,255,255,.95);color:#1f2937;border-color:transparent}.tmrpanel.on .btn.pri{background:#fff;font-weight:700}
 .tmrpanel.on.warn{background:#c0392b;border-color:#c0392b;color:#fff}.tmrpanel.on.paused{background:#6b7280;border-color:#6b7280;color:#fff}.tmrpanel.end{border-color:var(--warn);background:var(--warn-soft)}
 .tmrpanel .tmr-p{background:rgba(255,255,255,.6)}
+.tmrpanel.on .tmr-t{margin-right:0}.tmrpanel.on .tmr-at{margin-right:auto;opacity:.85}
+.tmrpanel .tmr-pw{flex-basis:100%;height:6px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden}
+.tmrpanel .tmr-pw .tmr-p{position:static;display:block;height:100%;border-radius:999px;background:rgba(255,255,255,.85)}
+.tmrpanel.on .btn.tmr-stopb{background:transparent;color:inherit;border:1px solid rgba(255,255,255,.7)}
+.tmrpanel.on .btn.tmr-stopb.arm{background:#fff;color:#c0392b;border-color:#fff;font-weight:700}
+.tmrpanel.on .tmr-snd{color:inherit;opacity:.9;text-decoration:none;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:4px 10px}
 .ptmr{font-size:22px;padding:2px 12px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-variant-numeric:tabular-nums}.ptmr.warn,.ptmr.paused,.ptmr.end{color:#fff}.ptmr.warn{background:#c0392b}.ptmr.paused{background:#6b7280}.ptmr.end{background:#b45309}
 .livebar{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:12px 16px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:15px;text-align:left;cursor:pointer}.livebar>span:first-child{flex:1 1 0;width:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.livebar .tmr-t{font-size:20px;font-variant-numeric:tabular-nums}
 .tmrdot{display:inline-block;padding:1px 7px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:11px;font-variant-numeric:tabular-nums}
@@ -396,7 +402,7 @@ input[type=number]{max-width:140px}
 .big3 b{font-family:var(--f-mono);font-size:26px;font-variant-numeric:tabular-nums;line-height:1.2}
 .big3 span{font-size:13px;color:var(--muted)}
 .sprog{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
-.sprog span{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.sprog span{white-space:nowrap;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
 .sprog span.on{border-color:var(--accent);color:var(--accent)}
 .sprog span.on::before{content:"";display:inline-block;width:13px;height:13px;margin-right:3px;vertical-align:-2px;background:currentColor;-webkit-mask:var(--ti-check) center/contain no-repeat;mask:var(--ti-check) center/contain no-repeat}
 
@@ -4888,10 +4894,12 @@ function tmrPanel(r){
   const custom = `<span class="tmr-custom"><input type="number" id="tmr-min" min="0" max="120" step="1" placeholder="분" aria-label="타이머 분" data-form="tmr" data-k="m" value="${esc(F("tmr").m || "")}"><span class="muted small">분</span><input type="number" id="tmr-sec" min="0" max="59" step="10" placeholder="초" aria-label="타이머 초" data-form="tmr" data-k="s" value="${esc(F("tmr").s || "")}"><span class="muted small">초</span><button class="btn sm" type="button" data-a="tmr-start" data-id="${id}">시작</button></span>`;
   if(!t || t.st === "end") return `<section class="tmrpanel${t ? " end" : ""}" data-tmr="${id}"><details class="tmrd" data-keep="tmrd" ${(S.advOpen?.tmrd ?? (!!t || !matchMedia("(max-width:700px)").matches)) ? "open" : ""}><summary class="tmr-h">${t ? `${ic("alarm")} <b>시간 종료</b>` : `${ic("clock")} <b>수업 타이머</b>`}<span class="muted small tmr-sub">${t ? "" : "눌러서 시간 고르기"}</span></summary>
     <span class="tmr-chips">${chips}${custom}</span>${t ? `<button class="linkbtn" type="button" data-a="tmr-stop" data-id="${id}">타이머 닫기</button>` : `<span class="muted small tmr-tip">누르면 바로 시작되고, 학생 화면 맨 위에도 남은 시간이 보여요.</span>`}</details></section>`;
-  return `<section class="tmrpanel on ${tmrCls(t)}" data-tmr="${id}"><span class="tmr-h">${ic("clock")} ${t.st === "paused" ? "멈춤" : "남은 시간"}</span><b class="tmr-t">${mmss(t.left)}</b>
+  const endAt = t.st === "run" ? new Date(Date.now() + t.left) : null, hm = endAt ? `${endAt.getHours()}:${String(endAt.getMinutes()).padStart(2, "0")}` : "";
+  return `<section class="tmrpanel on ${tmrCls(t)}" data-tmr="${id}"><span class="tmr-h">${ic("clock")} ${t.st === "paused" ? "멈춤" : "남은 시간"}</span><b class="tmr-t">${mmss(t.left)}</b><span class="tmr-at small">${hm ? `${hm}에 끝나요` : "멈춰 있어요"}</span>
+    <span class="tmr-pw" aria-hidden="true"><i class="tmr-p" style="width:${Math.round(t.left / t.dur * 100)}%"></i></span>
     <span class="tmr-chips"><button class="btn sm" type="button" data-a="tmr-add" data-id="${id}" data-v="30">+30초</button><button class="btn sm" type="button" data-a="tmr-add" data-id="${id}" data-v="60">+1분</button>
     ${t.st === "paused" ? `<button class="btn sm pri" type="button" data-a="tmr-resume" data-id="${id}">${ic("player-play")} 이어서</button>` : `<button class="btn sm" type="button" data-a="tmr-pause" data-id="${id}">${ic("player-pause")} 잠시 멈춤</button>`}
-    <button class="btn sm" type="button" data-a="tmr-stop" data-id="${id}">${ic("player-stop")} 끝내기</button>${tmrSndBtn()}</span><i class="tmr-p" style="width:${Math.round(t.left / t.dur * 100)}%"></i></section>`;
+    <button class="btn sm tmr-stopb" type="button" data-a="tmr-stop" data-id="${id}" data-confirm="1">${ic("player-stop")} 끝내기</button>${tmrSndBtn()}</span></section>`;
 }
 async function setTimer(r, timer){
   const patch = {timer, updatedAt:Date.now()};
@@ -6863,7 +6871,7 @@ function tabProgress(r, st){
     ${viewsOn() ? `<p class="vsum small"><span>${ic("eye", "sm")} 조회 <b>${rows.filter(x => x.p || x.v).length}</b>명</span><span>${ic("pencil", "sm")} 참여 <b>${rows.filter(x => x.p).length}</b>명</span><span class="vw">조회만 하고 시작 안 함 <b>${nView}</b>명</span><span class="muted">아직 안 들어옴 <b>${nNone}</b>명</span></p>` : ""}${bar}<div class="tscroll"><table class="ptable">
     <thead><tr>${ck ? `<th class="nck"><span class="sr">알림</span></th>` : ""}<th>학생</th><th>상태</th><th>진행</th><th>마지막 활동</th></tr></thead><tbody>
     ${rows.map(({n,p,v,pr}) => `<tr>${ck ? `<td class="nck">${pickN.includes(n) ? nudgeBox(n) : ""}</td>` : ""}<td>${p ? `<button class="namebtn" type="button" data-a="open-student" data-id="${esc(p.id)}">${esc(n)}</button>` : esc(n)}</td>
-      <td><span class="pstat ${pr.cls}">${esc(pr.label)}</span>${S.pexp===n && p ? `<div class="sprog">${steps.map(s=>`<span class="${stepDone(r,p,s)?"on":""}">${esc(STEP[s].t)}</span>`).join("")}</div>` : ""}</td>
+      <td><span class="pstat ${pr.cls}">${esc(pr.label)}</span>${S.pexp===n && p && steps.length > 1 ? `<div class="sprog">${steps.map(s=>`<span class="${stepDone(r,p,s)?"on":""}">${esc(STEP[s].t)}</span>`).join("")}</div>` : ""}</td>
       <td><span class="pbar" aria-hidden="true"><i style="width:${pr.pct}%"></i></span><span class="mono small">${pr.pct}%</span></td>
       <td class="muted small">${p ? fmtRel(p.updatedAt||p.createdAt) : v ? `${ic("eye", "sm")} ${fmtRel(v.last)}` : "–"}</td></tr>`).join("")}
     </tbody></table></div>
@@ -7127,7 +7135,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-08b";
+const APP_VERSION = "2026-12-08c";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -11126,7 +11134,8 @@ async function act(a, b){
     }
     case "tmr-test": tmrWake(true); tmrRing(true); toast("소리가 들리나요? 안 들리면 휴대폰 무음 모드·음량을 확인해 주세요."); break;
     case "tmr-snd": { try{ localStorage.setItem("nonjae.tmrsnd", tmrSndOn() ? "off" : "on") }catch(e){} tmrWake(); render(); if(tmrSndOn()) tmrRing(); break }
-    case "tmr-stop": { const rr = S.rooms.find(x=>x.id===b.dataset.id); if(rr) await setTimer(rr, null); break }
+    case "tmr-stop": { if(b.dataset.confirm && !b.classList.contains("arm")){ b.classList.add("arm"); b.innerHTML = "한 번 더 누르면 끝나요"; setTimeout(() => { if(b.isConnected){ b.classList.remove("arm"); b.innerHTML = `${ic("player-stop")} 끝내기` } }, 3000); return }
+      const rr = S.rooms.find(x=>x.id===b.dataset.id); if(rr) await setTimer(rr, null); break }
     case "edit-room": { S.modal = null; const rr = S.rooms.find(x=>x.id===b.dataset.id); S.form.create = formFromRoom(rr); saveFormsSoon(); S.tplNaming = false; S.view = "create"; scrollTo(0,0); break }
     case "dup": {
       const rr = S.rooms.find(x=>x.id===b.dataset.id), nr = await duplicateRoom(rr);
