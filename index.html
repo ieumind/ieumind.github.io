@@ -7188,7 +7188,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-08k";
+const APP_VERSION = "2026-12-08l";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -8816,7 +8816,7 @@ function manageCard(r){
     <div class="mstats"><span>최근 활동 ${fmtRel(lastActivity(r))}</span><span>만든 날 ${fmtDate(r.createdAt) || "–"}</span></div>
     <div class="macts">${s === "draft"
       ? `<button class="btn sm pri" type="button" data-a="edit-room" data-id="${esc(r.id)}">이어서 만들기</button><button class="btn sm" type="button" data-a="preview" data-id="${esc(r.id)}">학생 화면</button><span class="sp"></span><button class="btn sm danger" type="button" data-a="del-ask" data-id="${esc(r.id)}">삭제</button>`
-      : `<button class="btn sm pri" type="button" data-a="open" data-id="${esc(r.id)}">${ic("chart-bar")} 결과 보기</button><button class="btn sm" type="button" data-a="copy-link" data-id="${esc(r.id)}">${ic("link")} 링크</button><button class="btn sm" type="button" data-a="preview" data-id="${esc(r.id)}" title="학생 화면 미리보기">${ic("eye")} 학生 화면</button>`}</div>
+      : `<button class="btn sm pri" type="button" data-a="open" data-id="${esc(r.id)}">${ic("chart-bar")} 결과 보기</button><button class="btn sm" type="button" data-a="copy-link" data-id="${esc(r.id)}">${ic("link")} 링크</button><button class="btn sm" type="button" data-a="preview" data-id="${esc(r.id)}" title="학생 화면 미리보기">${ic("eye")} 학생 화면</button>`}</div>
     ${s === "draft" ? "" : `<div class="mctools" role="group" aria-label="활동 관리"><button type="button" data-a="edit-room" data-id="${esc(r.id)}">${ic("pencil", "sm")} 수정</button><button type="button" data-a="dup" data-id="${esc(r.id)}">${ic("copy", "sm")} 복제</button>${
       s === "open" ? `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="closed" title="${STATUS.closed.d}">${ic("player-stop", "sm")} 마감</button>` : s === "closed" ? `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="open" title="${STATUS.open.d}">${ic("player-play", "sm")} 다시 열기</button>` : `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="closed" title="보관을 풀면 ‘마감’ 상태로 돌아가요.">${ic("archive-off", "sm")} 보관 해제</button>`}${
       s !== "archived" ? `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="archived" title="${STATUS.archived.d}">${ic("archive")} 보관</button>` : ""}<details class="mmore"><summary aria-label="더보기" title="더보기">${ic("dots", "sm")}</summary><div class="mmore-pop"><button type="button" class="del" data-a="del-ask" data-id="${esc(r.id)}" aria-label="${esc(r.title)} 삭제">${ic("trash", "sm")} 삭제</button></div></details></div>`}</article>`;
