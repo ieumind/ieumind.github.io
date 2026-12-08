@@ -120,7 +120,11 @@ p{margin:0}
 .brand-tag{color:var(--side-muted);font-size:var(--fs-cap);line-height:1.3}
 .side-r{display:flex;align-items:center;gap:2px}
 .topbar-m{display:none}
-.side-refresh{display:none}
+.side-refresh{position:absolute;top:22px;right:14px;display:inline-grid;place-items:center;width:36px;height:36px;border:0;border-radius:var(--r);background:none;color:var(--side-muted);cursor:pointer}
+.side-refresh:hover,.side-refresh:active{background:var(--side-hover);color:var(--side-fg)}
+.side-refresh.spin svg{animation:rfspin .7s linear infinite}
+@keyframes rfspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.side-refresh.spin svg{animation:none}}
 .brand-t{display:grid;line-height:1.25}
 .brand b{font-size:19px;font-weight:700;letter-spacing:-.01em}
 .brand-t > span{color:var(--side-muted);font-size:var(--fs-cap)}
@@ -1893,7 +1897,7 @@ details.help.helpcta > summary:hover{border-color:var(--accent)}
   .side{position:sticky;top:0;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px}
   /* 알림·계정 버튼은 위쪽 막대 오른쪽(☰ 옆)으로 올린다 */
   .topbar{display:none}
-  .side-refresh{display:inline-grid;place-items:center;width:40px;height:40px;border:0;border-radius:var(--r);background:none;color:var(--side-fg);cursor:pointer}
+  .side-refresh{position:static;display:inline-grid;place-items:center;width:40px;height:40px;border:0;border-radius:var(--r);background:none;color:var(--side-fg);cursor:pointer}
   .side-refresh:hover,.side-refresh:active{background:var(--side-hover)}
   .side-refresh.spin svg{animation:rfspin .7s linear infinite}
   @keyframes rfspin{to{transform:rotate(360deg)}}
@@ -6776,7 +6780,7 @@ function viewRoomTeacher(r){
   k.push(`<div class="kpi"><b>${st.inProgress}</b><span>진행 중</span></div>`);
   if(st.notJoined !== null) k.push(`<div class="kpi"><b>${st.notJoined}</b><span>미참여</span></div>`);
   if(st.reflected !== undefined) k.push(`<div class="kpi"><b>${st.reflected}</b><span>${featuresOf(r).change ? "생각 변화 기록" : "돌아보기 완료"}</span></div>`);
-  k.push(`<div class="kpi"><b>${st.complete}</b><span>모든 단계 완료</span></div>`);
+  if(stepsOf(r).filter(s => s !== "see").length > 1) k.push(`<div class="kpi"><b>${st.complete}</b><span>모든 단계 완료</span></div>`);   // 단계가 하나면 ‘응답 완료’와 같은 숫자라 뺀다
   h += `<div class="kpis">${k.join("")}</div>`;
   h += `<nav class="tabs" role="tablist" aria-label="활동 관리">${TTABS.map(([k2,l]) => `<button type="button" role="tab" data-a="ttab" data-v="${k2}" aria-selected="${tab===k2}">${l}</button>`).join("")}</nav>`;
   const body = {overview:tabOverview, progress:tabProgress, students:tabStudents, change:tabChange, feedback:tabFeedback, settings:tabSettings}[tab] || tabOverview;
@@ -7135,7 +7139,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-08c";
+const APP_VERSION = "2026-12-08d";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
