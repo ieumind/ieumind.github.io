@@ -122,6 +122,7 @@ p{margin:0}
 .topbar-m{display:none}
 .side-refresh{position:absolute;top:22px;right:14px;display:inline-grid;place-items:center;width:36px;height:36px;border:0;border-radius:var(--r);background:none;color:var(--side-muted);cursor:pointer}
 .side-refresh:hover,.side-refresh:active{background:var(--side-hover);color:var(--side-fg)}
+.side-refresh,.side-head,.tmrmini{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .side-refresh.spin svg{animation:rfspin .7s linear infinite}
 @keyframes rfspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.side-refresh.spin svg{animation:none}}
@@ -1446,7 +1447,7 @@ details.sqfold > .sq-body{margin-top:12px}
 .qstep{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
 .qstep .qn{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:14px;margin-top:6px}
 .qstep .qbody{flex:1;min-width:0;display:grid;gap:6px}.qstep .qbody input,.qstep .qbody textarea{font-size:15px;padding:8px 10px;line-height:1.5}
-.qstep .qbody textarea{min-height:0;resize:none;overflow:hidden;field-sizing:content;display:block}
+.qstep .qbody textarea{min-height:0;resize:none;overflow:hidden;display:block}
 .qstep .qbody textarea:not(.qhint){min-height:2.6em}
 .qstep .qbody .qhint{font-size:13.5px;padding:5px 10px;color:var(--muted);min-height:0}
 .qstep .qctl{display:flex;gap:4px;flex:0 0 auto;margin-top:4px}.qstep .qctl .btn{min-width:32px;padding:4px 6px}
@@ -3494,7 +3495,7 @@ function render(){
 
   app.innerHTML = h;
   renderModal();
-  document.querySelectorAll(".qstep textarea").forEach(growTa);
+  fitAllTa();
   document.querySelectorAll(".cform > .foot").forEach(fitFoot);
   document.body.classList.toggle("v-create", !!document.querySelector(".cform"));
   buildCstep();
@@ -4689,7 +4690,7 @@ async function liveSetRound(r, k){
 function liveNoticeTeacherHTML(r){
   const n = r.live?.notice, f = F("lvtn");
   return `<section class="lvtnote" aria-label="선생님 공지"><label class="lvr-k" for="lv-tn">${ic("speakerphone", "sm")} 공지</label>
-    <input id="lv-tn" type="text" maxlength="120" autocomplete="off" data-form="lvtn" data-k="t" value="${esc(f.t ?? "")}" placeholder="${n?.t ? "새 공지를 쓰면 바뀌어요" : "학생 채팅 위에 고정할 말 (예: 이제 반론 시간이에요)"}">
+    <input id="lv-tn" type="text" maxlength="120" autocomplete="off" data-form="lvtn" data-k="t" value="${esc(f.t ?? "")}" placeholder="${n?.t ? "새 공지를 쓰면 바뀌어요" : "고정할 말 (예: 반론 시간)"}">
     <button class="btn sm pri" type="button" data-a="lv-notice">${ic("speakerphone", "sm")} 올리기</button>
     ${n?.t ? `<p class="lvtnote-now small"><b>지금 공지</b> ${esc(n.t)} <button class="linkbtn small" type="button" data-a="lv-notice-off">내리기</button></p>` : ""}</section>`;
 }
@@ -7185,6 +7186,7 @@ async function appRefresh(b){
   }catch(e){ toast("새로 불러오지 못했어요. 길게 누르면 전체 새로고침해요.") }
   finally{ REFRESHING = false; setTimeout(() => b?.classList.remove("spin"), 300) }
 }
+document.addEventListener("contextmenu", e => { if(e.target.closest?.("#side-refresh")) e.preventDefault() });   // 길게 누를 때 폰의 글자 선택·메뉴가 뜨지 않게
 document.addEventListener("pointerdown", e => {
   const b = e.target.closest?.("#side-refresh"); if(!b) return;
   const t = setTimeout(() => { REFRESH_LONG = Date.now(); b.classList.add("spin"); flushForms(); toast("전체 새로고침해요…"); setTimeout(() => location.reload(), 300) }, 700);
@@ -7193,7 +7195,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-09a";
+const APP_VERSION = "2026-12-09b";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -9581,7 +9583,21 @@ function createRefresh(){
   buildCstep();
 }
 /* 글이 길어지면 상자가 같이 늘어난다 (field-sizing을 못 쓰는 브라우저용) */
-function growTa(el){ if(!el || CSS.supports("field-sizing", "content")) return; el.style.height = "auto"; el.style.height = el.scrollHeight + 2 + "px" }
+/* 글이나 안내 문구(placeholder)가 상자보다 길면 상자를 늘린다 — 줄 수(rows)보다 작아지지는 않는다.
+   아이폰 사파리는 field-sizing을 몰라서, 빈 칸의 긴 안내 문구가 잘려 보였다 */
+function growTa(el){
+  if(!el || el.id === "lv-in" || !el.isConnected || el.offsetParent === null) return;
+  el.style.height = "";
+  const empty = !el.value && el.placeholder;
+  if(empty) el.value = el.placeholder;
+  const need = el.scrollHeight;
+  if(empty) el.value = "";
+  const border = el.offsetHeight - el.clientHeight;
+  if(need > el.clientHeight + 1) el.style.height = need + border + "px";
+}
+function fitAllTa(root = document){ root.querySelectorAll("textarea").forEach(growTa) }
+let FIT_TA_T = 0;
+addEventListener("resize", () => { clearTimeout(FIT_TA_T); FIT_TA_T = setTimeout(() => fitAllTa(), 150) });
 function stepQHTML(f, locked){
   const qs = qsOf(f), custom = f.qframe === "custom", cur = custom ? "custom" : (TOOLS[f.tool] && !TOOLS[f.tool].only ? f.tool : TEMPLATES[f.template]?.tool);
   const refl = f.template === "reflect", MAXQ = refl ? 3 : 8;   // 감상·성찰: 느낌과 이유 하나 + 직접 만들기, 질문은 3개까지
@@ -9921,7 +9937,7 @@ function chatCharHTML(f, N){
       <div class="form-grid">
         <div class="q"><label for="c-pname">캐릭터 이름${req}</label><input type="text" id="c-pname" data-form="create" data-k="personaName" maxlength="30" value="${esc(f.personaName || "")}" placeholder="예: 고종, 그레타 툰베리, 글쓰기 코치"></div>
         <div class="q"><label for="c-pmax">최대 대화 횟수 <span class="opt">(학생 한 명)</span></label><select id="c-pmax" data-form="create" data-k="maxTurns">${turnOpts(f)}</select></div>
-        <div class="q wide"><label for="c-pabout">캐릭터 소개 <span class="opt">(한두 줄)</span></label><input type="text" id="c-pabout" data-form="create" data-k="personaAbout" maxlength="200" value="${esc(f.personaAbout || "")}" placeholder="예: 조선의 26대 왕. 개항과 개화 사이에서 깊이 고민하고 있다."></div>
+        <div class="q wide"><label for="c-pabout">캐릭터 소개 <span class="opt">(한두 줄)</span></label><input type="text" id="c-pabout" data-form="create" data-k="personaAbout" maxlength="200" value="${esc(f.personaAbout || "")}" placeholder="예: 조선 26대 왕, 개화를 고민 중"></div>
         <div class="q"><label for="c-puser">학생의 역할 <span class="opt">(선택)</span></label><input type="text" id="c-puser" data-form="create" data-k="personaUser" maxlength="60" value="${esc(f.personaUser || "")}" placeholder="예: 고종을 찾아온 젊은 관리"></div>
         <div class="q"><label for="c-pcall">캐릭터가 학생을 부르는 말 <span class="opt">(선택)</span></label><input type="text" id="c-pcall" data-form="create" data-k="personaCall" maxlength="15" value="${esc(f.personaCall || "")}" placeholder="예: 경, 그대, 자네"></div>
         <div class="q wide"><label for="c-pgreet">시작 메시지 <span class="opt">(선택 · 캐릭터가 먼저 건네는 첫마디)</span></label>${ta("create", "personaGreeting", {rows:3, id:"c-pgreet", ph:"예: (상소문 더미를 내려놓으며) 어서 오게. 요즘 조정이 시끄럽네. 그대는 어느 편의 이야기를 들고 왔는가?"})}
@@ -10080,7 +10096,7 @@ function viewCreate(){
       <div class="q"><label for="c-nshare">올린 사진 보기</label><select id="c-nshare" data-form="create" data-k="reveal"><option value="teacher" ${f.reveal !== "after" ? "selected" : ""}>선생님만 보기 (기본)</option><option value="after" ${f.reveal === "after" ? "selected" : ""}>올린 학생끼리 서로 보기</option></select>
         <p class="hint">‘서로 보기’면 자기 사진을 올린 학생이 친구들의 사진도 볼 수 있어요. 활동 화면에서 언제든 바꿀 수 있어요.</p>
         ${f.reveal === "after" ? `<label class="choice" style="min-height:36px"><input type="checkbox" data-form="create" data-k="anonymous" ${f.anonymous ? "checked" : ""}><span>친구에게는 이름 없이 보이기</span></label>` : ""}</div>
-      <div class="q wide"><label for="c-memoq">한 줄 메모 질문 <span class="opt">(선택 · 학생이 사진과 함께 한 줄로 답해요)</span></label><input type="text" id="c-memoq" data-form="create" data-k="memoQ" maxlength="120" placeholder="예: 오늘 배운 것 중 가장 중요한 것은 무엇인가요?" value="${esc(f.memoQ || "")}">
+      <div class="q wide"><label for="c-memoq">한 줄 메모 질문 <span class="opt">(선택 · 학생이 사진과 함께 한 줄로 답해요)</span></label><input type="text" id="c-memoq" data-form="create" data-k="memoQ" maxlength="120" placeholder="예: 오늘 가장 중요한 것은?" value="${esc(f.memoQ || "")}">
         <div class="memoreq row" style="margin-top:8px;gap:10px;align-items:center"><span class="small" id="c-mreq-l">답하기</span><div class="choices" role="radiogroup" aria-labelledby="c-mreq-l"><label class="choice"><input type="radio" name="create-memoReq" data-form="create" data-k="memoReq" value="off" ${f.memoReq !== "on" ? "checked" : ""}><span>선택</span></label><label class="choice"><input type="radio" name="create-memoReq" data-form="create" data-k="memoReq" value="on" ${f.memoReq === "on" ? "checked" : ""} ${String(f.memoQ || "").trim() ? "" : "disabled"}><span>필수</span></label></div></div>
         <p class="hint" id="c-mreq-h">${String(f.memoQ || "").trim() ? "필수로 하면 학생이 메모를 적어야 제출돼요. 활동 화면에서 언제든 바꿀 수 있어요." : "질문을 적으면 ‘필수’로 고를 수 있어요. 비워 두면 ‘한 줄 메모’ 칸만 보이고 답은 선택이에요."}</p></div>
       </div></section>` : ""}
