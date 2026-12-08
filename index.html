@@ -238,7 +238,7 @@ details.source p{margin-top:6px;font-size:16.5px;line-height:1.8;white-space:pre
 .tmrpanel .tmr-p{background:rgba(255,255,255,.6)}
 .tmr-bs{display:none}
 @media (max-width:560px){.tmrbar .tmr-bs{display:inline}}
-@media (max-width:960px){.tmrbar{top:calc(var(--stk,0px) + 6px)}.preview-banner{top:var(--hdr,0px)}}
+@media (max-width:960px){.tmrbar{position:relative;top:auto}}   /* 폰: 학생 띠는 제자리에, 지나가면 위쪽 메뉴 줄의 작은 시간(tmrmini)이 따라온다 */
 .tmrmini{position:fixed;top:12px;right:18px;z-index:40;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}
 .tmrmini b{font-variant-numeric:tabular-nums;font-size:17px}
 .tmrmini.warn{background:#c0392b;color:#fff}.tmrmini.paused{background:#6b7280;color:#fff}
@@ -4969,27 +4969,19 @@ function tmrRing(force){
   }catch(e){ if(!tmrBeepFallback()) blocked() }
 }
 /* 선생님: 타이머 카드가 화면 위로 지나가면 작은 시간 띠가 따라온다 (폰: 위쪽 메뉴 줄 안 · PC: 오른쪽 위). 누르면 타이머로 돌아간다 */
-function setStk(){                                     // 폰: 위쪽 메뉴 줄(+미리보기 띠) 높이만큼 학생 타이머 띠를 아래에 붙인다
-  const mob = matchMedia("(max-width:960px)").matches, side = document.querySelector(".side"), ban = document.querySelector(".preview-banner");
-  const hdr = mob && side ? side.offsetHeight : 0, stk = hdr + (ban ? ban.offsetHeight + 8 : 0), de = document.documentElement.style;
-  if(de.getPropertyValue("--hdr") !== hdr + "px") de.setProperty("--hdr", hdr + "px");
-  if(de.getPropertyValue("--stk") !== stk + "px") de.setProperty("--stk", stk + "px");
-}
-addEventListener("resize", () => setStk());
 function tmrMini(){
-  setStk();
-  const panel = document.querySelector(".tmrpanel.on"), side = document.querySelector(".side");
+  const panel = document.querySelector(".tmrpanel.on") || document.querySelector(".tmrbar"), side = document.querySelector(".side");
   let m = document.getElementById("tmrmini");
   const r = panel && room(), t = r && tmrOf(r);
   let out = false;
-  if(panel && t && t.st !== "end" && isTeacher() && S.view === "room"){
+  if(panel && t && t.st !== "end" && S.view === "room"){
     const pr = panel.getBoundingClientRect(), mob = matchMedia("(max-width:960px)").matches, top = mob && side ? side.getBoundingClientRect().bottom : 0;
     out = pr.bottom < top + 4;
   }
   if(!out){ if(m) m.hidden = true; return }
   if(!m){
     m = document.createElement("button"); m.type = "button"; m.id = "tmrmini"; m.setAttribute("aria-label", "타이머로 가기");
-    m.addEventListener("click", () => document.querySelector(".tmrpanel.on")?.scrollIntoView({behavior:"smooth", block:"center"}));
+    m.addEventListener("click", () => (document.querySelector(".tmrpanel.on") || document.querySelector(".tmrbar"))?.scrollIntoView({behavior:"smooth", block:"center"}));
     (document.querySelector(".side-r") || document.body).prepend(m);
   }
   m.hidden = false; m.className = "tmrmini " + tmrCls(t);
@@ -7185,7 +7177,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-08f";
+const APP_VERSION = "2026-12-08g";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
