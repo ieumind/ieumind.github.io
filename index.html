@@ -759,8 +759,8 @@ body.presenting .side,body.presenting .notice{display:none}
   .chead{padding:12px 14px}.chead h2{font-size:19px}
   .chead-acts{width:100%;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))}.chead-acts .btn{min-width:0;padding:6px 4px;font-size:13px;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tnotice .nprev + .nprev{display:none}
-  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
-  .tabs button{padding:8px 4px;min-height:40px;font-size:14px;overflow:hidden;text-overflow:ellipsis}
+  .tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:0 0 auto;padding:8px 12px;min-height:40px;font-size:14px}
   .tmrpanel .btn{padding:5px 9px}
   .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}.kpi{padding:8px 10px}.kpi b{font-size:20px}.kpi span{font-size:12px}
   .tmrpanel .tmr-tip{display:none}
@@ -3519,6 +3519,7 @@ function render(){
   mqFit();
   navAfterRender();
   navBackBtn();
+  document.querySelectorAll(".tabs").forEach(t => { const b = t.querySelector('[aria-selected="true"]'); if(b && t.scrollWidth > t.clientWidth && (b.offsetLeft < t.scrollLeft || b.offsetLeft + b.offsetWidth > t.scrollLeft + t.clientWidth)) t.scrollLeft = Math.max(0, b.offsetLeft - 24) });   // 폰: 고른 탭이 보이게
 }
 /* ⬅ 뒤로 가기: 화면이 바뀔 때마다 방문 기록에 남겨, 폰의 뒤로 가기(아이폰 왼쪽 끝 밀기·안드로이드 뒤로 버튼·PC ←)가
    앱 안의 이전 화면으로 돌아가게 한다. 주소는 그대로 두고 화면 상태만 기록. 미리보기 중에는 기록하지 않는다. */
@@ -6871,9 +6872,11 @@ function progressOf(r, p){
 const TTABS = [["overview","개요"],["progress","참여 현황"],["students","학생 생각"],["change","생각의 변화"],["feedback","피드백"],["settings","설정"]];
 function viewRoomTeacher(r){
   const stt = statusOf(r), st = teacherStats(r), tab = S.ttab || "overview", t = TEMPLATES[r.template] || {};
-  let h = `<button class="linkbtn back" type="button" data-a="home">${ic("arrow-left", "sm")} 내 과목</button>
-  <section class="ahead"><div class="mtop">${courseOf(r.courseId) ? `<span class="chip">${courseIcon(courseOf(r.courseId), "sm")} ${esc(courseOf(r.courseId).title)}</span>` : ""}${statusChip(r)}${dueChip(r)}<span class="chip tpl">${t.icon ? ic(t.icon, "sm") : ""}${esc(t.label||"")}${t.mode?` · ${esc(t.mode)}`:""}</span>${depthLabel(r) ? `<span class="chip">${esc(depthLabel(r))}</span>` : ""}
-      <span class="mmeta">${esc([r.grade, r.subject, r.unit].filter(Boolean).join(" / "))}${r.duration?` · ${ic("clock", "sm")} ${esc(r.duration)}분`:""}</span></div>
+  const inCrs = !!(S.mcourse && S.mcourse === r.courseId && courseOf(r.courseId));        // 과목 안에서 들어왔으면 돌아가기 링크에 과목 이름 (칩·학년·교과는 반복하지 않는다)
+  const metaT = [inCrs ? "" : r.grade, inCrs ? "" : r.subject, r.unit].filter(Boolean).join(" / ");
+  let h = `<button class="linkbtn back" type="button" data-a="home">${ic("arrow-left", "sm")} ${inCrs ? esc(courseOf(r.courseId).title) : S.mcourse === "_none" ? "과목 없는 활동" : "내 과목"}</button>
+  <section class="ahead"><div class="mtop">${!inCrs && courseOf(r.courseId) ? `<span class="chip">${courseIcon(courseOf(r.courseId), "sm")} ${esc(courseOf(r.courseId).title)}</span>` : ""}<span class="chip tpl">${t.icon ? ic(t.icon, "sm") : ""}${esc(t.label||"")}${t.mode?` · ${esc(t.mode)}`:""}${depthLabel(r) ? ` · ${esc(depthLabel(r))}` : ""}</span>${statusChip(r)}${dueChip(r)}
+      ${metaT || r.duration ? `<span class="mmeta">${esc(metaT)}${r.duration?`${metaT ? " · " : ""}${ic("clock", "sm")} ${esc(r.duration)}분`:""}</span>` : ""}</div>
     <h1>${esc(r.title)}</h1>
     <div class="abar">
       <button class="btn sm pc-only" type="button" data-a="copy-link" data-id="${esc(r.id)}">${ic("link")} 학생 링크 복사</button>
@@ -6887,18 +6890,19 @@ function viewRoomTeacher(r){
       ${statusButtons(r, true)}${statusOf(r) !== "archived" && statusOf(r) !== "draft" ? `<button class="btn sm" type="button" data-a="status" data-id="${esc(r.id)}" data-v="archived" title="${STATUS.archived.d}">${ic("archive")} 보관</button>` : ""}
       <button class="btn sm danger" type="button" data-a="del-ask" data-id="${esc(r.id)}">${ic("trash")} 삭제</button></span>
     </div></section>`;
-  if(!isNotes(r)) h += tmrPanel(r);                                    // ⏱ 수업 타이머 (오늘의 필기는 과제라 뺀다)
+  if(!isNotes(r) && (statusOf(r) === "open" || (tmrOf(r) && tmrOf(r).st !== "end"))) h += tmrPanel(r);   // ⏱ 수업 타이머 (오늘의 필기는 과제라 뺀다 · 마감한 활동은 재개하면 나온다)
   if(isLive(r)) return h + viewLiveTeacher(r);                       // 💬 실시간 토론 채팅: 진행·채팅 관리·팀·투표·성찰
   h += gselBar(r);
   if(isNotes(r)) return h + viewNotesTeacher(r);                    // 오늘의 필기: 학생별 사진 확인
   if(isLex(r)) return h + viewLexTeacher(r);                        // 개념어 사전: 학생별 카드·점검
   // 상단 요약: 활동에 맞는 숫자만
   const k = [];
+  let vwN = null;
   if(viewsOn()){ st.vw = viewersOf(r); const ok = n => !st.roster.length || st.roster.includes(n);
-    st.viewed = new Set([...st.vw.keys(), ...st.all.map(p => p.author)].filter(ok)).size;
-    k.push(`<div class="kpi" title="활동을 한 번이라도 열어 본 학생 (참여한 학생 포함)"><b>${st.viewed}${st.total?`<small> / ${st.total}</small>`:""}</b><span>${ic("eye", "sm")} 조회</span></div>`) }
-  k.push(`<div class="kpi"><b>${st.participants}${st.total?`<small> / ${st.total}</small>`:""}</b><span>참여</span></div>`);
-  k.push(`<div class="kpi"><b>${st.sub.length}</b><span>응답 완료</span></div>`);
+    st.viewed = new Set([...st.vw.keys(), ...st.all.map(p => p.author)].filter(ok)).size; vwN = st.viewed }
+  const den = st.total ? `<small> / ${st.total}</small>` : "";
+  k.push(`<div class="kpi"${vwN !== null ? ` title="조회: 활동을 한 번이라도 열어 본 학생 (참여한 학생 포함)"` : ""}><b>${st.participants}${den}</b><span>참여${vwN !== null ? ` · ${ic("eye", "sm")} ${vwN}` : ""}</span></div>`);   // 조회는 참여 칸에 작게
+  k.push(`<div class="kpi"><b>${st.sub.length}${den}</b><span>응답 완료</span></div>`);
   k.push(`<div class="kpi"><b>${st.inProgress}</b><span>진행 중</span></div>`);
   if(st.notJoined !== null) k.push(`<div class="kpi"><b>${st.notJoined}</b><span>미참여</span></div>`);
   if(st.reflected !== undefined) k.push(`<div class="kpi"><b>${st.reflected}</b><span>${featuresOf(r).change ? "생각 변화 기록" : "돌아보기 완료"}</span></div>`);
@@ -6913,7 +6917,7 @@ function statusButtons(r, big){
   const s = statusOf(r), c = big ? "btn sm" : "btn sm";
   if(s === "draft") return `<button class="${c} pri" type="button" data-a="status" data-id="${esc(r.id)}" data-v="open" title="${STATUS.open.d}">공개하기</button>`;
   if(s === "open") return `<button class="${c}" type="button" data-a="status" data-id="${esc(r.id)}" data-v="closed" title="${STATUS.closed.d}">${ic("player-stop")} <span>마감<span class="lt">하기</span></span></button>`;
-  if(s === "closed") return `<button class="${c}" type="button" data-a="status" data-id="${esc(r.id)}" data-v="open" title="${STATUS.open.d}">${ic("player-play")} 다시 열기</button>`;
+  if(s === "closed") return `<button class="${c}" type="button" data-a="status" data-id="${esc(r.id)}" data-v="open" title="${STATUS.open.d}">${ic("player-play")} 재개</button>`;
   return `<button class="${c}" type="button" data-a="status" data-id="${esc(r.id)}" data-v="closed" title="보관을 풀면 ‘마감’ 상태로 돌아가요. 학생 목록에 다시 보여요.">보관 해제</button>`;
 }
 /* ---- 탭: 개요 ---- */
@@ -7262,7 +7266,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-10c";
+const APP_VERSION = "2026-12-10d";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
