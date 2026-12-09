@@ -1132,7 +1132,7 @@ a.autolink{color:var(--accent);text-decoration:underline;text-underline-offset:2
 .tmrd{flex:1 1 100%;min-width:0}.tmrd>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}.tmrd>summary::-webkit-details-marker{display:none}.tmrd>summary::after{content:"▾";margin-left:auto;color:var(--muted)}.tmrd[open]>summary::after{content:"▴"}.tmrd[open]>summary .tmr-sub{display:none}.tmrd[open]>summary{margin-bottom:8px}.tmrd .tmr-chips{display:flex}.tmrd .tmr-tip{display:block;margin-top:6px}
 @media (max-width:700px){
   .mfilters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}.mfilters::-webkit-scrollbar{display:none}.mfilters>*{flex:0 0 auto;white-space:nowrap}
-  .mrow2{flex-wrap:wrap}.mrow2 .sp{display:none}.mrow2 select{flex:1 1 calc(50% - 6px);min-width:0;max-width:none}.mrow2 #m-sort{flex:1 1 auto;min-width:7.5em}.mrow2 .vtoggle{flex:0 0 auto}
+  .mrow2{flex-wrap:wrap}.mrow2 .sp{display:none}.mrow2 select{flex:1 1 0;min-width:7em;max-width:none}.mrow2 .vtoggle{flex:0 0 auto}.mrow2 .vt-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.mrow2 > label{display:none}
   .wbanner{min-height:0;padding:16px 18px}.wbanner .wb-art{display:none}.wb-eb{font-size:11px}.wbanner h2{font-size:20px;margin-top:4px}.wbanner p{font-size:14px;line-height:1.55;margin-top:6px}
   .tstat{padding:8px 12px 8px 14px}.tstat em{display:none}
   .kpis{grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:5px;margin-top:10px}.kpis .kpi{padding:6px 8px}.kpis .kpi b{font-size:19px}.kpis .kpi span{font-size:11px;line-height:1.25}
@@ -7204,7 +7204,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-09c";
+const APP_VERSION = "2026-12-10a";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -8793,6 +8793,7 @@ function shareBase(){
 }
 function studentLink(r){ const b = shareBase(); return b ? b + "#" + r.id : "" }
 function manageFiltered(){
+  S.mdur = "";   // 활동 시간 필터는 뺐다(카드의 ‘60분’ 칩으로 충분)
   const q = (S.mq||"").trim().toLowerCase(), dur = MDURS.find(x => x[0] === S.mdur);
   const cf = S.mcourse;
   const cache = new Map(), stOf = r => { if(!cache.has(r.id)) cache.set(r.id, teacherStats(r)); return cache.get(r.id) };
@@ -8859,11 +8860,10 @@ function viewManage(){
   h += `<div class="mtools"><input type="search" id="m-q" placeholder="활동 제목·과목·단원·유형으로 찾기" value="${esc(S.mq)}" aria-label="활동 검색">
     <div class="mfilters" role="group" aria-label="상태">${[["all","전체"],["open","진행 중"],["closed","마감"],["draft","작성 중"],["archived","보관"]].map(([k,l])=>`<button type="button" data-a="mfilter" data-v="${k}" aria-pressed="${S.mf===k}" ${STATUS[k] ? `title="${STATUS[k].d}"` : `title="보관한 활동을 뺀 모든 활동"`}>${l} <span class="mono">${counts[k]||0}</span></button>`).join("")}</div>
     <div class="mrow2">
-      ${subs.length > 1 ? `<select id="m-sub" aria-label="과목"><option value="">모든 과목</option>${subs.map(x=>`<option ${S.msub===x?"selected":""}>${esc(x)}</option>`).join("")}</select>` : ""}
+      ${subs.length > 1 ? `<select id="m-sub" aria-label="교과"><option value="">모든 교과</option>${subs.map(x=>`<option ${S.msub===x?"selected":""}>${esc(x)}</option>`).join("")}</select>` : ""}
       ${grades.length > 1 ? `<select id="m-grade" aria-label="학년"><option value="">모든 학년</option>${grades.map(x=>`<option ${S.mgrade===x?"selected":""}>${esc(x)}</option>`).join("")}</select>` : ""}
-      ${S.rooms.some(r => Number(r.duration) > 0) ? `<select id="m-dur" aria-label="활동 시간"><option value="">모든 시간</option>${MDURS.map(([k,l])=>`<option value="${k}" ${S.mdur===k?"selected":""}>${l}</option>`).join("")}</select>` : ""}
       <label for="m-sort">정렬</label><select id="m-sort">${MSORTS.map(([k,l])=>`<option value="${k}" ${S.msort===k?"selected":""}>${l}</option>`).join("")}</select>
-      <span class="sp"></span>${vtoggle("mview", S.mview, [["card",`${ic("layout-grid", "sm")} 카드`],["list",`${ic("list", "sm")} 목록`]])}</div></div>`;
+      <span class="sp"></span>${vtoggle("mview", S.mview, [["card",`${ic("layout-grid", "sm")}<span class="vt-l"> 카드</span>`],["list",`${ic("list", "sm")}<span class="vt-l"> 목록</span>`]])}</div></div>`;
   if(local && (S.mf==="all" || S.mf==="draft")) h += `<article class="mcard" style="margin-bottom:14px"><div class="mtop"><span class="chip st-draft">작성 중 · 저장 전</span></div>
     <h2>${esc((local.title||"").trim() || (local.prompt||"").trim().slice(0,40) || "새 활동")}</h2><p class="mmeta">이 기기에서 쓰던 내용이에요.</p>
     <div class="macts"><button class="btn sm pri" type="button" data-a="create">이어서 만들기</button><span class="sp"></span><button class="btn sm danger" type="button" data-a="discard-form">지우기</button></div></article>`;
