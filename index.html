@@ -122,6 +122,13 @@ p{margin:0}
 .topbar-m{display:none}
 .side-refresh{position:absolute;top:22px;right:14px;display:inline-grid;place-items:center;width:36px;height:36px;border:0;border-radius:var(--r);background:none;color:var(--side-muted);cursor:pointer}
 .side-refresh:hover,.side-refresh:active{background:var(--side-hover);color:var(--side-fg)}
+.navback{display:none}
+@media (max-width:960px){
+  .navback{display:inline-flex;align-items:center;gap:6px;min-height:40px;max-width:58vw;padding:4px 10px 4px 4px;border:0;border-radius:var(--r);background:none;color:var(--side-fg);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .navback span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .navback[hidden]{display:none}
+  .side.nb-on .brand{display:none}
+}
 .side-refresh,.side-head,.tmrmini{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .side-refresh.spin svg{animation:rfspin .7s linear infinite}
 @keyframes rfspin{to{transform:rotate(360deg)}}
@@ -3510,7 +3517,58 @@ function render(){
   buildCstep();
   afterRender();
   mqFit();
+  navAfterRender();
+  navBackBtn();
 }
+/* ⬅ 뒤로 가기: 화면이 바뀔 때마다 방문 기록에 남겨, 폰의 뒤로 가기(아이폰 왼쪽 끝 밀기·안드로이드 뒤로 버튼·PC ←)가
+   앱 안의 이전 화면으로 돌아가게 한다. 주소는 그대로 두고 화면 상태만 기록. 미리보기 중에는 기록하지 않는다. */
+const NAV_KEYS = ["view","roomId","work","mcourse","sdash","course","openPost","ttab","stu"];
+const navSnap = () => Object.fromEntries(NAV_KEYS.map(k => [k, S[k] === undefined ? null : S[k]]));
+let NAV_CUR = null, NAV_RESTORING = false, NAV_Y = 0, NAV_T0 = Date.now();
+addEventListener("scroll", () => { if(!NAV_RESTORING) NAV_Y = scrollY }, {passive:true});
+function navAfterRender(){
+  if(S.mode === "loading" || S.preview || S.view === "present") return;
+  let snap, k; try{ snap = navSnap(); k = JSON.stringify(snap) }catch(e){ return }
+  if(k === NAV_CUR) return;
+  if(NAV_CUR === null || NAV_RESTORING || Date.now() - NAV_T0 < 1500){        // 처음 열 때·되돌아올 때는 새 기록을 만들지 않는다
+    NAV_CUR = k; try{ history.replaceState({...(history.state || {}), nav:snap}, "") }catch(e){} return;
+  }
+  try{
+    history.replaceState({...(history.state || {}), y:NAV_Y}, "");          // 떠나는 화면의 스크롤 위치
+    history.pushState({nav:snap, y:0}, "");
+  }catch(e){}
+  NAV_CUR = k;
+}
+addEventListener("popstate", e => {
+  const st = e.state; if(!st?.nav) return;
+  if(S.modal){ S.modal = null; render(); try{ history.pushState({nav:navSnap(), y:scrollY}, "") }catch(_){} return }   // 창이 열려 있으면 창부터 닫는다
+  if(S.preview){ exitPreview(); }
+  flushForms?.();
+  NAV_RESTORING = true;
+  Object.assign(S, st.nav);
+  render();
+  NAV_CUR = JSON.stringify(navSnap());
+  requestAnimationFrame(() => { scrollTo(0, st.y || 0); NAV_Y = st.y || 0; NAV_RESTORING = false });
+});
+/* 폰: 화면 안의 ‘← 활동 목록’ 같은 돌아가기 링크가 스크롤로 안 보이면 위쪽 메뉴 줄 로고 자리에 ‘←’를 띄운다 */
+function navBackTarget(){ return document.querySelector("#app .linkbtn.back, #app .snav [data-a='close-post'], #app [data-a='close-post']") }
+function navBackBtn(){
+  const side = document.querySelector(".side"), head = side?.querySelector(".side-head"); if(!head) return;
+  let b = document.getElementById("navback");
+  const t = navBackTarget(), mob = matchMedia("(max-width:960px)").matches;
+  let show = false;
+  if(t && mob){ const r = t.getBoundingClientRect(); show = r.bottom < side.getBoundingClientRect().bottom + 2 }
+  if(!b){
+    if(!show) return;
+    b = document.createElement("button"); b.type = "button"; b.id = "navback"; b.className = "navback";
+    b.addEventListener("click", () => { const x = navBackTarget(); if(x) x.click(); else history.back() });
+    head.prepend(b);
+  }
+  const lbl = t ? t.textContent.trim().replace(/\s+/g, " ") : "뒤로";
+  if(b.dataset.l !== lbl){ b.dataset.l = lbl; b.innerHTML = `${ic("arrow-left")}<span>${esc(lbl)}</span>`; b.setAttribute("aria-label", lbl + "(으)로 돌아가기") }
+  b.hidden = !show; side.classList.toggle("nb-on", show);
+}
+addEventListener("scroll", () => navBackBtn(), {passive:true});
 /* 긴 과목 이름: 줄을 바꾸지 않고 한 줄에서 천천히 옆으로 흘러가며 끝까지 보여 준다 (넘칠 때만) */
 const mq = t => `<span class="mq"><span class="mq-in">${esc(t)}</span></span>`;
 function mqFit(){
@@ -7204,7 +7262,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-10b";
+const APP_VERSION = "2026-12-10c";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
