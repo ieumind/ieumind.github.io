@@ -7204,7 +7204,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-10a";
+const APP_VERSION = "2026-12-10b";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -8828,7 +8828,8 @@ function manageCard(r){
   return `<article class="mcard" style="--c:var(--${cc ? subjTone("c:" + cc.id) : "line"})">
     <div class="mtop">${statusChip(r)}${dueChip(r)}<span class="chip tpl">${t.icon ? ic(t.icon, "sm") : ""}${esc(t.label||"")}${t.mode?` · ${esc(t.mode)}`:""}</span>${r.duration?`<span class="chip">${ic("clock", "sm")} ${esc(r.duration)}분</span>`:""}${asgSummary(r)}</div>
     <h2><button type="button" data-a="open" data-id="${esc(r.id)}" title="${esc(r.title || "제목 없는 활동")}">${esc(r.title || "제목 없는 활동")}</button></h2>
-    <div class="mmeta">${!S.mcourse && courseOf(r.courseId) ? `${courseIcon(courseOf(r.courseId), "sm")} ${esc(courseOf(r.courseId).title)} · ` : ""}${esc([r.grade, r.subject, r.unit].filter(Boolean).join(" / ") || "수업 정보 없음")}</div>
+    ${S.mcourse && S.mcourse !== "_none" ? (r.unit ? `<div class="mmeta">${esc(r.unit)}</div>` : "")      /* 과목 안: 학년·교과는 과목에서 이미 보이니 단원만 */
+      : `<div class="mmeta">${!S.mcourse && courseOf(r.courseId) ? `${courseIcon(courseOf(r.courseId), "sm")} ${esc(courseOf(r.courseId).title)} · ` : ""}${esc([r.grade, r.subject, r.unit].filter(Boolean).join(" / ") || "수업 정보 없음")}</div>`}
     <div class="mrates"><span>참여</span><span class="mprog" aria-hidden="true"><i style="width:${st.total ? pp : (st.participants ? 100 : 0)}%"></i></span><span class="mono">${st.participants}${st.total ? ` / ${st.total}` : "명"}</span>
       <span>완료</span><span class="mprog" aria-hidden="true"><i style="width:${cp}%"></i></span><span class="mono">${den ? `${st.complete} / ${den}` : "–"}</span></div>
     <div class="mstats"><span>최근 활동 ${fmtRel(lastActivity(r))}</span><span>만든 날 ${fmtDate(r.createdAt) || "–"}</span></div>
@@ -9408,6 +9409,12 @@ function applyTemplate(k){
   if(k === "notes" && f.prompt === NOTES_PROMPT) f.prompt = "";        // 예전에 자동으로 넣던 안내는 지우고, 빈칸 회색 예시로만 보여 준다
   t.stances.forEach((x,i) => { f["st"+i] = x });
   applyDepth(t.depth);
+}
+/* 과목을 고르면 비어 있는 교과·학년을 채운다 — 교과는 과목의 교과, 학년은 그 과목의 가장 최근 활동 것 (‘한국사’·‘한국사2’처럼 갈리지 않게) */
+function courseFill(f, cid){
+  const c = courseOf(cid); if(!c) return;
+  if(!String(f.subject || "").trim() && c.subject) f.subject = c.subject;
+  if(!String(f.grade || "").trim()){ const g = S.rooms.filter(r => r.courseId === cid && r.grade).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))[0]?.grade; if(g) f.grade = g }
 }
 function createForm(){
   const f = F("create", () => ({unit:"", subject:""}));
@@ -10507,7 +10514,7 @@ async function act(a, b){
     case "create": {
       if(S.form.create?.editId) dropForm("create");
       const fresh = !S.form.create, f = createForm();
-      if(fresh && courseOf(S.mcourse)){ f.courseId = S.mcourse; f.groups = groupsOf(courseOf(S.mcourse)).map(g => g.id); saveFormsSoon() }   // 고른 과목에서 만들면 그 과목으로
+      if(fresh && courseOf(S.mcourse)){ f.courseId = S.mcourse; f.groups = groupsOf(courseOf(S.mcourse)).map(g => g.id); courseFill(f, S.mcourse); saveFormsSoon() }   // 고른 과목에서 만들면 그 과목으로
       S.tplNaming = false; S.view = "create"; scrollTo(0,0); break;
     }
     case "phase": {
@@ -10944,7 +10951,8 @@ async function act(a, b){
       if(!v) sel = []; else if(!multi) sel = [v]; else sel = sel.includes(v) ? sel.filter(x => x !== v) : [...sel, v];
       const added = v && sel.includes(v) && !courseSel(f).includes(v);
       f.courseIds = sel; f.courseId = sel[0] || "";
-      if(added) f.groups = [...new Set([...(f.groups || []), ...groupsOf(courseOf(v)).map(g => g.id)])];   // 새로 고른 과목의 그룹은 모두 골라 둔다
+      if(added) f.groups = [...new Set([...(f.groups || []), ...groupsOf(courseOf(v)).map(g => g.id)])];
+      if(added) courseFill(f, v);   // 새로 고른 과목의 그룹은 모두 골라 둔다
       saveFormsSoon(); break;
     }
     case "q-custom": { const f = F("create"); f.qframe = "custom"; f.tool = "free"; f.qs = [{k:"q1", q:"", h:""}, {k:"q2", q:"", h:""}]; saveFormsSoon(); setTimeout(() => document.querySelector('[data-qi="0"][data-qf="q"]')?.focus(), 0); break }
