@@ -603,6 +603,12 @@ details.cfold > div{padding:2px 20px 16px;display:grid;gap:12px}
 
 /* ---------- 교사: 내 활동 ---------- */
 .mtools{display:grid;gap:10px;margin-bottom:16px}.mtools>*{min-width:0}
+.mq-wrap{position:relative;display:block}
+.mq-wrap input[type=search]{padding-right:44px}
+.mq-wrap input[type=search]::-webkit-search-cancel-button{display:none}
+.mq-x{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--sunk);color:var(--muted);cursor:pointer}
+.mq-x[hidden]{display:none}
+.mq-res{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:8px 2px 0;color:var(--fg)}.mq-res:empty{display:none}
 .mtools input[type=search]{width:100%;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 14px;font-size:16px}
 .mfilters{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .mfilters button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;min-height:36px;font-size:14px;cursor:pointer}
@@ -7275,7 +7281,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-11a";
+const APP_VERSION = "2026-12-11b";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -8864,6 +8870,30 @@ function shareBase(){
   const c = S.config.find(x=>x.id==="app"); return (c?.shareUrl || "").split("#")[0];
 }
 function studentLink(r){ const b = shareBase(); return b ? b + "#" + r.id : "" }
+const mqMatch = (r, q) => { if(!q) return true; const t = TEMPLATES[r.template] || {};
+  return [r.title, r.subject, r.unit, r.grade, t.label, t.mode, r.prompt, courseOf(r.courseId)?.title].filter(Boolean).join(" ").toLowerCase().includes(q) };
+/* 상태 칩 숫자: 검색 중이면 검색 결과 기준 */
+function mCounts(){
+  const q = (S.mq||"").trim().toLowerCase();
+  const inC = r => (!S.mcourse ? !courseOf(r.courseId)?.archived : (S.mcourse === "_none" ? !courseOf(r.courseId) : r.courseId === S.mcourse)) && mqMatch(r, q)
+    && (!S.msub || (r.subject||"") === S.msub) && (!S.mgrade || (r.grade||"") === S.mgrade);
+  const c = {all:S.rooms.filter(r => statusOf(r) !== "archived" && inC(r)).length};
+  Object.keys(STATUS).forEach(k => c[k] = S.rooms.filter(r => statusOf(r) === k && inC(r)).length);
+  return c;
+}
+const mfiltersHTML = c => [["all","전체"],["open","진행 중"],["closed","마감"],["draft","작성 중"],["archived","보관"]].map(([k,l])=>`<button type="button" data-a="mfilter" data-v="${k}" aria-pressed="${S.mf===k}" ${STATUS[k] ? `title="${STATUS[k].d}"` : `title="보관한 활동을 뺀 모든 활동"`}>${l} <span class="mono">${c[k]||0}</span></button>`).join("");
+function mqResHTML(){
+  const q = (S.mq||"").trim(); if(!q) return "";
+  const n = manageFiltered().length;
+  return n ? `<span>‘${esc(q)}’ 검색 결과 <b>${n}개</b>${S.mf !== "all" || S.msub || S.mgrade ? ` <span class="muted">(고른 조건 안에서)</span>` : ""}</span><button class="linkbtn small" type="button" data-a="mq-clear">검색 지우기</button>`
+    : `<span>‘${esc(q)}’${(c => c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 === 0 ? "와" : "과")(q.charCodeAt(q.length - 1))} 맞는 활동이 없어요</span><button class="linkbtn small" type="button" data-a="mq-clear">검색 지우기</button>`;
+}
+function mqRefresh(){
+  const box = document.getElementById("mlist"); if(box) box.innerHTML = manageList();
+  const f = document.querySelector(".mtools .mfilters"); if(f) f.innerHTML = mfiltersHTML(mCounts());
+  const res = document.getElementById("mq-res"); if(res) res.innerHTML = mqResHTML();
+  const x = document.getElementById("mq-x"); if(x) x.hidden = !(S.mq||"").trim();
+}
 function manageFiltered(){
   S.mdur = "";   // 활동 시간 필터는 뺐다(카드의 ‘60분’ 칩으로 충분)
   const q = (S.mq||"").trim().toLowerCase(), dur = MDURS.find(x => x[0] === S.mdur);
@@ -8877,9 +8907,7 @@ function manageFiltered(){
     if(cf && (cf === "_none" ? !!courseOf(r.courseId) : r.courseId !== cf)) return false;      // 수업별
     if(!cf && courseOf(r.courseId)?.archived) return false;                              // 보관한 과목의 활동은 그 과목 안에서만
     if(dur && !(Number(r.duration) > 0 && dur[2](Number(r.duration)))) return false;     // 시간이 적힌 활동만
-    if(!q) return true;
-    const t = TEMPLATES[r.template] || {};
-    return [r.title, r.subject, r.unit, r.grade, t.label, t.mode, r.prompt, courseOf(r.courseId)?.title].filter(Boolean).join(" ").toLowerCase().includes(q);
+    return mqMatch(r, q);
   });
   // 정렬: 값을 알 수 없는 활동(학생 수 미설정 등)은 뒤로
   const nl = (f, dir) => (a, b) => { const x = f(a), y = f(b); if(x == null && y == null) return 0; if(x == null) return 1; if(y == null) return -1; return dir * (x - y) };
@@ -8930,8 +8958,9 @@ function viewManage(){
   h += `<h2 class="sec-h" id="mlist-h" style="margin:18px 0 10px">${ic("list-details")} ${S.mcourse && S.mcourse !== "_none" ? "이 과목의 활동" : S.mcourse === "_none" ? "과목 없는 활동" : "모든 활동"} <span class="muted small">${counts.all}개${counts.archived ? ` · 보관 ${counts.archived}` : ""}</span></h2>`;
   if(!shareBase()) h += `<div class="setup"><b>${ic("link")} 학생 링크 설정 (처음 한 번)</b><p class="small">화면 오른쪽 위의 <b>공유</b>에서 이 페이지 링크를 만든 뒤 아래에 붙여 넣으면, 활동마다 학생 링크와 QR 코드를 바로 만들 수 있어요. 학생이 들어올 수 있도록 공유 범위도 확인해 주세요.</p>
     <div class="row"><input type="text" id="share-url" placeholder="https://claude.ai/…" aria-label="공유 링크"><button class="btn sm pri" type="button" data-a="save-share">저장</button></div></div>`;
-  h += `<div class="mtools"><input type="search" id="m-q" placeholder="활동 제목·과목·단원·유형으로 찾기" value="${esc(S.mq)}" aria-label="활동 검색">
-    <div class="mfilters" role="group" aria-label="상태">${[["all","전체"],["open","진행 중"],["closed","마감"],["draft","작성 중"],["archived","보관"]].map(([k,l])=>`<button type="button" data-a="mfilter" data-v="${k}" aria-pressed="${S.mf===k}" ${STATUS[k] ? `title="${STATUS[k].d}"` : `title="보관한 활동을 뺀 모든 활동"`}>${l} <span class="mono">${counts[k]||0}</span></button>`).join("")}</div>
+  h += `<div class="mtools"><span class="mq-wrap"><input type="search" id="m-q" placeholder="활동 제목·과목·단원·유형으로 찾기" value="${esc(S.mq)}" aria-label="활동 검색"><button type="button" class="mq-x" id="mq-x" data-a="mq-clear" aria-label="검색 지우기" ${(S.mq||"").trim() ? "" : "hidden"}>${ic("x", "sm")}</button></span>
+    <p class="mq-res small" id="mq-res" aria-live="polite">${mqResHTML()}</p>
+    <div class="mfilters" role="group" aria-label="상태">${mfiltersHTML(mCounts())}</div>
     <div class="mrow2">
       ${subs.length > 1 ? `<select id="m-sub" aria-label="교과"><option value="">모든 교과</option>${subs.map(x=>`<option ${S.msub===x?"selected":""}>${esc(x)}</option>`).join("")}</select>` : ""}
       ${grades.length > 1 ? `<select id="m-grade" aria-label="학년"><option value="">모든 학년</option>${grades.map(x=>`<option ${S.mgrade===x?"selected":""}>${esc(x)}</option>`).join("")}</select>` : ""}
@@ -10338,7 +10367,7 @@ document.addEventListener("input", e => {
   if(el.id === "lv-nick"){ const r = room(); if(r) lv(r).nickDraft = el.value; return }
   if(el.id === "lv-in"){ const r = room(); if(r) LV_DRAFT[r.id] = el.value; const c = document.getElementById("lv-cnt"); if(c){ c.textContent = `${el.value.length}/${LIVE_MAX}`; c.classList.toggle("over", el.value.length >= LIVE_MAX) }
     el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 132) + "px"; return }       // 💬 토론 채팅 입력: 다시 그리지 않는다
-  if(el.id === "m-q"){ S.mq = el.value; const box = document.getElementById("mlist"); if(box) box.innerHTML = manageList(); return }
+  if(el.id === "m-q"){ S.mq = el.value; mqRefresh(); return }
   if(el.id === "s-q"){ S.sq = el.value; const r = room(), box = document.getElementById("slist"); if(r && box){ const st = teacherStats(r); box.innerHTML = studentListHTML(r, st, studentView(r, st)) } return }
   if(el.dataset.qi !== undefined && el.dataset.qf){                     // 단계별 질문 고치기 (다시 그리지 않는다)
     const f = F("create"), qs = qsOf(f).map(x => ({...x})), i = Number(el.dataset.qi);
@@ -11259,6 +11288,7 @@ async function act(a, b){
     case "pick-group": setMyGroup(b.dataset.c, b.dataset.v); S.anim = true; break;
     case "regroup": setMyGroup(b.dataset.c, ""); break;
     case "course-all": S.course = ""; break;
+    case "mq-clear": S.mq = ""; { const i = document.getElementById("m-q"); if(i) i.value = "" } mqRefresh(); return;
     case "mview": S.mview = b.dataset.v; lsSet("nonjae.mview", S.mview); break;
     case "sview": S.sview = b.dataset.v; lsSet("nonjae.sview", S.sview); break;
     case "sfilter": S.sf = b.dataset.v; S.openPost = null; break;
