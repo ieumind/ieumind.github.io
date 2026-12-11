@@ -3356,12 +3356,17 @@ async function migrateTeacherFeedback(){
   }catch(e){ S._fbMig = false }
 }
 const mergedReplies = () => [...(S._rep || []).filter(trustedReply), ...(S._trep || []).map(x => ({...x, _t:1}))];
-const REVEAL_SEEN = {};
+const REVEAL_SEEN = {}; const SEEN_IDS = {};
 function sub(col){
   S.db.collection(col).onSnapshot(snap => {
     let rows = snap.docs.map(d => ({id:d.id, ...d.data()})), name = col;
     if(col === "replies" || col === "treplies"){ S[col === "replies" ? "_rep" : "_trep"] = rows; S.loaded[col] = true; rows = mergedReplies(); name = "replies" }
     if(S.preview && S.preview.shadow && ["rooms","posts","replies"].includes(name)){ S.preview.shadow[name] = rows; S.loaded[name] = true; return }   // 미리보기 중엔 실제 값만 따로 받아 둔다
+    if(!Auth.teacher && S.db?.reload && (name === "rooms" || name === "courses")){   // 학생: 과목에 새로 들어가 활동이 보이기 시작하면 그 활동의 글·댓글을 처음부터 다시 받는다
+      const seen = SEEN_IDS[name], now = new Set(rows.map(r => r.id)), fresh = seen && [...now].some(id => !seen.has(id));
+      SEEN_IDS[name] = now;
+      if(fresh) (name === "courses" ? ["rooms"] : ["posts", "replies", "treplies"]).forEach(c => S.db.reload(c));
+    }
     if(name === "rooms" && !Auth.teacher && S.db?.reload){             // 선생님이 ‘친구 글(사진) 보기’를 열면 친구 글을 새로 받아 온다
       const opened = rows.some(r => (r.reveal || "after") !== "teacher" && REVEAL_SEEN[r.id] === "teacher");
       rows.forEach(r => { REVEAL_SEEN[r.id] = r.reveal || "after" });
@@ -7281,7 +7286,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-11c";
+const APP_VERSION = "2026-12-11d";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
