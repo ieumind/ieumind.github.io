@@ -7281,7 +7281,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-11b";
+const APP_VERSION = "2026-12-11c";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -7639,7 +7639,7 @@ async function loadRoster(){
   S.roster = r.data || [];
   try{ const w = await SB.rpc("push_who"); S.pushWho = new Set(w.error ? [] : (w.data || [])) }catch(_){ S.pushWho = new Set() }
   if(S.modal?.type === "roster") render();
-  if(S.modal?.type === "course"){ cmGuess(S.form.course); renderModal() }
+  if(S.modal?.type === "course"){ cmPrune(S.form.course); cmGuess(S.form.course); renderModal() }
 }
 /* 학생 코드 보기: 전체 / 과목별 / 그룹별 (값: "" · "c|과목" · "g|과목|그룹"). 수강 학생을 정하지 않은 과목은 모든 학생이 보인다 */
 function rosterViewIds(v){
@@ -8026,7 +8026,11 @@ function cmInit(f, c){                                            // 창을 열 
   f.sel = Array.isArray(c?.members) ? [...c.members] : [];
   f.gm = {}; groupsOf(c).forEach(g => (g.members || []).forEach(sid => { f.gm[sid] = g.id }));
   f.legacy = !!c && !Array.isArray(c.members);
-  if(cmLive() && S.roster === undefined) loadRoster(); else cmGuess(f);
+  if(cmLive() && S.roster === undefined) loadRoster(); else { cmPrune(f); cmGuess(f) }
+}
+function cmPrune(f){                                              // 학생 코드에서 지운 학생은 수강 학생 수에서 뺀다(저장할 때도 빠진다)
+  if(!f || !Array.isArray(S.roster) || !S.roster.length) return;
+  const ids = new Set(S.roster.map(x => x.id)); f.sel = (f.sel || []).filter(sid => ids.has(sid));
 }
 function cmGuess(f){                                              // 예전 과목: 그룹 이름과 같은 학급 학생을 미리 골라 둔다
   if(!f?.legacy || (f.sel || []).length || !S.roster) return;
@@ -8082,7 +8086,7 @@ function courseHead(){
   const c = courseOf(S.mcourse);
   if(!c) return back + `<p class="muted small" style="margin:6px 0 14px">과목을 저장하는 중…</p>`;
   const id = esc(c.id), rs = courseRooms(c.id), open = rs.filter(r => statusOf(r) === "open").length;
-  const nMem = Array.isArray(c.members) ? c.members.length : null, gs = groupsOf(c), live = S.mode === "supa" && !S.demo;
+  const rIds = Array.isArray(S.roster) && S.roster.length ? new Set(S.roster.map(x => x.id)) : null, nMem = Array.isArray(c.members) ? (rIds ? c.members.filter(sid => rIds.has(sid)).length : c.members.length) : null, gs = groupsOf(c), live = S.mode === "supa" && !S.demo;
   const memBtn = `<button class="btn sm${live && !nMem ? " pri" : ""}" type="button" data-a="course-edit" data-id="${id}" data-focus="students" title="수강 학생·그룹 고르기">${ic("users")} ${nMem === null ? "학생 고르기" : `학생 ${nMem}명`}</button>`;
   const tn = subjTone("c:" + c.id);
   return back + `<section class="chead" style="--c:var(--${tn});--cs:var(--${tn}-soft)"><div class="cardh"><h2 class="mqh"><span class="chead-ic" aria-hidden="true">${courseIcon(c)}</span>${mq(c.title)}</h2><span class="row chead-acts">
