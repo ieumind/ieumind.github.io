@@ -7345,7 +7345,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-14m";
+const APP_VERSION = "2026-12-14n";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -8959,8 +8959,8 @@ function munitsHTML(){
   rs.forEach(r => { const u = (r.unit||"").trim(); m.set(u, (m.get(u) || 0) + 1) });
   const keys = [...m.keys()].filter(Boolean).sort(unitSort); if(m.has("")) keys.push("");
   if(keys.length < 2) return "";
-  const cur = munitOf(), b = (v, l, n, t) => `<button type="button" data-a="munit" data-v="${esc(v)}" aria-pressed="${v === "*all" ? cur == null : cur === v}"${!n && !(v === "*all" ? cur == null : cur === v) ? ` class="zero"` : ""}${t ? ` title="${esc(t)}"` : ""}>${esc(l)} <span class="mono">${n}</span></button>`;
-  return b("*all", "모든 단원", rs.length) + keys.map(u => b(u, u ? (u.length > 14 ? u.slice(0, 13) + "…" : u) : "기타", m.get(u), u)).join("");
+  const cur = munitOf(), o = (v, l, n) => `<option value="${esc(v)}" ${(v === "*all" ? cur == null : cur === v) ? "selected" : ""}>${esc(l)} (${n})</option>`;
+  return `<select id="m-unit" aria-label="단원">${o("*all", "모든 단원", rs.length)}${keys.map(u => o(u, u ? (u.length > 18 ? u.slice(0, 17) + "…" : u) : "기타 (단원 없음)", m.get(u))).join("")}</select>`;
 }
 function mCounts(){
   const q = (S.mq||"").trim().toLowerCase(), mu = munitOf();
@@ -8980,7 +8980,7 @@ function mqResHTML(){
 function mqRefresh(){
   const box = document.getElementById("mlist"); if(box) box.innerHTML = manageList();
   const f = document.querySelector(".mtools .mfilters"); if(f) f.innerHTML = mfiltersHTML(mCounts());
-  const mu = document.getElementById("munits"); if(mu) mu.innerHTML = munitsHTML();
+  const mu = document.getElementById("m-unit"); if(mu){ const h = munitsHTML(); if(h) mu.outerHTML = h }
   const res = document.getElementById("mq-res"); if(res) res.innerHTML = mqResHTML();
   const x = document.getElementById("mq-x"); if(x) x.hidden = !(S.mq||"").trim();
 }
@@ -9075,11 +9075,10 @@ function viewManage(){
   h += `<div class="mtools"><span class="mq-wrap"><input type="search" id="m-q" placeholder="활동 제목·과목·단원·유형으로 찾기" value="${esc(S.mq)}" aria-label="활동 검색"><button type="button" class="mq-x" id="mq-x" data-a="mq-clear" aria-label="검색 지우기" ${(S.mq||"").trim() ? "" : "hidden"}>${ic("x", "sm")}</button></span>
     <p class="mq-res small" id="mq-res" aria-live="polite">${mqResHTML()}</p>
     <div class="mfilters" role="group" aria-label="상태">${mfiltersHTML(mCounts())}</div>
-    ${(() => { const u = munitsHTML(); return u ? `<div class="mfilters munits" role="group" aria-label="단원" id="munits">${u}</div>` : "" })()}
     <div class="mrow2">
       ${subs.length > 1 && !S.mcourse ? `<select id="m-sub" aria-label="교과"><option value="">모든 교과</option>${subs.map(x=>`<option ${S.msub===x?"selected":""}>${esc(x)}</option>`).join("")}</select>` : ""}
       ${grades.length > 1 && !S.mcourse ? `<select id="m-grade" aria-label="학년"><option value="">모든 학년</option>${grades.map(x=>`<option ${S.mgrade===x?"selected":""}>${esc(x)}</option>`).join("")}</select>` : ""}
-      <label for="m-sort">정렬</label><select id="m-sort">${MSORTS.map(([k,l])=>`<option value="${k}" ${S.msort===k?"selected":""}>${l}</option>`).join("")}</select>
+      ${munitsHTML()}<label for="m-sort">정렬</label><select id="m-sort">${MSORTS.map(([k,l])=>`<option value="${k}" ${S.msort===k?"selected":""}>${l}</option>`).join("")}</select>
       <span class="sp"></span>${vtoggle("mview", S.mview, [["card",`${ic("layout-grid", "sm")}<span class="vt-l"> 카드</span>`],["list",`${ic("list", "sm")}<span class="vt-l"> 목록</span>`]])}</div></div>`;
   if(local && (S.mf==="all" || S.mf==="draft")) h += `<article class="mcard" style="margin-bottom:14px"><div class="mtop"><span class="chip st-draft">작성 중 · 저장 전</span></div>
     <h2>${esc((local.title||"").trim() || (local.prompt||"").trim().slice(0,40) || "새 활동")}</h2><p class="mmeta">이 기기에서 쓰던 내용이에요.</p>
@@ -10557,6 +10556,7 @@ document.addEventListener("change", e => {
     saveAssign(r, assign).then(ok => { if(ok){ toast("그룹 시간을 저장했어요." + (roomPushOn(r) && el.dataset.f === "startAt" && v > Date.now() ? " 그 시각에 이 그룹 학생에게 알림이 가요." : "")); schedSync({...r, assign}); render() } });
     return;
   }
+  if(el.id === "m-unit"){ S.munit = {...(S.munit || {}), [S.mcourse]: el.value === "*all" ? null : el.value}; render(); return }
   if(el.id === "m-sort" || el.id === "m-dur" || el.id === "s-sort" || el.id === "h-sort"){ S[{"m-sort":"msort","m-dur":"mdur","s-sort":"ss","h-sort":"hsort"}[el.id]] = el.value; if(el.id === "h-sort") lsSet("nonjae.hsort", el.value); render(); document.getElementById(el.id)?.focus(); return }
   // 학급 학생 수 (교사)
   if(el.hasAttribute("data-classsize")){
