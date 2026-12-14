@@ -5,6 +5,8 @@
 <script>/* 폰: 기본 크기를 90%로(html zoom). 뷰포트 배율은 아이폰 홈 화면 앱에서 좌우로 밀려서 쓰지 않는다 */
 try{ var zb = Math.min(screen.width, screen.height) <= 500 ? 0.9 : 1, zv = parseFloat(localStorage.getItem("nonjae.zoom2")); if(!(zv >= 0.5 && zv <= 1.5)) zv = 1; window.__zoomBase = zb;
   var zz = Math.round(zv * zb * 1000) / 1000; if(zb !== 1){ if(zz !== 1) document.documentElement.style.zoom = String(zz) } else document.documentElement.style.setProperty("--cz", String(zz)) }catch(e){}</script>
+<script>/* 아이폰·아이패드: 입력칸을 누를 때 저절로 확대되지 않게(최대 배율 1). iOS는 이 값이 있어도 두 손가락 확대는 된다. 안드로이드는 손가락 확대가 막혀서 넣지 않는다 */
+try{ if(/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)){ var vp = document.querySelector('meta[name="viewport"]'); if(vp) vp.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover") } }catch(e){}</script>
 <title>생각이음 | 생각을 잇다, 생각이 자라다</title>
 <meta name="description" content="생각이음은 선생님과 학생이 생각을 나누고 이어 가는 수업 도구입니다.">
 <meta property="og:type" content="website">
@@ -7312,7 +7314,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-14e";
+const APP_VERSION = "2026-12-14f";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
