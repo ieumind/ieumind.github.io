@@ -7341,7 +7341,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-14j";
+const APP_VERSION = "2026-12-14k";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -9017,7 +9017,10 @@ function unitGroupsHTML(ls, show, pre){
   const m = new Map(); ls.forEach(r => { const u = (r.unit||"").trim(); if(!m.has(u)) m.set(u, []); m.get(u).push(r) });
   if(m.size === 1 && m.has("")) return show(ls);                                     // 단원을 하나도 안 적었으면 묶지 않는다
   const keys = [...m.keys()].filter(Boolean).sort(unitSort); if(m.has("")) keys.push("");
-  return keys.map(u => { const k = pre + (S.mcourse||"") + ":" + u, shut = !!S.ufold?.[k], n = m.get(u).length;
+  // 처음에는 가장 최근에 쓴 활동이 있는 단원만 펼친다(마감 칸 안은 모두 접음). 직접 접고 편 것은 기기에 기억(nonjae.ufold)
+  if(!S.ufold) try{ S.ufold = JSON.parse(lsGet("nonjae.ufold") || "{}") || {} }catch(e){ S.ufold = {} }
+  const top = pre ? null : (ls.slice().sort((a, b) => lastActivity(b) - lastActivity(a))[0]?.unit || "").trim();
+  return keys.map(u => { const k = pre + (S.mcourse||"") + ":" + u, shut = k in S.ufold ? !!S.ufold[k] : (keys.length > 1 && u !== top), n = m.get(u).length;
     return `<section class="mu"><div class="mu-h"><button type="button" class="mu-t" data-a="ufold" data-v="${esc(k)}" aria-expanded="${!shut}">${ic(shut ? "chevron-right" : "chevron-down", "sm")}<span class="mu-n">${u ? esc(u) : "기타 (단원 없음)"}</span><span class="mu-c">${n}</span></button>
       <button type="button" class="linkbtn small" data-a="unit-rename" data-v="${esc(u)}">${u ? "이름 바꾸기" : "단원 정하기"}</button></div>${shut ? "" : show(m.get(u))}</section>` }).join("");
 }
@@ -11396,7 +11399,8 @@ async function act(a, b){
     case "sgo": S.ttab = "students"; S.sf = b.dataset.v; S.sq = ""; S.openPost = null; S.fbSent = null; setTimeout(() => document.querySelector(".tabs")?.scrollIntoView({block:"start"}), 0); break;
     case "snav": if(!b.dataset.id) return; S.openPost = b.dataset.id; S.fbSent = null; setTimeout(() => document.querySelector(".snav")?.scrollIntoView({block:"start"}), 0); break;
     case "racts": S.modal = {type:"racts", id:b.dataset.id}; break;
-    case "ufold": S.ufold = {...(S.ufold || {}), [b.dataset.v]: !S.ufold?.[b.dataset.v]}; break;
+    case "ufold": { const k = b.dataset.v, shut = b.getAttribute("aria-expanded") === "true";   // 지금 펼쳐져 있으면 접는다
+      S.ufold = {...(S.ufold || {}), [k]: shut}; lsSet("nonjae.ufold", JSON.stringify(S.ufold)); break }
     case "unit-set": { const r = S.rooms.find(x => x.id === b.dataset.id); if(!r) return;
       S.modal = {type:"unit", ids:[r.id], cur:(r.unit||"").trim(), cids:[r.courseId || "_none"]}; break }
     case "unit-rename": { const u = b.dataset.v || "", cid = S.mcourse;
