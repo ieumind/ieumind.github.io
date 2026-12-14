@@ -687,6 +687,7 @@ details.cfold > div{padding:2px 20px 16px;display:grid;gap:12px}
 .modal{background:var(--surface);color:var(--fg);border-radius:14px;padding:20px;max-width:520px;width:100%;display:grid;gap:12px;max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}
 .modal h3{font-size:18px}
 .sheet-back{display:none}
+.ptable.rost td.rmob{display:none}
 .rp-sheet{border:1px solid var(--line);border-radius:10px;background:#fff;color:#111;padding:10px;overflow:auto;max-height:56vh}
 .rp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 .rp-s{border:1px dashed #999;padding:10px 12px;min-height:38mm;break-inside:avoid;background:#fff}
@@ -714,6 +715,17 @@ details.cfold > div{padding:2px 20px 16px;display:grid;gap:12px}
 .hello h3{font-size:22px}.hello p{color:var(--muted);max-width:34ch}
 .hello .row{justify-self:stretch}
 @media (max-width:700px){
+  /* 학생 명단(폰): 한 학생을 두 줄 카드로, 목록은 화면 전체로 스크롤, 검색줄은 위에 붙는다 */
+  .rtbl{max-height:none!important;overflow:visible!important}
+  .ptable.rost thead{display:none}
+  .ptable.rost tr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+  .ptable.rost td{display:none;padding:0;border:0}
+  .ptable.rost td.rmob{display:grid;gap:4px;min-width:0}
+  .ptable.rost td.rmob > span{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
+  .ptable.rost td.rmob > b{font-size:15px;letter-spacing:.04em}
+  .ptable.rost td.ract{display:flex;gap:6px}
+  .ptable.rost td[colspan]{display:block;grid-column:1/-1}
+  .modal-bg.sheet .rsearch{position:sticky;top:calc(46px + env(safe-area-inset-top,0px));z-index:2;background:var(--bg);margin:0 -16px;padding:8px 16px}
   .modal-bg.sheet{display:block;padding:0;background:var(--bg);overflow:auto;overscroll-behavior:contain}
   .modal-bg.sheet .modal{max-width:none;width:auto;min-height:100%;max-height:none;overflow:visible;border-radius:0;box-shadow:none;background:var(--bg);padding:0 16px calc(24px + env(safe-area-inset-bottom,0px));align-content:start}
   .sheet-back{display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:3;margin:0 -16px 4px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;border:0;border-bottom:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-weight:700;cursor:pointer;text-align:left}
@@ -7300,7 +7312,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-14d";
+const APP_VERSION = "2026-12-14e";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -7687,12 +7699,13 @@ function rosterModalHTML(){
       <textarea id="roster-add" rows="4" placeholder="10301 김가온&#10;10302 나다은&#10;다라고 20105 박하늘"></textarea>
       <div class="row end" style="margin-top:6px"><button class="btn pri sm" type="button" data-a="roster-add">추가하고 코드 만들기</button></div></div>
     ${S.roster === undefined ? `<p class="muted small">불러오는 중…</p>` : `
-    <div class="row" style="flex-wrap:wrap">${vopts ? `<select id="roster-view" aria-label="과목·그룹으로 보기" style="max-width:260px"><option value="">전체 학생</option>${vopts}</select>` : ""}<input type="search" id="roster-q" placeholder="학교·학번·이름으로 찾기" value="${esc(q)}" style="flex:1;min-width:150px" aria-label="학생 찾기"><span class="muted small">${list.length === S.roster.length ? `${S.roster.length}명` : `${list.length}명 / 전체 ${S.roster.length}명`}</span>
+    <div class="row rsearch" style="flex-wrap:wrap">${vopts ? `<select id="roster-view" aria-label="과목·그룹으로 보기" style="max-width:260px"><option value="">전체 학생</option>${vopts}</select>` : ""}<input type="search" id="roster-q" placeholder="학교·학번·이름으로 찾기" value="${esc(q)}" style="flex:1;min-width:150px" aria-label="학생 찾기"><span class="muted small">${list.length === S.roster.length ? `${S.roster.length}명` : `${list.length}명 / 전체 ${S.roster.length}명`}</span>
       <button class="btn sm" type="button" data-a="roster-print" ${rosterPrintList().length ? "" : "disabled"}>${ic("printer")} 코드 쪽지 인쇄${vids ? ` (${rosterPrintList().length}명)` : ""}</button></div>
     <p class="small muted">${ic("bell", "sm")} 표시는 그 학생이 알림을 켰다는 뜻이에요. (코드로 들어온 학생만 알 수 있어요)</p>
-    <div class="tscroll" style="max-height:46vh;overflow:auto"><table class="ptable"><thead><tr>${hasSch ? "<th>학교</th>" : ""}<th>학번</th><th>이름</th><th>코드</th><th><span class="sr">관리</span></th></tr></thead><tbody>
-      ${list.map(x => `<tr>${hasSch ? `<td>${esc(x.school || "–")}</td>` : ""}<td class="mono">${esc(x.number)}</td><td>${esc(x.name)}${pushMark(x.id)}</td><td class="mono"><b>${esc(x.code)}</b></td>
-        <td style="white-space:nowrap"><button class="btn sm" type="button" data-a="roster-reissue" data-id="${esc(x.id)}">새 코드</button> <button class="btn sm danger" type="button" data-a="roster-del" data-id="${esc(x.id)}">빼기</button></td></tr>`).join("") || `<tr><td colspan="4" class="muted">아직 학생이 없어요.</td></tr>`}
+    <div class="tscroll rtbl" style="max-height:46vh;overflow:auto"><table class="ptable rost"><thead><tr>${hasSch ? "<th>학교</th>" : ""}<th>학번</th><th>이름</th><th>코드</th><th><span class="sr">관리</span></th></tr></thead><tbody>
+      ${list.map(x => `<tr>${hasSch ? `<td>${esc(x.school || "–")}</td>` : ""}<td class="mono">${esc(x.number)}</td><td class="rnm">${esc(x.name)}${pushMark(x.id)}</td><td class="mono"><b>${esc(x.code)}</b></td>
+        <td class="rmob"><span>${x.school ? `${esc(x.school)} · ` : ""}<span class="mono">${esc(x.number)}</span> <b>${esc(x.name)}</b>${pushMark(x.id)}</span><b class="mono">${esc(x.code)}</b></td>
+        <td class="ract" style="white-space:nowrap"><button class="btn sm" type="button" data-a="roster-reissue" data-id="${esc(x.id)}">새 코드</button> <button class="btn sm danger" type="button" data-a="roster-del" data-id="${esc(x.id)}">빼기</button></td></tr>`).join("") || `<tr><td colspan="4" class="muted">아직 학생이 없어요.</td></tr>`}
     </tbody></table></div>`}
     <div class="row end"><button class="btn" type="button" data-a="modal-close">닫기</button></div>`;
 }
