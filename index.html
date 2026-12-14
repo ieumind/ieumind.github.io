@@ -5890,8 +5890,8 @@ function writeStatus(r){
 }
 function statusHTML(r){
   const s = writeStatus(r), pct = s.tot ? s.done / s.tot * 100 : s.min ? Math.min(100, s.n/s.min*100) : 100;
-  const chars = s.min ? `${s.n} / 최소 ${s.min}자` : `${s.n}자`;      // 글자 수는 띄어쓰기 빼고, 모든 질문을 합쳐 센다
-  const num = `<span class="mono small">${s.tot ? `${s.done} / ${s.tot} · ` : ""}${chars}</span>`;
+  const chars = `${s.n}자` + (s.min ? (s.n >= s.min ? " ✓" : ` (최소 ${s.min}자)`) : "");   // 글자 수는 띄어쓰기 빼고, 모든 질문을 합쳐 센다
+  const num = `<span class="small wnum">${s.tot ? `질문 ${s.done}/${s.tot} · ` : ""}${chars}</span>`;
   return `<div class="status ${s.ok?"ok":""}" id="wstatus" aria-live="polite"><span class="meter" aria-hidden="true"><i style="width:${pct}%"></i></span>
     ${num}<span>${s.ok ? ic("check", "sm") + " " : ""}${esc(s.msg)}</span></div>`;
 }
@@ -7298,7 +7298,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-14b";
+const APP_VERSION = "2026-12-14c";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
