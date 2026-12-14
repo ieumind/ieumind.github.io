@@ -691,7 +691,15 @@ details.cfold > div{padding:2px 20px 16px;display:grid;gap:12px}
 .modal h3{font-size:18px}
 .sheet-back{display:none}
 .mfilters button.zero{opacity:.5}
+.unit-pick{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
 .mclosed{margin-top:16px}
+.mu{margin-bottom:14px}
+.mu-h{display:flex;align-items:center;gap:8px;margin:4px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.mu-t{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;flex:1;min-width:0;font-weight:700;font-size:15.5px;color:var(--ink)}
+.mu-t:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.mu-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mu-c{font-weight:600;font-size:12.5px;color:var(--muted);background:var(--sunk);border-radius:999px;padding:1px 8px}
+.mu-h .linkbtn{flex:0 0 auto}
 .mclosed>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;background:var(--surface);color:var(--muted);font-size:14.5px}
 .mclosed>summary::-webkit-details-marker{display:none}
 .mclosed>summary::after{content:"펼치기 ▾";margin-left:auto;font-size:13px}
@@ -2858,7 +2866,7 @@ const Auth = (() => { let t = null; return Object.freeze({ set(v){ if(t === null
 Object.defineProperty(S, "canTeach", {get: () => Auth.teacher, set(){} });        // 예전 코드 호환: 읽기만
 const isTeacher = () => Auth.teacher && S.role === "teacher";                       // 교사 권한 + 교사 화면(학생 화면 미리보기 중이면 false)
 /* 교사만 쓰는 동작: 학생 권한으로는 버튼이 없을 뿐 아니라 호출해도 실행되지 않는다 */
-const TEACHER_ACTS = new Set(["att-open","att-close","att-cell","att-day","att-fill","att-deldate","att-adddate","att-month-days","att-csv","att-send","pg-facts","avatar-del","pg-mode","pg-type","pg-gen","pg-copy","pg-apply","msg-kind","sc-iadd","sc-idel","sc-paste","sc-ins","sc-tpl-reset","sc-export","msg-open","msg-tab","msg-all","msg-none","msg-cls","msg-send","msg-del","msg-withdraw","msg-repush","note-share","c-course","tname-open","tname-later","tname-save","q-custom","q-add","q-del","q-move","course-archive","courses-more","courses-arch","port-student","port-open","stu-close","stu-nav","tmr-start","tmr-add","tmr-pause","tmr-resume","tmr-stop","note-files","note-memoreq","ctx-img-del","lv-state","lv-team","lv-mute","lv-jhide","lv-note-del","lv-nick-reset","lv-del","lv-auto","qfb","qfb-close","fb-chip","pick-tool","mem-open","mem-cls","mem-all","mem-none","course-gsplit","ai-setup","ai-key-save","ai-key-del","ai-suggest","ai-pick","tadmin-open","tadmin-block","tadmin-tab","fbadmin-done","notice-add","notice-del","note-filter","note-req","note-req-send","note-req-cancel","nudge-open","nudge-all","nudge-clear","acct-del-open","acct-del-yes","create","edit-room","dup","dup-list","del","del-yes","del-ask","del-room","status","start-now","toggle","save-feedback","class-fb","pin","pin-move","pin-clear",
+const TEACHER_ACTS = new Set(["unit-set","unit-rename","unit-save","ufold","att-open","att-close","att-cell","att-day","att-fill","att-deldate","att-adddate","att-month-days","att-csv","att-send","pg-facts","avatar-del","pg-mode","pg-type","pg-gen","pg-copy","pg-apply","msg-kind","sc-iadd","sc-idel","sc-paste","sc-ins","sc-tpl-reset","sc-export","msg-open","msg-tab","msg-all","msg-none","msg-cls","msg-send","msg-del","msg-withdraw","msg-repush","note-share","c-course","tname-open","tname-later","tname-save","q-custom","q-add","q-del","q-move","course-archive","courses-more","courses-arch","port-student","port-open","stu-close","stu-nav","tmr-start","tmr-add","tmr-pause","tmr-resume","tmr-stop","note-files","note-memoreq","ctx-img-del","lv-state","lv-team","lv-mute","lv-jhide","lv-note-del","lv-nick-reset","lv-del","lv-auto","qfb","qfb-close","fb-chip","pick-tool","mem-open","mem-cls","mem-all","mem-none","course-gsplit","ai-setup","ai-key-save","ai-key-del","ai-suggest","ai-pick","tadmin-open","tadmin-block","tadmin-tab","fbadmin-done","notice-add","notice-del","note-filter","note-req","note-req-send","note-req-cancel","nudge-open","nudge-all","nudge-clear","acct-del-open","acct-del-yes","create","edit-room","dup","dup-list","del","del-yes","del-ask","del-room","status","start-now","unit-pick","toggle","save-feedback","class-fb","pin","pin-move","pin-clear",
   "present","present-exit","pmode","pnav","pq","pper","pnames","prand","fullscreen","export","export-go","save-tset","tpl-save-open","tpl-save","tpl-cancel","use-tpl","create-save","draft-save","publish-draft","discard-form",
   "preview","preview-form","preview-home","qr","copy-link","save-share","mcourse","course-new","course-edit","course-gadd","course-gdel","course-save","course-del","course-del-yes",
   "roster-open","roster-add","roster-reissue","roster-del","roster-print","rprint-back","rprint-go","lv-rec","lv-rec-f","lv-rec-csv","lv-memf","lv-note-del","lv-note-del-no","lv-note-del-yes","lv-nf","gsel","asg-add-open","asg-add-cancel","asg-add","asg-st","racts","mview","sview","sfilter","sgo","snav","ttab","mfilter","open-student","goal","tpl","st-add","st-del","depth"]);
@@ -7333,7 +7341,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-14i";
+const APP_VERSION = "2026-12-14j";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -8997,18 +9005,33 @@ function manageCard(r){
       : `<button class="btn sm pri" type="button" data-a="open" data-id="${esc(r.id)}">${ic("chart-bar")} 결과 보기</button><button class="btn sm" type="button" data-a="copy-link" data-id="${esc(r.id)}">${ic("link")} 링크</button><button class="btn sm" type="button" data-a="preview" data-id="${esc(r.id)}" title="학생 화면 미리보기">${ic("eye")} 학생 화면</button>`}</div>
     ${s === "draft" ? "" : `<div class="mctools" role="group" aria-label="활동 관리"><button type="button" data-a="edit-room" data-id="${esc(r.id)}">${ic("pencil", "sm")} 수정</button><button type="button" data-a="dup" data-id="${esc(r.id)}">${ic("copy", "sm")} 복제</button>${
       s === "open" ? `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="closed" title="${STATUS.closed.d}">${ic("player-stop", "sm")} 마감</button>` : s === "closed" ? `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="open" title="${STATUS.open.d}">${ic("player-play", "sm")} 재개</button>` : `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="closed" title="보관을 풀면 ‘마감’ 상태로 돌아가요.">${ic("archive-off", "sm")} 보관 해제</button>`}${
-      s !== "archived" ? `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="archived" title="${STATUS.archived.d}">${ic("archive")} 보관</button>` : ""}<details class="mmore"><summary aria-label="더보기" title="더보기">${ic("dots", "sm")}</summary><div class="mmore-pop"><button type="button" class="del" data-a="del-ask" data-id="${esc(r.id)}" aria-label="${esc(r.title)} 삭제">${ic("trash", "sm")} 삭제</button></div></details></div>`}</article>`;
+      s !== "archived" ? `<button type="button" data-a="status" data-id="${esc(r.id)}" data-v="archived" title="${STATUS.archived.d}">${ic("archive")} 보관</button>` : ""}<details class="mmore"><summary aria-label="더보기" title="더보기">${ic("dots", "sm")}</summary><div class="mmore-pop"><button type="button" data-a="unit-set" data-id="${esc(r.id)}">${ic("books", "sm")} 단원 지정</button><button type="button" class="del" data-a="del-ask" data-id="${esc(r.id)}" aria-label="${esc(r.title)} 삭제">${ic("trash", "sm")} 삭제</button></div></details></div>`}</article>`;
+}
+/* 단원: 과목 안 활동을 단원으로 묶는다(단원 칸이 곧 폴더). 단원이 없는 활동은 ‘기타’ */
+const unitSort = (a, b) => a.localeCompare(b, "ko", {numeric:true});
+function unitsOf(cids){
+  const set = new Set(S.rooms.filter(r => !cids || cids.includes(r.courseId || "_none")).map(r => (r.unit||"").trim()).filter(Boolean));
+  return [...set].sort(unitSort);
+}
+function unitGroupsHTML(ls, show, pre){
+  const m = new Map(); ls.forEach(r => { const u = (r.unit||"").trim(); if(!m.has(u)) m.set(u, []); m.get(u).push(r) });
+  if(m.size === 1 && m.has("")) return show(ls);                                     // 단원을 하나도 안 적었으면 묶지 않는다
+  const keys = [...m.keys()].filter(Boolean).sort(unitSort); if(m.has("")) keys.push("");
+  return keys.map(u => { const k = pre + (S.mcourse||"") + ":" + u, shut = !!S.ufold?.[k], n = m.get(u).length;
+    return `<section class="mu"><div class="mu-h"><button type="button" class="mu-t" data-a="ufold" data-v="${esc(k)}" aria-expanded="${!shut}">${ic(shut ? "chevron-right" : "chevron-down", "sm")}<span class="mu-n">${u ? esc(u) : "기타 (단원 없음)"}</span><span class="mu-c">${n}</span></button>
+      <button type="button" class="linkbtn small" data-a="unit-rename" data-v="${esc(u)}">${u ? "이름 바꾸기" : "단원 정하기"}</button></div>${shut ? "" : show(m.get(u))}</section>` }).join("");
 }
 function manageList(){
   const list = manageFiltered();
   if(!list.length) return `<div class="empty">${!S.rooms.length ? "아직 만든 활동이 없어요. ‘+ 새 활동 만들기’로 시작해 보세요." : S.mq ? "찾는 활동이 없어요." : S.mf==="archived" && !S.msub && !S.mgrade && !S.mdur ? "보관한 활동이 없어요." : "이 조건에 맞는 활동이 없어요."}${S.rooms.length ? `<br><span class="small">검색어 또는 필터를 변경해 보세요.</span>` : ""}</div>`;
-  const show = ls => S.mview === "list" ? manageTable(ls, list.stOf) : `<div class="mgrid">${ls.map(manageCard).join("")}</div>`;
+  const flat = ls => S.mview === "list" ? manageTable(ls, list.stOf) : `<div class="mgrid">${ls.map(manageCard).join("")}</div>`;
+  const grp = S.mcourse && !(S.mq||"").trim(), show = (ls, pre = "") => grp ? unitGroupsHTML(ls, flat, pre) : flat(ls);   // 과목 안: 단원별로 묶기
   if(S.mf !== "all" || (S.mq||"").trim()) return show(list);                // 상태 칩을 골랐거나 검색 중이면 한꺼번에
   const live = list.filter(r => statusOf(r) !== "closed"), done = list.filter(r => statusOf(r) === "closed");   // 전체: 지금 쓰는 활동 위, 마감은 접어 둔다
   if(!done.length) return show(live);
   const dk = "mclosed:" + (S.mcourse || "");
   return (live.length ? show(live) : `<p class="muted small mnolive">지금 진행 중인 활동이 없어요.</p>`)
-    + `<details class="mclosed" data-keep="${esc(dk)}" ${S.advOpen?.[dk] ? "open" : ""}><summary>${ic("lock", "sm")}<span>마감된 활동 <b>${done.length}</b>개</span></summary>${show(done)}</details>`;
+    + `<details class="mclosed" data-keep="${esc(dk)}" ${S.advOpen?.[dk] ? "open" : ""}><summary>${ic("lock", "sm")}<span>마감된 활동 <b>${done.length}</b>개</span></summary>${show(done, "c")}</details>`;
 }
 function viewManage(){
   const inC = r => !S.mcourse ? !courseOf(r.courseId)?.archived : (S.mcourse === "_none" ? !courseOf(r.courseId) : r.courseId === S.mcourse);   // 보관한 과목의 활동은 ‘모든 활동’에서 빼고, 그 과목에 들어가면 보인다
@@ -9195,6 +9218,13 @@ function renderModal(){
     const desc = {all:"학생별 처음 생각부터 최종 생각·피드백까지 이 활동에 있는 모든 항목", progress:"번호·이름·상태·단계별 완료 여부 (명단의 미참여 학생 포함)", thoughts:"입장과 학생이 쓴 생각·근거·글", change:"처음 생각 → 지금의 생각, 변화 정도", feedback:"개인 피드백과 우리 반 전체 피드백, 보낸 시각"};
     h = `<h3>${ic("download")} CSV 내보내기</h3><p class="small muted">${esc(r.title)} · 엑셀에서 열 수 있어요.</p><div class="list">${Object.entries(EXPORTS).map(([k,l]) => `<button class="btn" type="button" style="justify-content:flex-start;text-align:left;display:grid;gap:2px" data-a="export-go" data-id="${esc(r.id)}" data-v="${k}" ${has[k] ? "" : "disabled"}><b>${l}</b><span class="small muted">${has[k] ? desc[k] : "아직 내보낼 데이터가 없어요"}</span></button>`).join("")}</div>
       <div class="row end"><button class="btn" type="button" data-a="modal-close">닫기</button></div>`;
+  }else if(m.type === "unit"){
+    const us = unitsOf(m.cids), n = m.ids.length;
+    h = `<h3>${ic("books")} ${m.rename ? (m.cur ? "단원 이름 바꾸기" : "단원 정하기") : "단원 지정"}</h3>
+      <p class="small muted">${m.rename ? (m.cur ? `‘${esc(m.cur)}’ 단원의 활동 ${n}개가 함께 바뀌어요. 이미 있는 단원 이름을 고르면 두 묶음이 합쳐져요.` : `단원이 없는 활동 ${n}개에 한꺼번에 단원을 넣어요.`) : esc(S.rooms.find(x => x.id === m.ids[0])?.title || "")}</p>
+      <input type="text" id="unit-in" list="unit-dl" maxlength="40" value="${esc(m.cur || "")}" placeholder="예: Ⅳ. 대한민국의 발전" aria-label="단원 이름"><datalist id="unit-dl">${us.map(u => `<option value="${esc(u)}">`).join("")}</datalist>
+      ${us.length ? `<div class="unit-pick">${us.filter(u => u !== m.cur).map(u => `<button type="button" class="chip" data-a="unit-pick" data-v="${esc(u)}">${esc(u)}</button>`).join("")}</div>` : ""}
+      <div class="row end">${!m.rename && m.cur ? `<button class="btn" type="button" data-a="unit-save" data-v="clear">단원 빼기</button><span class="sp"></span>` : ""}<button class="btn" type="button" data-a="modal-close">취소</button><button class="btn pri" type="button" data-a="unit-save">저장</button></div>`;
   }else if(m.type === "racts"){
     const r = S.rooms.find(x=>x.id===m.id), st = statusOf(r), id = esc(r.id);
     h = `<h3>${esc(r.title || "제목 없는 활동")}</h3><p>${statusChip(r)} <span class="small muted">${STATUS[st].d}</span></p><div class="list" data-racts>
@@ -9205,6 +9235,7 @@ function renderModal(){
       <button class="btn" type="button" data-a="dup" data-id="${id}">복제</button>
       ${statusButtons(r).replace('class="btn sm', 'class="btn')}
       ${st !== "archived" && st !== "draft" ? `<button class="btn" type="button" data-a="status" data-id="${id}" data-v="archived" title="${STATUS.archived.d}">${ic("archive")} 보관</button>` : ""}
+      <button class="btn" type="button" data-a="unit-set" data-id="${id}">${ic("books")} 단원 지정${r.unit ? ` · ${esc(r.unit)}` : ""}</button>
       <button class="btn danger" type="button" data-a="del-ask" data-id="${id}">삭제…</button></div>
       <div class="row end"><button class="btn" type="button" data-a="modal-close">닫기</button></div>`;
   }else if(m.type === "share"){
@@ -10378,7 +10409,7 @@ function viewCreate(){
   h += `  <details class="cfold" data-keep="info" ${(S.advOpen?.info ?? !!editR) ? "open" : ""}><summary>${ic("clipboard-list", "sm")} 수업 정보 <span class="opt">학년·단원·차시·교사용 메모</span></summary><div><div class="form-grid">
       <div class="q"><label for="c-grade">학년</label><select id="c-grade" data-form="create" data-k="grade"><option value="">선택 안 함</option>${GRADES.map(g=>`<option ${f.grade===g?"selected":""}>${g}</option>`).join("")}</select></div>
       <div class="q"><label for="c-subject">교과</label><input type="text" id="c-subject" data-form="create" data-k="subject" maxlength="20" value="${esc(f.subject||"")}" placeholder="예: 한국사, 국어, 통합사회"></div>
-      <div class="q"><label for="c-unit">단원</label><input type="text" id="c-unit" data-form="create" data-k="unit" maxlength="40" value="${esc(f.unit||"")}"></div>
+      <div class="q"><label for="c-unit">단원</label><input type="text" id="c-unit" data-form="create" data-k="unit" maxlength="40" list="c-unit-dl" placeholder="이미 쓴 단원은 눌러서 고르기" value="${esc(f.unit||"")}"><datalist id="c-unit-dl">${unitsOf((Array.isArray(f.courseIds) && f.courseIds.length) ? f.courseIds : (f.courseId ? [f.courseId] : null)).map(u => `<option value="${esc(u)}">`).join("")}</datalist></div>
       <div class="q"><label for="c-year">차시·연도</label><input type="text" id="c-year" data-form="create" data-k="year" maxlength="16" placeholder="예: 3차시" value="${esc(f.year||"")}"></div>
       <div class="q"><label for="c-duration">예상 활동 시간 (분)</label><input type="number" id="c-duration" data-form="create" data-k="duration" min="0" max="180" step="5" value="${esc(f.duration||"")}" placeholder="예: 20"></div>
       <div class="q"><label for="c-stage">수업 단계</label><select id="c-stage" data-form="create" data-k="stage"><option value="">선택 안 함</option>${["도입","전개","정리","과제"].map(g=>`<option ${f.stage===g?"selected":""}>${g}</option>`).join("")}</select></div>
@@ -11365,6 +11396,23 @@ async function act(a, b){
     case "sgo": S.ttab = "students"; S.sf = b.dataset.v; S.sq = ""; S.openPost = null; S.fbSent = null; setTimeout(() => document.querySelector(".tabs")?.scrollIntoView({block:"start"}), 0); break;
     case "snav": if(!b.dataset.id) return; S.openPost = b.dataset.id; S.fbSent = null; setTimeout(() => document.querySelector(".snav")?.scrollIntoView({block:"start"}), 0); break;
     case "racts": S.modal = {type:"racts", id:b.dataset.id}; break;
+    case "ufold": S.ufold = {...(S.ufold || {}), [b.dataset.v]: !S.ufold?.[b.dataset.v]}; break;
+    case "unit-set": { const r = S.rooms.find(x => x.id === b.dataset.id); if(!r) return;
+      S.modal = {type:"unit", ids:[r.id], cur:(r.unit||"").trim(), cids:[r.courseId || "_none"]}; break }
+    case "unit-rename": { const u = b.dataset.v || "", cid = S.mcourse;
+      const ids = S.rooms.filter(r => (cid === "_none" ? !courseOf(r.courseId) : r.courseId === cid) && (r.unit||"").trim() === u).map(r => r.id);
+      S.modal = {type:"unit", ids, cur:u, rename:true, cids:[cid]}; break }
+    case "unit-pick": { const el = document.getElementById("unit-in"); if(el){ el.value = b.dataset.v; el.focus() } return }
+    case "unit-save": { const m = S.modal; if(m?.type !== "unit") return;
+      const v = b.dataset.v === "clear" ? "" : (document.getElementById("unit-in")?.value || "").trim().slice(0, 40);
+      if(!v && b.dataset.v !== "clear"){ toast("단원 이름을 적어 주세요."); return }
+      if(m.rename && v === m.cur){ S.modal = null; break }
+      let n = 0;
+      for(const id of m.ids){ const r = S.rooms.find(x => x.id === id); if(!r) continue;
+        const patch = {unit:v, updatedAt:Date.now()};
+        S.quiet = true; const ok = await write(db => db.doc("rooms/" + id).update(patch), () => Object.assign(r, patch)); S.quiet = false;
+        if(ok){ Object.assign(r, patch); n++ } }
+      S.modal = null; toast(v ? `활동 ${n}개를 ‘${v}’ 단원에 넣었어요.` : "단원을 뺐어요."); break }
     case "dup-list": S.modal = null; S.view = "home"; scrollTo(0,0); break;
     case "pin-move": {
       const arr = pinList(r).map(x => x.id), i = arr.indexOf(b.dataset.id), j = i + Number(b.dataset.v);
