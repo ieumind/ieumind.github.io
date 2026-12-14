@@ -490,6 +490,8 @@ input[type=number]{max-width:140px}
 #c-due{max-width:340px}
 #c-course,#c-due{min-height:44px;padding:8px 12px;font-size:15px;line-height:1.4}
 .form-grid .wide{grid-column:1/-1}
+.clock-line{margin:4px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+input[type=datetime-local]{text-align:left}input[type=datetime-local]::-webkit-date-and-time-value{text-align:left}
 .q-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .cinfo-from{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .unit-pick .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -7351,7 +7353,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-15a";
+const APP_VERSION = "2026-12-15b";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -9776,9 +9778,11 @@ function buildCstep(){
 }
 function cstepMark(){
   const bar = document.getElementById("cstep"); if(!bar) return;
-  const line = bar.getBoundingClientRect().bottom + 24;
+  const bt = bar.getBoundingClientRect().bottom, line = Math.max(bt + 24, bt + (innerHeight - bt) / 3);   // 화면(단계 바 아래) 위쪽 1/3에 걸린 단계
+  const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;                     // 맨 아래까지 내렸으면 마지막 단계
   let cur = null;
   document.querySelectorAll(".cform > [data-cs]").forEach(c => { if((c.querySelector("h3 .sn") || c.dataset.cs === "more") && c.getBoundingClientRect().top <= line) cur = c.dataset.cs });
+  if(end){ const all = [...document.querySelectorAll(".cform > [data-cs]")].filter(c => c.querySelector("h3 .sn") || c.dataset.cs === "more"); const last = all.filter(c => c.getBoundingClientRect().top < innerHeight).pop(); if(last) cur = last.dataset.cs }
   bar.querySelectorAll("button").forEach(b => { if(b.dataset.v === cur) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current") });
   cstepFollow();
 }
@@ -10394,7 +10398,8 @@ function viewCreate(){
   h += (() => { const usedG = editR ? new Set(allPostsOf(editR.id).map(p => p.groupId).filter(Boolean)) : new Set(), lockC = locked && !!courseOf(editR?.courseId);
     const sel = courseSel(f), multi = !editR || isDraft, list = S.courses.filter(x => !x.archived || sel.includes(x.id));
     return `<div class="card" data-cs="who" data-sl="대상·마감" style="margin-top:16px"><h3>${N()} 누구와, 언제까지 할까요?</h3>
-      ${S.courses.length ? `<div class="q"><span class="qlabel">과목 <span class="opt">${multi ? "(여러 개 고를 수 있어요 · 과목마다 같은 활동이 하나씩 만들어져요)" : "(한 과목)"}</span></span>
+      ${lockC ? `<div class="q"><span class="qlabel">과목</span><p class="clock-line">${courseIcon(courseOf(editR.courseId), "sm")} <b>${esc(courseOf(editR.courseId).title)}</b> <span class="muted small">· 학생 응답이 있어 바꿀 수 없어요</span></p></div>`
+      : S.courses.length ? `<div class="q"><span class="qlabel">과목 <span class="opt">${multi ? "(여러 개 고를 수 있어요 · 과목마다 같은 활동이 하나씩 만들어져요)" : "(한 과목)"}</span></span>
         <div class="cpick" role="group" aria-label="과목">${list.map(x => `<button type="button" class="cchip" data-a="c-course" data-v="${esc(x.id)}" aria-pressed="${sel.includes(x.id)}" ${lockC ? "disabled" : ""}>${courseIcon(x, "sm")} ${esc(x.title)}${x.archived ? " (보관)" : ""}</button>`).join("")}
           <button type="button" class="cchip none" data-a="c-course" data-v="" aria-pressed="${!sel.length}" ${lockC ? "disabled" : ""}>과목 없이 (링크 하나로 사용)</button></div>
         ${lockC ? `<p class="hint">학생 응답이 있어 과목은 바꿀 수 없어요.</p>` : sel.length > 1 ? `<p class="hint">${ic("check", "sm")} ${sel.length}개 과목을 골랐어요. 저장하면 과목마다 같은 활동이 만들어지고, 결과는 과목별로 따로 모여요.</p>` : ""}</div>` : ""}
