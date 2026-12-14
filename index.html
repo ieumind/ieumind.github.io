@@ -3986,10 +3986,12 @@ function viewHome(){
    8. 방 — 공통 머리
    ========================================================= */
 function rulesHTML(r){
-  const f = featuresOf(r), c = [`깊이: ${depthLabel(r)}`, REVEAL[r.reveal], INTERACT[r.interact]];
+  // 깊이는 위 활동 유형 칩에 이미 나오고, 기본값인 사고 도구·‘서로 못 보는데 댓글 없음’은 굳이 적지 않는다
+  const f = featuresOf(r), c = [REVEAL[r.reveal], r.reveal !== "teacher" ? {none:"댓글 없음"}[r.interact] || INTERACT[r.interact] : ""];
   if(r.anonymous) c.push("학생끼리 익명");
-  if(r.minChars) c.push(`최소 ${r.minChars}자`);
-  c.push("사고 도구: " + TOOLS[toolOf(r)].label);
+  const nq = STEPQ_T.includes(r.template) ? effFields(r).filter(x => x.q && x.k !== "drawing").length : 0;
+  if(r.minChars) c.push(`최소 ${r.minChars}자${nq > 1 ? ` (질문 ${nq}개 합계)` : ""}`);
+  const tl = toolOf(r); if(tl && tl !== "free" && tl !== TEMPLATES[r.template]?.tool) c.push("사고 도구: " + TOOLS[tl].label);
   if(f.revise) c.push("최종 수정");
   return `<div class="rules">${c.filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>`;
 }
@@ -6983,7 +6985,7 @@ function tabOverview(r, st){
   h += `<section class="card"><h3>사고 과정 현황</h3><div class="bars">${rows.map(([l,n])=>barRow(l,n,total)).join("")}</div>
     ${!st.total ? `<p class="muted small" style="margin-top:10px">설정 탭에서 학생 수나 명단을 넣으면 미참여 인원까지 볼 수 있어요.</p>` : ""}</section>`;
   const pins = pinList(r).length;
-  h += `<section class="card"><h3>${ic("presentation")} 수업에서 함께 보기</h3><p class="muted small">우리 반의 입장 분포·학생 생각·생각 변화·랜덤 학생 생각을 크게 보여 줘요. 학생 이름은 보이지 않아요. 발표 목록: <b>${pins}</b>개 · ‘학생 생각’ 탭에서 ‘발표’ 버튼으로 고를 수 있어요.</p>
+  h += `<section class="card"><h3>${ic("presentation")} 수업에서 함께 보기</h3><p class="muted small">${[(r.stances||[]).length ? "입장 분포" : "", "학생 생각", f.change ? "생각 변화" : "", "랜덤 생각"].filter(Boolean).join("·")}을 크게 보여 줘요. 이름은 안 보여요.<br>${pins ? `발표로 고른 생각 <b>${pins}</b>개` : "발표할 생각은 ‘학생 생각’ 탭의 ‘발표’로 골라요."}</p>
     <div class="row" style="margin-top:8px"><button class="btn pri" type="button" data-a="present" data-id="${esc(r.id)}">함께 보기 화면 열기</button>${pins ? `<button class="btn" type="button" data-a="present" data-id="${esc(r.id)}" data-mode="thoughts">발표 목록 순서대로 보기</button>` : ""}</div></section>`;
   return h;
 }
@@ -7298,7 +7300,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-14c";
+const APP_VERSION = "2026-12-14d";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
