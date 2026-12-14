@@ -691,6 +691,14 @@ details.cfold > div{padding:2px 20px 16px;display:grid;gap:12px}
 .modal h3{font-size:18px}
 .sheet-back{display:none}
 .mfilters button.zero{opacity:.5}
+.mclosed{margin-top:16px}
+.mclosed>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;background:var(--surface);color:var(--muted);font-size:14.5px}
+.mclosed>summary::-webkit-details-marker{display:none}
+.mclosed>summary::after{content:"펼치기 ▾";margin-left:auto;font-size:13px}
+.mclosed[open]>summary::after{content:"접기 ▴"}
+.mclosed[open]>summary{margin-bottom:12px}
+.mclosed>summary b{color:var(--ink)}
+.mnolive{margin:4px 2px 0}
 .nojoin-box{margin-top:12px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;background:var(--surface)}
 .nojoin-box h4{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:6px;color:var(--muted)}
 .nojoin-box p{margin:0;font-size:14px;line-height:1.7}
@@ -7325,7 +7333,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-14h";
+const APP_VERSION = "2026-12-14i";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -8994,8 +9002,13 @@ function manageCard(r){
 function manageList(){
   const list = manageFiltered();
   if(!list.length) return `<div class="empty">${!S.rooms.length ? "아직 만든 활동이 없어요. ‘+ 새 활동 만들기’로 시작해 보세요." : S.mq ? "찾는 활동이 없어요." : S.mf==="archived" && !S.msub && !S.mgrade && !S.mdur ? "보관한 활동이 없어요." : "이 조건에 맞는 활동이 없어요."}${S.rooms.length ? `<br><span class="small">검색어 또는 필터를 변경해 보세요.</span>` : ""}</div>`;
-  if(S.mview === "list") return manageTable(list, list.stOf);
-  return `<div class="mgrid">${list.map(manageCard).join("")}</div>`;
+  const show = ls => S.mview === "list" ? manageTable(ls, list.stOf) : `<div class="mgrid">${ls.map(manageCard).join("")}</div>`;
+  if(S.mf !== "all" || (S.mq||"").trim()) return show(list);                // 상태 칩을 골랐거나 검색 중이면 한꺼번에
+  const live = list.filter(r => statusOf(r) !== "closed"), done = list.filter(r => statusOf(r) === "closed");   // 전체: 지금 쓰는 활동 위, 마감은 접어 둔다
+  if(!done.length) return show(live);
+  const dk = "mclosed:" + (S.mcourse || "");
+  return (live.length ? show(live) : `<p class="muted small mnolive">지금 진행 중인 활동이 없어요.</p>`)
+    + `<details class="mclosed" data-keep="${esc(dk)}" ${S.advOpen?.[dk] ? "open" : ""}><summary>${ic("lock", "sm")}<span>마감된 활동 <b>${done.length}</b>개</span></summary>${show(done)}</details>`;
 }
 function viewManage(){
   const inC = r => !S.mcourse ? !courseOf(r.courseId)?.archived : (S.mcourse === "_none" ? !courseOf(r.courseId) : r.courseId === S.mcourse);   // 보관한 과목의 활동은 ‘모든 활동’에서 빼고, 그 과목에 들어가면 보인다
