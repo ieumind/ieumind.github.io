@@ -386,6 +386,7 @@ input[type=number]{max-width:140px}
 .preview{overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 .pmeta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:13.5px;color:var(--muted)}
 .pf{margin:0 0 10px}
+.pf dt.pf-q{display:block;line-height:1.5}.pf dt.pf-q b{color:var(--accent);margin-right:4px}
 .pf dt{font-size:13px;font-weight:600;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .pf dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .replies{margin-top:12px;display:grid;gap:10px}
@@ -1355,8 +1356,10 @@ details.fsum[open] > summary .chev{transform:rotate(180deg)}
 .yes{color:var(--accent);font-weight:700}
 .no{color:var(--muted)}
 .snav{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;scroll-margin-top:12px}
-.snav-c{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.snav-who{font-size:16px}
+.snav-c{display:flex;flex-wrap:nowrap;gap:8px;align-items:center;flex:1 1 320px;min-width:0}
+.snav-c > .btn{flex:0 0 auto}
+.snav-who{font-size:16px;flex:1;min-width:0;display:grid;justify-items:center;text-align:center;line-height:1.35}
+.flow1{margin-top:8px}
 .fbdone{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:10px 14px;margin-top:10px;font-weight:600;color:var(--accent)}
 .queue{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 16px}
 .queue summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -1399,7 +1402,7 @@ details.fsum[open] > summary .chev{transform:rotate(180deg)}
   .mtable .acts{margin-top:8px}.mtable .acts .btn.danger{display:none}.mtable .acts .btn:first-child{margin-left:0}
   .sd{grid-template-columns:6.5em 1fr auto;font-size:14px}
   .snav{flex-direction:column;align-items:stretch}
-  .snav-c{justify-content:space-between}
+  .snav-c{justify-content:space-between;flex:0 0 auto}
 }
 
 
@@ -5944,6 +5947,7 @@ function fieldsHTML(r, body, {evidenceType}={}){
     const v = body?.[f.k];
     if(!v) continue;
     if(solo){ h += `<dl class="pf"><dd>${esc(v)}</dd></dl>`; continue }
+    if(f.q && ef.length > 1 && ef.every(x => x.q)){ h += `<dl class="pf"><dt class="pf-q"><b>질문 ${ef.indexOf(f) + 1}</b> ${esc(f.q)}</dt><dd>${esc(v)}</dd></dl>`; continue }   // 직접 만든 질문: 번호 + 질문 전체
     const et = f.k==="reason" && evidenceType ? `<span class="chip">${esc(evidenceType)}</span>` : "";
     h += `<dl class="pf"><dt>${esc(fieldLabel(r,f))} ${et}</dt><dd>${esc(v)}</dd></dl>`;
   }
@@ -6047,8 +6051,8 @@ const finalBody = p => p.revision?.body || p.body || {};
 const isImg = v => /^data:image\//.test(String(v||""));
 const firstText = b => Object.values(b||{}).find(v => typeof v === "string" && v.trim() && !isImg(v)) || "";   // 그림 데이터는 글로 보여 주지 않는다
 const cellv = v => isImg(v) ? "(그림)" : (v || "");
-function postHead(r, p, ps){
-  return `<div class="post-h"><strong>${esc(displayName(r,p.author,ps))}</strong>${p.stance ? stanceChip(r,p.stance) : ""}
+function postHead(r, p, ps, noName){
+  return `<div class="post-h">${noName ? "" : `<strong>${esc(displayName(r,p.author,ps))}</strong>`}${p.stance ? stanceChip(r,p.stance) : ""}
     ${p.revision ? `<span class="chip">다시 쓴 글</span>` : ""}<span>${fmt(p.updatedAt||p.createdAt)}</span>
     ${isTeacher() && r.anonymous ? `<span>· 학생들에게는 익명</span>` : ""}</div>`;
 }
@@ -6578,6 +6582,7 @@ function thinkFlow(r, p){
   }else{
     h += node("pencil", L("내가 말한 생각","작성한 글"), `<div class="v">${fieldsHTML(r, b, {evidenceType:p.evidenceType})}</div>`);
   }
+  const onlyWrite = h === `<ol class="flow">` + node("pencil", L("내가 말한 생각","작성한 글"), `<div class="v">${fieldsHTML(r, b, {evidenceType:p.evidenceType})}</div>`);
   const dOther = p.counter?.objection ? p.deeper?.other : "";   // 예상 반론이 따로 있으면 ‘다른 관점’도 함께, 없으면 아래 예상 반론 칸에 나온다
   if(p.deeper && (dOther || p.deeper.source)) h += node("search", L("더 깊이 생각한 것","심화(다른 관점·자료)"), `${dOther?`<div class="sub"><span class="muted">다른 관점 · </span>${esc(dOther)}</div>`:""}${p.deeper.source?`<div class="sub"><span class="muted">자료 · </span>${esc(p.deeper.source)}</div>`:""}`);
   if(p.essay?.text) h += node("file-text", L("내가 쓴 글","작성한 글"), `<div class="v">${esc(p.essay.text)}</div>`);
@@ -6606,6 +6611,8 @@ function thinkFlow(r, p){
   else if(p.revision) h += node("refresh", L("지금의 생각 · 다시 쓴 글","최종 수정본"), `<div class="v">${fieldsHTML(r,p.revision.body,{evidenceType:p.evidenceType})}</div>${p.change?`<div class="sub"><span class="chip">${esc(DEGREES.find(d=>d.k===p.change.degree)?.l||"")}</span> ${esc(p.change.biggest||"")}</div>`:""}`, true);
   else if(p.change) h += node("refresh", L("지금의 생각","생각의 변화"), `${p.stance && p.change.nowStance ? `<div class="sub">처음에는 ${stanceChip(r,p.stance)} → 지금은 ${stanceChip(r,p.change.nowStance)}${p.stance===p.change.nowStance ? ' <span class="muted">· 입장은 그대로, 생각은 더 깊어졌어요</span>' : ' <span class="muted">· 생각이 달라졌어요</span>'}</div>` : ""}<div class="v">${changeSaved(r,p.change)}</div>`, true);
   else if(p.revisit) h += node("refresh", L("수업 후의 생각","수업 후 다시 생각하기"), `<div class="v">${esc(p.revisit)}</div>`, true);
+  const nLi = (h.match(/<li class=/g) || []).length;
+  if(teacher && onlyWrite && nLi === 1 && marksOf(r).length <= 1) return `<div class="flow1">${fieldsHTML(r, b, {evidenceType:p.evidenceType})}</div>`;   // 교사: 한 단계뿐이고 글만 있으면 번호·아이콘 없이 카드 폭 전체로
   return h + `</ol>`;
 }
 function stepRecord(r, p){
@@ -7242,9 +7249,9 @@ const writtenCmts = (r, p) => S.replies.filter(x => x.roomId === r.id && x.autho
 const QUICK_FB = ["근거가 탄탄해요", "예시를 하나 더 들어 볼까요?", "친구 생각과 비교해 보세요", "내 말로 다시 정리해 볼까요?"];
 function teacherCard(r, p, ps, nav){
   const f = featuresOf(r), isOpen = S.openPost === p.id, ss = sstatus(r, p);
-  const prog = `<div class="sline"><span class="sst ${ss.k}">${ic(ss.ic, "sm")} ${ss.l}</span></div><div class="sprog" aria-label="단계별 진행">${marksOf(r).map(m => { const ok = m.ok(p); return `<span class="${ok?"on":"off"}">${esc(m.l)}<span class="sr">${ok?" 완료":" 아직"}</span></span>` }).join("")}</div>`;
+  const prog = `<div class="sline"><span class="sst ${ss.k}">${ic(ss.ic, "sm")} ${ss.l}</span></div>${marksOf(r).length <= 1 ? "" : `<div class="sprog" aria-label="단계별 진행">${marksOf(r).map(m => { const ok = m.ok(p); return `<span class="${ok?"on":"off"}">${esc(m.l)}<span class="sr">${ok?" 완료":" 아직"}</span></span>` }).join("")}</div>`}`;
   const nfb = repliesOf(p.id).filter(x=>x.kind==="teacher").length;
-  let h = `<article class="post${isOpen?" open":""}">${postHead(r,p,ps)}`;
+  let h = `<article class="post${isOpen?" open":""}">${postHead(r,p,ps,!!nav?.detail)}`;   // 학생 한 명 보기: 이름은 위 이동 줄에 있다
   const pi = (r.pins||[]).indexOf(p.id), pinned = pi >= 0;
   const pinBtn = `<button class="btn sm pinbtn" type="button" data-a="pin" data-id="${esc(p.id)}" aria-pressed="${pinned}">${pinned ? `${ic("presentation")} 발표 목록 ${pi+1}번` : `${ic("presentation")} 발표 목록에 넣기`}</button>`;
   if(!isOpen){                                                     // 학생 카드: 상태 색 띠 · 글 · 반응 · 바로 피드백
@@ -7314,7 +7321,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-14f";
+const APP_VERSION = "2026-12-14g";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -8796,12 +8803,12 @@ function studentDetail(r, st, p){
   const pos = Math.min(S.sidx||0, list.length);
   const prev = i >= 0 ? list[i-1] : list[pos-1], next = i >= 0 ? list[i+1] : list[pos];   // 필터에서 빠진 학생(예: 방금 피드백을 받음)은 원래 자리 기준
   const fl = v.fl.find(x => x.k === S.sf), no = studentNo(p.author);
-  const where = i >= 0 ? `${i+1} / ${list.length}명` : "지금 필터에서 빠짐";
+  const where = (S.sf !== "all" && fl ? `${fl.l} ` : "") + (i >= 0 ? `${list.length}명 중 ${i+1}번째` : `${list.length}명 · 지금 필터에서 빠짐`) + (S.sq ? ` · ‘${S.sq}’ 검색` : "");
   return `<div class="snav"><button class="linkbtn" type="button" data-a="close-post">${ic("arrow-left", "sm")} 학생 목록</button>
     <div class="snav-c"><button class="btn sm" type="button" data-a="snav" data-id="${prev ? esc(prev.p.id) : ""}" ${prev ? "" : "disabled"}>${ic("arrow-left")} 이전</button>
-      <span class="snav-who">${no ? `<b class="mono">${esc(no)}</b>번 ` : ""}<b>${esc(cleanName(p.author))}</b> <span class="muted small">${where}${S.sf !== "all" ? ` · ${esc(fl.l)}` : ""}${S.sq ? ` · ‘${esc(S.sq)}’ 검색` : ""}</span></span>
+      <span class="snav-who"><span>${no ? `<b class="mono">${esc(no)}</b>번 ` : ""}<b>${esc(cleanName(p.author))}</b></span><span class="muted small">${esc(where)}</span></span>
       <button class="btn sm" type="button" data-a="snav" data-id="${next ? esc(next.p.id) : ""}" ${next ? "" : "disabled"}>다음 ${ic("arrow-right")}</button></div></div>
-    ${teacherCard(r, p, st.sub, {next})}`;
+    ${teacherCard(r, p, st.sub, {next, detail:true})}`;
 }
 /* 발표 목록(큐): 기존 pins 배열을 그대로 순서로 쓴다 */
 function pinList(r){ const ps = allPostsOf(r.id); return (r.pins||[]).map(id => ps.find(p => p.id === id)).filter(Boolean) }
