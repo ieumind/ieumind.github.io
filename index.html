@@ -693,6 +693,7 @@ details.cfold > div{padding:2px 20px 16px;display:grid;gap:12px}
 .mfilters button.zero{opacity:.5}
 .unit-pick{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
 .munits{margin-top:6px}
+.mfilters.munits{flex-wrap:wrap!important;overflow:visible!important}
 .munits button{font-size:13px}
 .mclosed{margin-top:16px}
 .mu{margin-bottom:14px}
@@ -701,7 +702,8 @@ details.cfold > div{padding:2px 20px 16px;display:grid;gap:12px}
 .mu-t:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 .mu-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mu-c{font-weight:600;font-size:12.5px;color:var(--muted);background:var(--sunk);border-radius:999px;padding:1px 8px}
-.mu-h .linkbtn{flex:0 0 auto}
+.mu-ed{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;min-width:36px;min-height:36px;justify-content:center;border:0;background:none;color:var(--muted);border-radius:8px;cursor:pointer;padding:0 6px}
+.mu-ed:hover{background:var(--sunk);color:var(--ink)}
 .mclosed>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;background:var(--surface);color:var(--muted);font-size:14.5px}
 .mclosed>summary::-webkit-details-marker{display:none}
 .mclosed>summary::after{content:"펼치기 ▾";margin-left:auto;font-size:13px}
@@ -7343,7 +7345,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-14l";
+const APP_VERSION = "2026-12-14m";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -9037,14 +9039,14 @@ function unitsOf(cids){
 }
 function unitGroupsHTML(ls, show, pre){
   const m = new Map(); ls.forEach(r => { const u = (r.unit||"").trim(); if(!m.has(u)) m.set(u, []); m.get(u).push(r) });
-  if(m.size === 1 && m.has("")) return show(ls);                                     // 단원을 하나도 안 적었으면 묶지 않는다
+  if(m.size === 1 && m.has("") && !unitsOf([S.mcourse]).length) return show(ls);      // 이 과목에 단원이 하나도 없으면 묶지 않는다
   const keys = [...m.keys()].filter(Boolean).sort(unitSort); if(m.has("")) keys.push("");
   // 처음에는 가장 최근에 쓴 활동이 있는 단원만 펼친다(마감 칸 안은 모두 접음). 직접 접고 편 것은 기기에 기억(nonjae.ufold)
   if(!S.ufold) try{ S.ufold = JSON.parse(lsGet("nonjae.ufold") || "{}") || {} }catch(e){ S.ufold = {} }
   const top = pre ? null : (ls.slice().sort((a, b) => lastActivity(b) - lastActivity(a))[0]?.unit || "").trim();
   return keys.map(u => { const k = pre + (S.mcourse||"") + ":" + u, shut = k in S.ufold ? !!S.ufold[k] : (keys.length > 1 && u !== top), n = m.get(u).length;
     return `<section class="mu"><div class="mu-h"><button type="button" class="mu-t" data-a="ufold" data-v="${esc(k)}" aria-expanded="${!shut}">${ic(shut ? "chevron-right" : "chevron-down", "sm")}<span class="mu-n">${u ? esc(u) : "기타 (단원 없음)"}</span><span class="mu-c">${n}</span></button>
-      <button type="button" class="linkbtn small" data-a="unit-rename" data-v="${esc(u)}">${u ? "이름 바꾸기" : "단원 정하기"}</button></div>${shut ? "" : show(m.get(u))}</section>` }).join("");
+      <button type="button" class="mu-ed" data-a="unit-rename" data-v="${esc(u)}" title="${u ? "단원 이름 바꾸기·합치기" : "단원 정하기"}" aria-label="${u ? `${esc(u)} 단원 이름 바꾸기` : "단원 정하기"}">${ic("pencil", "sm")}${u ? "" : `<span class="small"> 단원 정하기</span>`}</button></div>${shut ? "" : show(m.get(u))}</section>` }).join("");
 }
 function manageList(){
   const list = manageFiltered();
@@ -9055,7 +9057,7 @@ function manageList(){
   const live = list.filter(r => statusOf(r) !== "closed"), done = list.filter(r => statusOf(r) === "closed");   // 전체: 지금 쓰는 활동 위, 마감은 접어 둔다
   if(!done.length) return show(live);
   const dk = "mclosed:" + (S.mcourse || "");
-  return (live.length ? show(live) : `<p class="muted small mnolive">지금 진행 중인 활동이 없어요.</p>`)
+  return (live.length ? (live.length > 5 ? show(live) : flat(live)) : `<p class="muted small mnolive">지금 진행 중인 활동이 없어요.</p>`)   // 지금 쓰는 활동이 5개 이하면 묶지 않고 바로
     + `<details class="mclosed" data-keep="${esc(dk)}" ${S.advOpen?.[dk] ? "open" : ""}><summary>${ic("lock", "sm")}<span>마감된 활동 <b>${done.length}</b>개</span></summary>${show(done, "c")}</details>`;
 }
 function viewManage(){
@@ -9075,8 +9077,8 @@ function viewManage(){
     <div class="mfilters" role="group" aria-label="상태">${mfiltersHTML(mCounts())}</div>
     ${(() => { const u = munitsHTML(); return u ? `<div class="mfilters munits" role="group" aria-label="단원" id="munits">${u}</div>` : "" })()}
     <div class="mrow2">
-      ${subs.length > 1 ? `<select id="m-sub" aria-label="교과"><option value="">모든 교과</option>${subs.map(x=>`<option ${S.msub===x?"selected":""}>${esc(x)}</option>`).join("")}</select>` : ""}
-      ${grades.length > 1 ? `<select id="m-grade" aria-label="학년"><option value="">모든 학년</option>${grades.map(x=>`<option ${S.mgrade===x?"selected":""}>${esc(x)}</option>`).join("")}</select>` : ""}
+      ${subs.length > 1 && !S.mcourse ? `<select id="m-sub" aria-label="교과"><option value="">모든 교과</option>${subs.map(x=>`<option ${S.msub===x?"selected":""}>${esc(x)}</option>`).join("")}</select>` : ""}
+      ${grades.length > 1 && !S.mcourse ? `<select id="m-grade" aria-label="학년"><option value="">모든 학년</option>${grades.map(x=>`<option ${S.mgrade===x?"selected":""}>${esc(x)}</option>`).join("")}</select>` : ""}
       <label for="m-sort">정렬</label><select id="m-sort">${MSORTS.map(([k,l])=>`<option value="${k}" ${S.msort===k?"selected":""}>${l}</option>`).join("")}</select>
       <span class="sp"></span>${vtoggle("mview", S.mview, [["card",`${ic("layout-grid", "sm")}<span class="vt-l"> 카드</span>`],["list",`${ic("list", "sm")}<span class="vt-l"> 목록</span>`]])}</div></div>`;
   if(local && (S.mf==="all" || S.mf==="draft")) h += `<article class="mcard" style="margin-bottom:14px"><div class="mtop"><span class="chip st-draft">작성 중 · 저장 전</span></div>
