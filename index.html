@@ -690,6 +690,10 @@ details.cfold > div{padding:2px 20px 16px;display:grid;gap:12px}
 .modal{background:var(--surface);color:var(--fg);border-radius:14px;padding:20px;max-width:520px;width:100%;display:grid;gap:12px;max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}
 .modal h3{font-size:18px}
 .sheet-back{display:none}
+.mfilters button.zero{opacity:.5}
+.nojoin-box{margin-top:12px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;background:var(--surface)}
+.nojoin-box h4{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:6px;color:var(--muted)}
+.nojoin-box p{margin:0;font-size:14px;line-height:1.7}
 .ptable.rost td.rmob{display:none}
 .rp-sheet{border:1px solid var(--line);border-radius:10px;background:#fff;color:#111;padding:10px;overflow:auto;max-height:56vh}
 .rp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
@@ -7070,7 +7074,7 @@ function tabStudents(r, st){
   const dist = (r.stances||[]).length ? distHTML(r, st.all.filter(p => p.stance)) : "";
   return queuePanel(r) + (dist ? `<div class="tdist">${dist}</div>` : "") + `<div class="stools">
       <input type="search" id="s-q" placeholder="학생 이름·번호 검색" value="${esc(S.sq)}" aria-label="학생 이름 또는 번호 검색" autocomplete="off">
-      <div class="mfilters" role="group" aria-label="학생 상태 필터">${v.fl.map(x => `<button type="button" data-a="sfilter" data-v="${x.k}" aria-pressed="${S.sf===x.k}"${x.full ? ` title="${esc(x.full)}" style="--c:var(--${SC[x.si%4]})"` : ""}>${x.full ? `<span class="shp" aria-hidden="true">${ic(SHAPES[x.si%4], "sm")}</span>` : ""}${esc(x.l)} <span class="mono">${v.all.filter(x.t).length}</span></button>`).join("")}</div>
+      <div class="mfilters" role="group" aria-label="학생 상태 필터">${v.fl.map(x => `<button type="button" data-a="sfilter" data-v="${x.k}" aria-pressed="${S.sf===x.k}"${!v.all.filter(x.t).length && S.sf !== x.k ? ` class="zero"` : ""}${x.full ? ` title="${esc(x.full)}" style="--c:var(--${SC[x.si%4]})"` : ""}>${x.full ? `<span class="shp" aria-hidden="true">${ic(SHAPES[x.si%4], "sm")}</span>` : ""}${esc(x.l)} <span class="mono">${v.all.filter(x.t).length}</span></button>`).join("")}</div>
       <div class="mrow2"><label for="s-sort">정렬</label><select id="s-sort">${v.so.map(x => `<option value="${x.k}" ${S.ss===x.k?"selected":""}>${esc(x.l)}</option>`).join("")}</select>
         <span class="sp"></span>${vtoggle("sview", S.sview, [["card",`${ic("layout-grid", "sm")} 카드형`],["grid",`${ic("list", "sm")} 한눈에 보기`]])}</div></div>
     <div id="slist">${studentListHTML(r, st, v)}</div>`;
@@ -7258,8 +7262,8 @@ function teacherCard(r, p, ps, nav){
     const {title, text} = padText(r, p), img = Object.values(finalBody(p)).find(isImg), lastFb = repliesOf(p.id).filter(x => x.kind === "teacher").slice(-1)[0];
     const nH = heartsOf(p.id).length, nC = visibleReplies(p).filter(x => x.kind === "comment" || x.kind === "rebuttal").length, qOpen = S.qfb === p.id, key = "fb:" + p.id;
     const nW = writtenCmts(r, p), ch = p.stance ? stanceChip(r, p.stance) : "";
-    const head = `<div class="tc-h"><strong>${esc(displayName(r,p.author,ps))}</strong>${p.revision ? `<span class="chip">다시 쓴 글</span>` : ""}<span class="tc-date">${fmt(p.updatedAt||p.createdAt)}</span></div>${ch ? `<div class="tc-st">${ch}${stanceIdx(r, p.stance) < 0 ? `<span class="tc-warn" title="활동의 입장 이름과 맞지 않아요">${ic("alert-triangle", "sm")} 입장 확인</span>` : ""}</div>` : ""}${isTeacher() && r.anonymous ? `<span class="muted small">학생들에게는 익명</span>` : ""}`;
-    const line = `<div class="tc-prog"><span class="sst ${ss.k}">${ic(ss.ic, "sm")} ${ss.l}</span>${marksOf(r).map(m => { const ok = m.ok(p); return `<span class="pm ${ok?"on":"off"}">${esc(m.l)}<span class="sr">${ok?" 완료":" 아직"}</span></span>` }).join("")}</div>`;
+    const head = `<div class="tc-h"><strong>${esc(displayName(r,p.author,ps))}</strong>${p.revision ? `<span class="chip">다시 쓴 글</span>` : ""}<span class="tc-date">${fmt(p.updatedAt||p.createdAt)}</span></div>${ch ? `<div class="tc-st">${ch}${stanceIdx(r, p.stance) < 0 ? `<span class="tc-warn" title="활동의 입장 이름과 맞지 않아요">${ic("alert-triangle", "sm")} 입장 확인</span>` : ""}</div>` : ""}`;
+    const line = `<div class="tc-prog"><span class="sst ${ss.k}">${ic(ss.ic, "sm")} ${ss.l}</span>${marksOf(r).length <= 1 ? "" : marksOf(r).map(m => { const ok = m.ok(p); return `<span class="pm ${ok?"on":"off"}">${esc(m.l)}<span class="sr">${ok?" 완료":" 아직"}</span></span>` }).join("")}</div>`;
     return `<article class="post tcard st-${ss.k}">${head}${line}
       <div class="tc-body" data-a="open-post" data-id="${esc(p.id)}" title="사고 과정 보기">${img ? `<img class="wimg" src="${esc(img)}" alt="" loading="lazy">` : ""}${qaList(r, p) ? qaList(r, p).map(x => `<div class="tc-qa"><span class="tc-q"><b>${x.n}</b> ${esc(x.q)}</span><p class="preview">${esc(x.a)}</p></div>`).join("") : `${title ? `<b class="pad-title">${esc(title)}</b>` : ""}${text ? `<p class="preview">${esc(text)}</p>` : ""}`}</div>
       <div class="tc-meta"><span title="친구들이 누른 하트">${ic("heart", "sm")} ${nH}</span><span title="친구에게 받은 댓글·답">${ic("message-circle", "sm")} 받은 ${nC}</span>${f.comment ? `<span class="${nW ? "wok" : ""}" title="이 학생이 친구 글에 쓴 댓글·답">${ic("pencil", "sm")} 쓴 ${nW}</span>` : ""}${f.feedback ? `<span class="${nfb ? "fbok" : ""}" title="선생님 피드백">${ic("chalkboard-teacher", "sm")} ${nfb ? `피드백 ${nfb}` : "피드백 전"}</span>` : ""}</div>
@@ -7321,7 +7325,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-14g";
+const APP_VERSION = "2026-12-14h";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -8767,7 +8771,8 @@ function studentView(r, st){
   let list = all.filter(flt.t);
   if(q) list = list.filter(e => e.name.toLowerCase().replace(/\s+/g," ").includes(q) || (e.no && e.no === q.replace(/번$/,"")));
   list.sort((a,b) => cmpNum(a.name, b.name) || koCmp(a.name, b.name));                 // 기본: 번호순
-  if(srt.k !== "no") list.sort((a,b) => (srt.k === "name" ? 0 : (!a.p) - (!b.p)) || srt.c(a,b));   // 미참여는 맨 뒤
+  if(srt.k !== "no") list.sort((a,b) => (srt.k === "name" ? 0 : (!a.p) - (!b.p)) || srt.c(a,b));
+  else list.sort((a,b) => (!a.p) - (!b.p));                                         // 번호순도 미참여는 맨 뒤(답한 학생 먼저)
   return {all, list, fl, so};
 }
 function vtoggle(a, cur, opts){
@@ -8777,8 +8782,9 @@ function studentListHTML(r, st, v){
   const list = v.list;
   if(!list.length) return `<div class="empty">조건에 맞는 학생이 없습니다.<br><span class="small">검색어 또는 필터를 변경해 보세요.</span></div>`;
   if(S.sview === "grid") return studentTableHTML(r, list);
-  return `<p class="muted small" style="margin-bottom:8px">${list.length}명 · ‘사고 과정 보기’를 누르면 자세히 보고, 이전·다음 학생으로 넘겨 볼 수 있어요.</p><div class="scards">${list.map(e => e.p ? teacherCard(r, e.p, st.sub)
-    : `<article class="post nojoin"><div class="post-h"><strong>${esc(e.name)}</strong></div><div class="sline"><span class="sst none">${ic("circle-dashed", "sm")} 미참여</span><span class="muted small">아직 활동을 시작하지 않았어요.</span></div></article>`).join("")}</div>`;
+  const joined = list.filter(e => e.p), none = list.filter(e => !e.p);              // 미참여는 맨 아래 한 칸에 이름만
+  const nbox = none.length ? `<div class="nojoin-box"><h4>${ic("circle-dashed", "sm")} 미참여 ${none.length}명 <span class="small" style="font-weight:400">· 아직 시작하지 않았어요</span></h4><p>${none.map(e => esc(e.name)).join(", ")}</p></div>` : "";
+  return `<p class="muted small" style="margin-bottom:8px">${joined.length ? "카드를 누르면 자세히 봐요" : ""}${joined.length && isTeacher() && r.anonymous ? " · " : ""}${isTeacher() && r.anonymous ? "학생끼리는 익명이에요" : ""}</p>${joined.length ? `<div class="scards">${joined.map(e => teacherCard(r, e.p, st.sub)).join("")}</div>` : ""}${nbox}`;
 }
 /* 한눈에 보기: 35명이 어디까지 했는지 한 화면에서 */
 function studentTableHTML(r, list){
