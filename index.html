@@ -490,6 +490,9 @@ input[type=number]{max-width:140px}
 #c-due{max-width:340px}
 #c-course,#c-due{min-height:44px;padding:8px 12px;font-size:15px;line-height:1.4}
 .form-grid .wide{grid-column:1/-1}
+.cseg{display:flex;width:100%;max-width:360px;box-sizing:border-box}.cseg button{flex:1 1 0;min-height:40px}
+.seg-dt{margin-top:8px;max-width:340px}
+.cnone-link{margin-top:6px}.cnone-on{margin:6px 0 0;color:var(--accent);display:flex;align-items:center;gap:4px}
 .clock-line{margin:4px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 input[type=datetime-local]{text-align:left}input[type=datetime-local]::-webkit-date-and-time-value{text-align:left}
 .q-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -2878,7 +2881,7 @@ const Auth = (() => { let t = null; return Object.freeze({ set(v){ if(t === null
 Object.defineProperty(S, "canTeach", {get: () => Auth.teacher, set(){} });        // 예전 코드 호환: 읽기만
 const isTeacher = () => Auth.teacher && S.role === "teacher";                       // 교사 권한 + 교사 화면(학생 화면 미리보기 중이면 false)
 /* 교사만 쓰는 동작: 학생 권한으로는 버튼이 없을 뿐 아니라 호출해도 실행되지 않는다 */
-const TEACHER_ACTS = new Set(["c-unit-pick","cinfo-edit","munit","unit-set","unit-rename","unit-save","ufold","att-open","att-close","att-cell","att-day","att-fill","att-deldate","att-adddate","att-month-days","att-csv","att-send","pg-facts","avatar-del","pg-mode","pg-type","pg-gen","pg-copy","pg-apply","msg-kind","sc-iadd","sc-idel","sc-paste","sc-ins","sc-tpl-reset","sc-export","msg-open","msg-tab","msg-all","msg-none","msg-cls","msg-send","msg-del","msg-withdraw","msg-repush","note-share","c-course","tname-open","tname-later","tname-save","q-custom","q-add","q-del","q-move","course-archive","courses-more","courses-arch","port-student","port-open","stu-close","stu-nav","tmr-start","tmr-add","tmr-pause","tmr-resume","tmr-stop","note-files","note-memoreq","ctx-img-del","lv-state","lv-team","lv-mute","lv-jhide","lv-note-del","lv-nick-reset","lv-del","lv-auto","qfb","qfb-close","fb-chip","pick-tool","mem-open","mem-cls","mem-all","mem-none","course-gsplit","ai-setup","ai-key-save","ai-key-del","ai-suggest","ai-pick","tadmin-open","tadmin-block","tadmin-tab","fbadmin-done","notice-add","notice-del","note-filter","note-req","note-req-send","note-req-cancel","nudge-open","nudge-all","nudge-clear","acct-del-open","acct-del-yes","create","edit-room","dup","dup-list","del","del-yes","del-ask","del-room","status","start-now","unit-pick","toggle","save-feedback","class-fb","pin","pin-move","pin-clear",
+const TEACHER_ACTS = new Set(["c-seg","c-unit-pick","cinfo-edit","munit","unit-set","unit-rename","unit-save","ufold","att-open","att-close","att-cell","att-day","att-fill","att-deldate","att-adddate","att-month-days","att-csv","att-send","pg-facts","avatar-del","pg-mode","pg-type","pg-gen","pg-copy","pg-apply","msg-kind","sc-iadd","sc-idel","sc-paste","sc-ins","sc-tpl-reset","sc-export","msg-open","msg-tab","msg-all","msg-none","msg-cls","msg-send","msg-del","msg-withdraw","msg-repush","note-share","c-course","tname-open","tname-later","tname-save","q-custom","q-add","q-del","q-move","course-archive","courses-more","courses-arch","port-student","port-open","stu-close","stu-nav","tmr-start","tmr-add","tmr-pause","tmr-resume","tmr-stop","note-files","note-memoreq","ctx-img-del","lv-state","lv-team","lv-mute","lv-jhide","lv-note-del","lv-nick-reset","lv-del","lv-auto","qfb","qfb-close","fb-chip","pick-tool","mem-open","mem-cls","mem-all","mem-none","course-gsplit","ai-setup","ai-key-save","ai-key-del","ai-suggest","ai-pick","tadmin-open","tadmin-block","tadmin-tab","fbadmin-done","notice-add","notice-del","note-filter","note-req","note-req-send","note-req-cancel","nudge-open","nudge-all","nudge-clear","acct-del-open","acct-del-yes","create","edit-room","dup","dup-list","del","del-yes","del-ask","del-room","status","start-now","unit-pick","toggle","save-feedback","class-fb","pin","pin-move","pin-clear",
   "present","present-exit","pmode","pnav","pq","pper","pnames","prand","fullscreen","export","export-go","save-tset","tpl-save-open","tpl-save","tpl-cancel","use-tpl","create-save","draft-save","publish-draft","discard-form",
   "preview","preview-form","preview-home","qr","copy-link","save-share","mcourse","course-new","course-edit","course-gadd","course-gdel","course-save","course-del","course-del-yes",
   "roster-open","roster-add","roster-reissue","roster-del","roster-print","rprint-back","rprint-go","lv-rec","lv-rec-f","lv-rec-csv","lv-memf","lv-note-del","lv-note-del-no","lv-note-del-yes","lv-nf","gsel","asg-add-open","asg-add-cancel","asg-add","asg-st","racts","mview","sview","sfilter","sgo","snav","ttab","mfilter","open-student","goal","tpl","st-add","st-del","depth"]);
@@ -7353,7 +7356,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-15b";
+const APP_VERSION = "2026-12-15c";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -9643,6 +9646,10 @@ function applyTemplate(k){
 }
 /* 과목을 고르면 비어 있는 교과·학년을 채운다 — 교과는 과목의 교과, 학년은 그 과목의 가장 최근 활동 것 (‘한국사’·‘한국사2’처럼 갈리지 않게) */
 /* 단원 칸: 과목을 고르면 ④에 나온다(활동 목록이 단원으로 묶이니까). 이미 쓴 단원은 칩으로 고른다 */
+/* 만들기 폼의 두 갈래 선택(바로 시작/예약, 마감 없음/정하기): 드롭다운 대신 한 번에 누르는 버튼 */
+function segHTML(k, cur, opts, label){
+  return `<div class="seg cseg" role="group" aria-label="${esc(label)}">${opts.map(([v, l]) => `<button type="button" data-a="c-seg" data-k="${k}" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join("")}</div>`;
+}
 function unitFieldHTML(f, cids){
   const us = unitsOf(cids), cur = (f.unit||"").trim();
   return `<div class="q" style="margin-top:12px"><label for="c-unit">단원 <span class="opt">(과목 활동 목록이 단원별로 묶여요)</span></label><input type="text" id="c-unit" data-form="create" data-k="unit" maxlength="40" placeholder="${us.length ? "아래에서 고르거나 새로 적기" : "예: Ⅱ. 대한민국의 발전"}" value="${esc(f.unit||"")}">
@@ -10399,16 +10406,17 @@ function viewCreate(){
     const sel = courseSel(f), multi = !editR || isDraft, list = S.courses.filter(x => !x.archived || sel.includes(x.id));
     return `<div class="card" data-cs="who" data-sl="대상·마감" style="margin-top:16px"><h3>${N()} 누구와, 언제까지 할까요?</h3>
       ${lockC ? `<div class="q"><span class="qlabel">과목</span><p class="clock-line">${courseIcon(courseOf(editR.courseId), "sm")} <b>${esc(courseOf(editR.courseId).title)}</b> <span class="muted small">· 학생 응답이 있어 바꿀 수 없어요</span></p></div>`
-      : S.courses.length ? `<div class="q"><span class="qlabel">과목 <span class="opt">${multi ? "(여러 개 고를 수 있어요 · 과목마다 같은 활동이 하나씩 만들어져요)" : "(한 과목)"}</span></span>
+      : S.courses.length ? `<div class="q"><span class="qlabel">과목 <span class="opt">${multi ? "(여러 개 가능)" : "(한 과목)"}</span></span>
         <div class="cpick" role="group" aria-label="과목">${list.map(x => `<button type="button" class="cchip" data-a="c-course" data-v="${esc(x.id)}" aria-pressed="${sel.includes(x.id)}" ${lockC ? "disabled" : ""}>${courseIcon(x, "sm")} ${esc(x.title)}${x.archived ? " (보관)" : ""}</button>`).join("")}
-          <button type="button" class="cchip none" data-a="c-course" data-v="" aria-pressed="${!sel.length}" ${lockC ? "disabled" : ""}>과목 없이 (링크 하나로 사용)</button></div>
+</div>
+        ${sel.length ? `<button type="button" class="linkbtn small cnone-link" data-a="c-course" data-v="">과목 없이 링크로만 쓰기</button>` : `<p class="cnone-on small">${ic("check", "sm")} <b>과목 없이</b> 링크·QR로만 써요</p>`}
         ${lockC ? `<p class="hint">학생 응답이 있어 과목은 바꿀 수 없어요.</p>` : sel.length > 1 ? `<p class="hint">${ic("check", "sm")} ${sel.length}개 과목을 골랐어요. 저장하면 과목마다 같은 활동이 만들어지고, 결과는 과목별로 따로 모여요.</p>` : ""}</div>` : ""}
       ${sel.length ? unitFieldHTML(f, sel) : ""}
       ${!sel.length && S.mode === "supa" ? `<p class="hint" style="margin-top:6px">${ic("users", "sm")} 과목 없이 만들면 학생이 링크·QR로 들어와 <b>개인 코드 없이 이름이나 닉네임만 적고</b> 바로 참여해요. (개인 코드로 들어온 학생은 그대로 학번·이름으로 보여요.) <b>학생 활동 목록에는 뜨지 않고</b>, 링크·QR로 연 학생에게만 보여요.</p>` : ""}
-      ${(!editR || isDraft) && canPush() && courseOf(f.courseId) ? `<div class="feat c-notify" style="margin-top:12px"><label><input type="checkbox" data-form="create" data-k="notify" ${f.notify === false ? "" : "checked"}><span>${ic("bell", "sm")} 공개할 때 학생 앱에 알림 보내기 <span class="opt">— 고른 과목(그룹) 학생에게</span></span></label></div>` : ""}
-      <div class="form-grid" style="margin-top:12px">${editR && !isDraft && !schedOf(editR) ? "" : `<div class="q"><label for="c-startm">시작</label><div class="row st-row"><select id="c-startm" data-form="create" data-k="startMode"><option value="now" ${f.startMode !== "at" ? "selected" : ""}>바로 시작</option><option value="at" ${f.startMode === "at" ? "selected" : ""}>시작 예약</option></select>${f.startMode === "at" ? `<input type="datetime-local" id="c-start" data-form="create" data-k="startAt" value="${esc(f.startAt||"")}" aria-label="시작 시각">` : ""}</div>
-        <p class="hint">${f.startMode === "at" ? "이 시각에 저절로 열려요. 그 전에는 학생에게 보이지 않아요." : "만들면 바로 학생에게 열려요."}</p></div>`}<div class="q"><label for="c-due">마감 <span class="opt">(선택)</span></label><input type="datetime-local" id="c-due" data-form="create" data-k="dueAt" value="${esc(f.dueAt||"")}">
-        <p class="hint">이 시각에 저절로 마감돼요.${f.dueAt ? ` <button class="linkbtn" type="button" data-a="due-clear">지우기</button>` : ""}</p></div></div>
+      <div class="form-grid" style="margin-top:12px">${editR && !isDraft && !schedOf(editR) ? "" : `<div class="q"><span class="qlabel">시작</span>${segHTML("startMode", f.startMode === "at" ? "at" : "now", [["now","바로 시작"],["at","시작 예약"]], "시작")}${f.startMode === "at" ? `<input type="datetime-local" id="c-start" class="seg-dt" data-form="create" data-k="startAt" value="${esc(f.startAt||"")}" aria-label="시작 시각">` : ""}
+        <p class="hint">${f.startMode === "at" ? "이 시각에 저절로 열려요. 그 전에는 학생에게 보이지 않아요." : "만들면 바로 학생에게 열려요."}</p></div>`}<div class="q"><span class="qlabel">마감</span>${segHTML("dueMode", f.dueAt ? "at" : "none", [["none","마감 없음"],["at","마감 정하기"]], "마감")}${f.dueAt ? `<input type="datetime-local" id="c-due" class="seg-dt" data-form="create" data-k="dueAt" value="${esc(f.dueAt||"")}" aria-label="마감 시각">
+        <p class="hint">이 시각에 저절로 마감돼요.</p>` : `<p class="hint">선생님이 ‘마감’을 누를 때까지 열려 있어요.</p>`}</div></div>
+      ${(!editR || isDraft) && canPush() && courseOf(f.courseId) ? `<div class="feat c-notify" style="margin-top:12px"><label><input type="checkbox" data-form="create" data-k="notify" ${f.notify === false ? "" : "checked"}><span>${ic("bell", "sm")} 열릴 때 학생 앱에 알림 보내기</span></label></div>` : ""}
       ${sel.map(cid => gschedHTML(courseOf(cid), f, usedG)).join("")}</div>` })();   // 누구와·언제까지: 필수 칸(주제) 바로 다음
   const depthNow = (Object.values(DEPTHS).find(d => d.stages === stg) || {}).label || "";
   h += `<section class="cmore" data-cs="more" data-sl="더 설정하기"><h3 class="cmore-h">${ic("adjustments", "sm")} 더 설정하기 <span class="opt">(선택) 건드리지 않아도 알맞게 정해져 있어요</span></h3>
@@ -11012,6 +11020,12 @@ async function act(a, b){
     case "to-stage": S.work = S.roomId; S.openPost = null; scrollTo(0,0); break;
     case "rmode": S.work = b.dataset.v === "work" ? S.roomId : null; S.openPost = null; break;
     case "due-clear": { const f = createForm(); f.dueAt = ""; saveFormsSoon(); break }
+    case "c-seg": { const f = createForm(), k = b.dataset.k, v = b.dataset.v;
+      const nextHour = add => { const d = new Date(); d.setHours(d.getHours() + add, 0, 0, 0); return dtv(d.getTime()) };
+      if(k === "startMode"){ f.startMode = v; if(v === "at" && !f.startAt) f.startAt = nextHour(1) }
+      if(k === "dueMode"){ if(v === "none") f.dueAt = ""; else if(!f.dueAt){ const st = f.startMode === "at" && f.startAt ? new Date(f.startAt).getTime() : 0;
+        f.dueAt = st ? dtv(st + 3600e3) : nextHour(1) } }      // 마감을 정하면 우선 한 시간 뒤 정각(예약이면 시작 한 시간 뒤)
+      saveFormsSoon(); break }
     case "c-unit-pick": { const f = createForm(); f.unit = (f.unit||"").trim() === b.dataset.v ? "" : b.dataset.v; saveFormsSoon(); break }
     case "cinfo-edit": S.cinfoEdit = true; break;
     /* ---- 오늘의 필기 ---- */
