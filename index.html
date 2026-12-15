@@ -444,6 +444,9 @@ input[type=number]{max-width:140px}
 .mmap-stage{position:relative;min-width:600px;aspect-ratio:1.3;min-height:470px}
 .mmap-svg{position:absolute;inset:0;width:100%;height:100%}
 .mmap-e{stroke:var(--line);stroke-width:2;opacity:.65;vector-effect:non-scaling-stroke}.mmap-e.t-moved{stroke:var(--s2)}.mmap-e.t-deep{stroke:var(--s1)}.mmap-e.t-keep{stroke:var(--s3)}.mmap-e.t-wip{stroke:var(--muted)}.mmap-e.sel{opacity:1;stroke-width:3.5}
+.mmap-cu{border:0;font:inherit;cursor:pointer}.mmap-cu span{display:inline-flex;align-items:center;gap:3px;justify-content:center}
+.mmap-u .mu-sum{font-size:12px;color:var(--muted)}
+.mine-ug{margin-bottom:16px}.mine-uh{display:flex;align-items:center;gap:6px;font-size:15.5px;margin:6px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .mmap-c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;gap:2px;text-align:center;max-width:32%;padding:14px 24px;border-radius:999px;background:var(--primary);color:var(--primary-ink);box-shadow:0 6px 18px rgba(0,0,0,.16)}
 .mmap-c b{font-size:clamp(15px,1.5vw,19px);line-height:1.3;overflow-wrap:anywhere}.mmap-c span{font-size:12px;opacity:.8}
 .mmap-n{position:absolute;transform:translate(-50%,-50%);width:clamp(140px,21%,186px);display:grid;gap:3px;padding:9px 12px;border-radius:16px;border:3px solid var(--rc1);background:var(--surface);color:var(--fg);font:inherit;text-align:left;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.06)}
@@ -7358,7 +7361,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-15d";
+const APP_VERSION = "2026-12-15e";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -9537,16 +9540,37 @@ function mmapNode(x, i, n, sel){
       <span class="mn-s">${two ? `<span class="mn-sh" aria-hidden="true"><span style="color:var(--${SC[ia % 4]})">${stanceIcon(r, ia)}</span><span>→</span><span style="color:var(--${SC[ib % 4]})">${stanceIcon(r, ib)}</span></span>` : ""}${esc(sum)}</span></button>`
   };
 }
+/* 단원 가지: 같은 과목 활동을 단원으로 묶는다(단원이 하나도 없으면 null → 예전 지도) */
+function mineUnits(items){
+  if(!items.some(x => (x.r.unit||"").trim())) return null;
+  const m = new Map(); items.forEach(x => { const u = (x.r.unit||"").trim(); if(!m.has(u)) m.set(u, []); m.get(u).push(x) });
+  const keys = [...m.keys()].filter(Boolean).sort(unitSort); if(m.has("")) keys.push("");
+  return keys.map(u => ({u, items:m.get(u)}));
+}
+function mmapUnitNode(g, i, n){
+  const ang = (n === 1 ? -35 : -90 + 360 * (i + 0.5) / n) * Math.PI / 180, px = 50 + (matchMedia("(max-width:700px)").matches ? 30 : 36) * Math.cos(ang), py = 50 + 34 * Math.sin(ang);
+  const ch = g.items.filter(x => x.ci && x.ci.score >= 2).length, tone = ch ? "deep" : g.items.every(x => submitted(x.p)) ? "done" : "wip", tc = `var(--${MMAP_TONE[tone].c || "muted"})`;
+  const mx = 50 + (px - 50) * 0.5 + (py - 50) * 0.14, my = 50 + (py - 50) * 0.5 - (px - 50) * 0.14;
+  return {edge:`<path class="mmap-e t-${tone}" d="M50 50 Q ${mx.toFixed(1)} ${my.toFixed(1)} ${px.toFixed(1)} ${py.toFixed(1)}" fill="none"/>`,
+    node:`<button type="button" class="mmap-n mmap-u t-${tone}" style="left:${px.toFixed(1)}%;top:${py.toFixed(1)}%;--rc1:${tc};--rc2:${tc}" data-a="mine-unit" data-v="${esc(g.u)}" aria-label="${esc(g.u || "기타")} 단원 펼치기">
+      <span class="mn-t"><span class="mn-ic" aria-hidden="true" style="color:${tc}">${ic("books", "sm")}</span><b>${esc(g.u || "기타 (단원 없음)")}</b></span>
+      <span class="mu-sum">활동 ${g.items.length}${ch ? ` · 달라짐 ${ch}` : ""}</span></button>`};
+}
 function mineMapHTML(all){
   const M = mmapS(), groups = mineGroups(all);
   if(!groups.some(g => g.id === M.crs)) M.crs = groups[0].id;
-  const g = groups.find(x => x.id === M.crs), items = mineFilter(g.items), MMAP_PER = mmapPer(), pages = Math.max(1, Math.ceil(items.length / MMAP_PER));
+  const g = groups.find(x => x.id === M.crs), allItems = mineFilter(g.items), ugs = mineUnits(allItems);
+  M.u = M.u || {};
+  if(ugs && !(g.id in M.u)) M.u[g.id] = (allItems[0]?.r.unit || "").trim();               // 처음에는 가장 최근 활동의 단원을 펼쳐 둔다
+  const uSel = ugs ? M.u[g.id] : null, ug = ugs && uSel != null ? ugs.find(x => x.u === uSel) : null;
+  if(ugs && uSel != null && !ug) M.u[g.id] = null;
+  const items = ug ? ug.items : allItems, top = ugs && !ug, MMAP_PER = mmapPer(), pages = Math.max(1, Math.ceil(items.length / MMAP_PER));
   if(!items.some(x => x.p.id === M.sel)) M.sel = items[0]?.p.id || null;
   const si = items.findIndex(x => x.p.id === M.sel);
   if(M.jump && si >= 0){ M.page = Math.floor(si / MMAP_PER) } M.jump = false;
   M.page = Math.max(0, Math.min(pages - 1, M.page || 0));
   const cur = items.find(x => x.p.id === M.sel), pageItems = items.slice(M.page * MMAP_PER, M.page * MMAP_PER + MMAP_PER);
-  const nodes = pageItems.map((x, i) => mmapNode(x, i, pageItems.length, x.p.id === M.sel));
+  const nodes = top ? ugs.map((x, i) => mmapUnitNode(x, i, ugs.length)) : pageItems.map((x, i) => mmapNode(x, i, pageItems.length, x.p.id === M.sel));
   const bar = `<div class="mmapbar">${mineSeg()}
       <label class="sr" for="mine-crs">과목</label><select id="mine-crs">${groups.map(x => `<option value="${esc(x.id)}" ${x.id === M.crs ? "selected" : ""}>${esc(x.title)} (${x.items.length})</option>`).join("")}</select>
       <label class="sr" for="mine-f">보기</label><select id="mine-f">${[["all", "전체 보기"], ["changed", "생각이 달라진 것만"], ["kept", "생각을 유지한 것만"], ["term", "이번 학기만"]].map(([v, l]) => `<option value="${v}" ${(M.f || "all") === v ? "selected" : ""}>${l}</option>`).join("")}</select>
@@ -9555,10 +9579,11 @@ function mineMapHTML(all){
   const stage = !items.length ? `<div class="empty">이 조건에 맞는 활동이 없어요. <button class="linkbtn" type="button" data-a="mine-reset">전체 보기로 돌아가기</button></div>`
     : `<div class="mmap-scroll"><div class="mmap-stage" role="group" aria-label="${esc(g.title)}에서 쓴 활동 지도">
         <svg class="mmap-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${nodes.map(n => n.edge).join("")}</svg>
-        <div class="mmap-c"><b>${esc(g.title)}</b><span>활동 ${items.length}${items.length !== g.items.length ? `/${g.items.length}` : ""}개</span></div>${nodes.map(n => n.node).join("")}</div></div>
-      ${pages > 1 ? `<div class="mmap-pg"><button class="btn sm" type="button" data-a="mine-page" data-d="-1" ${M.page === 0 ? "disabled" : ""}>${ic("chevron-left", "sm")} 더 최근</button><span class="small muted">${M.page + 1} / ${pages}쪽 · 한 화면에 ${MMAP_PER}개씩</span><button class="btn sm" type="button" data-a="mine-page" data-d="1" ${M.page >= pages - 1 ? "disabled" : ""}>더 이전 ${ic("chevron-right", "sm")}</button></div>` : ""}
-      <div class="mmap-lg" aria-label="범례"><span class="lg-c">과목</span>${Object.entries(MMAP_TONE).filter(([k]) => tones.includes(k)).map(([k, t]) => `<span class="lg-i t-${k}">${ic(t.ic, "sm")} ${t.l}</span>`).join("")}${twoAny ? `<span class="small muted">테두리 두 겹: 바깥은 처음 입장, 안쪽은 지금 입장</span>` : ""}</div>
-      <p class="small muted mmap-hint">활동을 누르면 아래에 내용이 나와요.</p>`;
+        ${ug ? `<button type="button" class="mmap-c mmap-cu" data-a="mine-unit" data-up="1" aria-label="단원 접고 과목 전체 보기"><b>${esc(ug.u || "기타 (단원 없음)")}</b><span>활동 ${items.length}개 · ${ic("arrow-up", "sm")} ${esc(g.title)}</span></button>`
+          : `<div class="mmap-c"><b>${esc(g.title)}</b><span>${top ? `단원 ${ugs.length} · ` : ""}활동 ${items.length}${items.length !== g.items.length ? `/${g.items.length}` : ""}개</span></div>`}${nodes.map(n => n.node).join("")}</div></div>
+      ${!top && pages > 1 ? `<div class="mmap-pg"><button class="btn sm" type="button" data-a="mine-page" data-d="-1" ${M.page === 0 ? "disabled" : ""}>${ic("chevron-left", "sm")} 더 최근</button><span class="small muted">${M.page + 1} / ${pages}쪽 · 한 화면에 ${MMAP_PER}개씩</span><button class="btn sm" type="button" data-a="mine-page" data-d="1" ${M.page >= pages - 1 ? "disabled" : ""}>더 이전 ${ic("chevron-right", "sm")}</button></div>` : ""}
+      <div class="mmap-lg" aria-label="범례"><span class="lg-c">${ug ? "단원" : "과목"}</span>${Object.entries(MMAP_TONE).filter(([k]) => tones.includes(k)).map(([k, t]) => `<span class="lg-i t-${k}">${ic(t.ic, "sm")} ${t.l}</span>`).join("")}${twoAny ? `<span class="small muted">테두리 두 겹: 바깥은 처음 입장, 안쪽은 지금 입장</span>` : ""}</div>
+      <p class="small muted mmap-hint">${top ? "단원을 누르면 그 단원의 활동이 가지로 펼쳐져요." : ug ? "활동을 누르면 아래에 내용이 나와요. 가운데를 누르면 단원으로 돌아가요." : "활동을 누르면 아래에 내용이 나와요."}</p>`;
   const side = items.length ? `<aside class="mmap-side"><section class="mmap-box"><h2>${ic("list-details", "sm")} 이 과목의 활동 <span class="muted">${items.length}</span></h2>
       <ul class="mmap-ul">${items.map(x => { const tone = mmapTone(x.ci, x), t = MMAP_TONE[tone];
         return `<li><button type="button" class="mmap-li t-${tone}" data-a="mine-pick" data-id="${esc(x.p.id)}" data-j="1" ${x.p.id === M.sel ? 'aria-current="true"' : ""}><span class="li-ic" aria-hidden="true">${ic(x.ci?.ic || t.ic, "sm")}</span><span class="li-t">${esc(x.r.title)}</span><span class="li-d">${fmtDate(x.p.createdAt)}</span></button></li>` }).join("")}</ul></section>
@@ -9568,6 +9593,11 @@ function mineMapHTML(all){
   return `<div class="mmapwrap${M.fs ? " fs" : ""}">${bar}<div class="mmap-grid"><div class="mmap-main">${stage}${detail}</div>${side}</div></div>`;
 }
 function mineListHTML(all){
+  const one = all.length && all.every(x => (x.r.courseId || "") === (all[0].r.courseId || "")), ugs = one ? mineUnits(all) : null;   // 한 과목이면 단원별로 묶는다
+  if(ugs) return ugs.map(g => `<section class="mine-ug"><h3 class="mine-uh">${ic("books", "sm")} ${esc(g.u || "기타 (단원 없음)")} <span class="mu-c">${g.items.length}</span></h3>${mineListHTML1(g.items)}</section>`).join("");
+  return mineListHTML1(all);
+}
+function mineListHTML1(all){
   let h = `<div class="list">`;
   for(const {p, r, ci} of all){
     const reps = repliesOf(p.id), d = p.change ? DEGREES.find(x=>x.k===p.change.degree) : null;
@@ -11573,6 +11603,7 @@ async function act(a, b){
     /* ---- 🗺 내 생각 기록 지도 ---- */
     case "mine-view": { const M = mmapS(); M.view = b.dataset.v === "list" ? "list" : "map"; lsSet("nonjae.minev", M.view); M.fs = false; break }
     case "mine-pick": { const M = mmapS(); M.sel = b.dataset.id; if(b.dataset.j) M.jump = true; render(); if(innerWidth <= 960) document.getElementById("mmap-detail")?.scrollIntoView({block:"start", behavior:"smooth"}); return }
+    case "mine-unit": { const M = mmapS(); M.u = M.u || {}; M.u[M.crs] = b.dataset.up ? null : (b.dataset.v || ""); M.page = 0; break }
     case "mine-page": { const M = mmapS(); M.page = (M.page || 0) + (+b.dataset.d || 0); break }
     case "mine-fs": { const M = mmapS(); M.fs = !M.fs; break }
     case "mine-reset": mmapS().f = "all"; break;
