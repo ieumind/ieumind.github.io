@@ -6,6 +6,11 @@
 
 ---
 
+## 2026-12-15g — 안내창(toast) → 스낵바
+- `toast(msg, {act:{l, fn}})`: 화면 아래 고정 막대(하단 메뉴·글쓰기 버튼 줄 등, `snackBottom`이 elementsFromPoint로 높이를 잰다) 바로 위에서 올라왔다 내려감. 폰은 좌우 12px 띠, PC(>700px)는 왼쪽 아래 300~480px. 누르거나 아래로 밀면 닫힘, 연달아 오면 큐(같은 글은 건너뜀, 다음 글이 있으면 0.9초 뒤 넘김). 표시 시간 2.4~4.5초(글 길이), 버튼 있으면 5초.
+- ‘되돌리기’: 활동 마감·보관(이전 상태로 `setStatus`), 과목 보관. 삭제는 없음.
+- `.toast[hidden]{display:none}` 필수(display:flex가 hidden을 덮음). body.has-qbar 보정은 snackBottom이 대신.
+
 ## 2026-12-15f — 학생별 활동 현황 전체 CSV
 - 과목 ‘학생별 활동 현황’ 펼친 안 [CSV로 받기] → 모달 `cportcsv`: ‘글 내용까지 전부’(학생×활동마다 한 줄: 학생·단원·활동·날짜·상태·쓴 내용) / ‘현황표만’(학생 한 줄, 활동 열 완료·하는 중·안 함 + 완료 수).
 - `cportContent(r)`: 활동별 기존 내보내기(`exportRows`·`lexExportRows`·실시간 토론 `liveRecTable`)를 “항목: 내용” 줄로 합침 + 학습 나눔 사진 수·메모. 글이 아닌 기록만 있으면 상태 ‘참여’. `liveRecCSV`는 `liveRecTable`을 쓰도록 분리.

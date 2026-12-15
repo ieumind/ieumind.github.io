@@ -194,7 +194,13 @@ p{margin:0}
 /* ---------- 알림 ---------- */
 .notice{background:var(--warn-soft);border-radius:8px;padding:10px 14px;font-size:14px;margin-bottom:20px}
 .notice b{color:var(--warn)}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:15px;max-width:calc(100% - 32px);z-index:10;animation:rise .2s ease-out}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(max(var(--snb,0px), env(safe-area-inset-bottom,0px)) + 10px);display:flex;align-items:center;gap:12px;background:var(--fg);color:var(--bg);padding:12px 14px 12px 18px;border-radius:12px;font-size:15px;line-height:1.45;z-index:60;cursor:pointer;opacity:0;transform:translateY(16px);transition:opacity .18s ease,transform .2s ease;box-shadow:0 6px 20px rgba(0,0,0,.22)}
+.toast[hidden]{display:none}.toast.in{opacity:1;transform:none}.toast.out{opacity:0;transform:translateY(16px)}
+.toast .sn-t{flex:1;min-width:0}
+.toast .sn-a{flex:0 0 auto;border:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:3px;font:inherit;font-weight:700;padding:6px 8px;margin:-6px -4px -6px 0;border-radius:8px;cursor:pointer;white-space:nowrap}
+.toast .sn-a:hover{background:rgba(255,255,255,.08)}
+@media (min-width:701px){.toast{left:24px;right:auto;width:auto;min-width:300px;max-width:480px;bottom:calc(var(--snb,0px) + 24px)}}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
 .empty{padding:22px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:12px}
 
 /* ---------- 칩 ---------- */
@@ -2027,7 +2033,6 @@ details.help.helpcta > summary:hover{border-color:var(--accent)}
   .qbar button:active{background:var(--sunk)}
   .qbar button.pri{background:var(--primary);color:var(--primary-ink)}
   body.has-qbar .wrap{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
-  body.has-qbar .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   body.has-qbar .updbar{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   body.has-qbar .qgrid{display:none}
 }
@@ -2862,11 +2867,52 @@ function fmt(ts){
 }
 function fmtDate(ts){ if(!ts) return ""; const d=new Date(ts); return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.` }
 const cnt = v => String(rtPlain(v)||"").replace(/\s/g,"").length;
-function toast(msg){
-  const t = document.getElementById("toast");
-  t.textContent = msg; t.hidden = false;
-  clearTimeout(toast.t); toast.t = setTimeout(()=> t.hidden = true, 2800);
+/* 🍫 스낵바: 화면 아래(하단 메뉴·고정 버튼 바로 위)에서 올라왔다 내려가는 안내. toast(글, {act:{l:"되돌리기", fn}})
+   - 누르거나 아래로 밀면 닫힌다 · 연달아 오면 하나씩(같은 글은 건너뜀) · 버튼이 있으면 조금 더 오래 */
+function toast(msg, opt = {}){
+  if(!msg) return;
+  const q = toast.q = toast.q || [];
+  if(toast.cur?.msg === msg || q.some(x => x.msg === msg)) return;
+  q.push({msg, act:opt.act});
+  if(toast.cur){ clearTimeout(toast.t); toast.t = setTimeout(snackHide, 900) } else snackNext();
 }
+function snackBottom(){                                     // 화면 맨 아래에 붙은 고정 막대(하단 메뉴·글쓰기 버튼 줄 등)의 높이만큼 띄운다
+  let off = 0;
+  for(const x of [innerWidth / 2, 24, innerWidth - 24]){
+    for(let el of document.elementsFromPoint(x, innerHeight - 3)){
+      if(el.id === "toast" || el.closest?.("#toast")) continue;
+      for(; el && el !== document.body; el = el.parentElement){
+        const cs = getComputedStyle(el);
+        if(cs.position === "fixed" || cs.position === "sticky"){ const r = el.getBoundingClientRect(); if(r.bottom >= innerHeight - 4 && r.height < innerHeight * .4) off = Math.max(off, innerHeight - r.top); break }
+      }
+    }
+  }
+  return off;
+}
+function snackNext(){
+  const t = document.getElementById("toast"), it = (toast.q || []).shift(); if(!t) return;
+  if(!it){ toast.cur = null; return }
+  toast.cur = it;
+  t.innerHTML = `<span class="sn-t"></span>${it.act ? `<button type="button" class="sn-a"></button>` : ""}`;
+  t.querySelector(".sn-t").textContent = it.msg;
+  if(it.act){ const btn = t.querySelector(".sn-a"); btn.textContent = it.act.l; btn.onclick = e => { e.stopPropagation(); const fn = it.act.fn; snackHide(true); try{ fn() }catch(_){} } }
+  t.style.setProperty("--snb", snackBottom() + "px");
+  t.classList.remove("out"); t.hidden = false; void t.offsetWidth; t.classList.add("in");
+  clearTimeout(toast.t); toast.t = setTimeout(snackHide, it.act ? 5000 : Math.min(4500, 2400 + it.msg.length * 25));
+}
+function snackHide(now){
+  const t = document.getElementById("toast"); if(!t || t.hidden){ toast.cur = null; return }
+  clearTimeout(toast.t); t.classList.remove("in"); t.classList.add("out");
+  setTimeout(() => { t.hidden = true; t.classList.remove("out"); toast.cur = null; snackNext() }, now === true ? 120 : 200);
+}
+(() => { let y0 = null;                                     // 누르면 닫기 · 아래로 밀면 닫기
+  const init = () => { const t = document.getElementById("toast"); if(!t) return;
+    t.addEventListener("click", e => { if(!e.target.closest(".sn-a")) snackHide() });
+    t.addEventListener("touchstart", e => { y0 = e.touches[0].clientY }, {passive:true});
+    t.addEventListener("touchmove", e => { if(y0 != null && e.touches[0].clientY - y0 > 24){ y0 = null; snackHide() } }, {passive:true});
+  };
+  if(document.readyState === "loading") addEventListener("DOMContentLoaded", init); else init();
+})();
 function errMsg(e){
   const c = e && e.code;
   if(c==="invalid_argument") return "이 보기에서는 저장할 권한이 없어요. 선생님께 참여 권한을 요청하세요.";
@@ -7365,7 +7411,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-15f";
+const APP_VERSION = "2026-12-15g";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -11499,7 +11545,9 @@ async function act(a, b){
       const patch = {archived:on, archivedAt:on ? Date.now() : null, updatedAt:Date.now()};
       const ok = await write(db => db.doc("courses/"+c.id).update(patch), () => Object.assign(c, patch));
       if(ok){ S.modal = null; delete S.form.course;
-        if(on){ S.mcourse = ""; toast("과목을 보관했어요. 학생 화면에서 보이지 않아요. ‘보관한 과목’에서 다시 꺼낼 수 있어요.") }
+        if(on){ S.mcourse = ""; toast("과목을 보관했어요. 학생 화면에서 보이지 않아요.", {act:{l:"되돌리기", fn: async () => {
+          const un = {archived:false, archivedAt:null, updatedAt:Date.now()};
+          if(await write(db => db.doc("courses/"+c.id).update(un), () => Object.assign(c, un))){ S.mcourse = c.id; render(); toast("되돌렸어요.") } }}}) }
         else toast("보관을 풀었어요. 다시 ‘내 과목’과 학생 화면에 보여요.") }
       break;
     }
@@ -11601,9 +11649,11 @@ async function act(a, b){
     case "status": {
       const rr = S.rooms.find(x=>x.id===b.dataset.id), v = b.dataset.v;
       if(!b.dataset.ok && ((v === "closed" && statusOf(rr) === "open") || v === "archived")){ S.modal = {type:"status", id:rr.id, v}; break }   // 중요한 변경은 한 번 더 묻는다
-      const wasDraft = statusOf(rr) === "draft", ok = await setStatus(rr, v);
+      const prevSt = statusOf(rr), wasDraft = prevSt === "draft", ok = await setStatus(rr, v);
       if(ok && wasDraft && statusOf(rr) === "open" && canPush()){ S.modal = null; render(); notifyNewRoom(rr); return }
-      if(ok){ S.modal = null; toast({open: statusOf(rr)==="open" ? "공개했어요. 학생들이 참여할 수 있어요." : "", closed:"마감했어요. 기존 응답은 그대로 남아요.", archived:"보관했어요. ‘보관’에서 다시 꺼낼 수 있어요."}[v] || "바꿨어요.") }
+      if(ok){ S.modal = null;
+        const undo = (v === "closed" || v === "archived") && prevSt !== v && prevSt !== "draft" ? {l:"되돌리기", fn: async () => { if(await setStatus(rr, prevSt)){ render(); toast("되돌렸어요.") } }} : null;   // 실수로 누른 마감·보관은 한 번에 되돌린다
+        toast({open: statusOf(rr)==="open" ? "공개했어요. 학생들이 참여할 수 있어요." : "", closed:"마감했어요. 기존 응답은 그대로 남아요.", archived:"보관했어요. ‘보관’에서 다시 꺼낼 수 있어요."}[v] || "바꿨어요.", {act:undo}) }
       break;
     }
     case "tmr-start": {
