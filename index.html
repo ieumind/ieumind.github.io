@@ -716,6 +716,7 @@ details.cfold > div{padding:2px 20px 16px;display:grid;gap:12px}
 .mfilters.munits{flex-wrap:wrap!important;overflow:visible!important}
 .munits button{font-size:13px}
 .mclosed{margin-top:16px}
+.notices-old{margin-top:6px}.notices-old>summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 2px;display:flex;align-items:center;gap:6px}.notices-old .notice-item{margin-top:6px}
 .mu{margin-bottom:14px}
 .mu-h{display:flex;align-items:center;gap:8px;margin:4px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .mu-t{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;flex:1;min-width:0;font-weight:700;font-size:15.5px;color:var(--ink)}
@@ -2858,8 +2859,9 @@ function ytCards(text){
   String(text || "").replace(YT_RE, (u, id, rest) => { if(!seen.has(id) && seen.size < 3){ seen.add(id); out.push(`<span class="yt"><button type="button" class="yt-play" data-a="yt-play" data-v="${id}" data-s="${ytStart(rest)}" aria-label="유튜브 영상 재생"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="yt-btn" aria-hidden="true"></span></button></span>`) } return u });
   return out.join("");
 }
-const lnk = t => (rtHas(t) ? esc(t) : esc(t).replace(/https?:\/\/[^\s<]+/g, u => { const m = u.match(/[.,)\]!?。]+$/), url = m ? u.slice(0, -m[0].length) : u;
-  return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="autolink">${url}</a>${m ? m[0] : ""}` })) + ytCards(rtHas(t) ? rtPlain(t) : t);
+const lnk = (t, short) => (rtHas(t) ? esc(t) : esc(t).replace(/https?:\/\/[^\s<]+/g, u => { const m = u.match(/[.,)\]!?。]+$/), url = m ? u.slice(0, -m[0].length) : u;
+  let shown = url; if(short && url.length > 40){ try{ shown = new URL(url.replace(/&amp;/g, "&")).host + "/…" }catch(e){} }   // short: 긴 주소는 ‘사이트/…’로 줄여 보이기(공지)
+  return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="autolink"${shown !== url ? ` title="${url}"` : ""}>${shown}${shown !== url ? " " + ic("external-link", "sm") : ""}</a>${m ? m[0] : ""}` })) + ytCards(rtHas(t) ? rtPlain(t) : t);
 function hash(s){ let h=2166136261; for(const c of s){ h^=c.codePointAt(0); h=Math.imul(h,16777619) } return (h>>>0).toString(36) }
 function fmt(ts){
   if(!ts) return "";
@@ -4023,7 +4025,7 @@ function viewDash(info, rooms){
   const sort = HSORTS.some(([k]) => k === S.hsort) && S.hsort !== "subject" ? S.hsort : "todo";
   const hl = HLABELS.some(([k]) => k === S.hlabel) ? S.hlabel : "posted", hlName = HLABELS.find(([k]) => k === hl)[1];
   const byNew = (a,b) => (b.r.createdAt||0) - (a.r.createdAt||0);
-  const list = [...items].sort({todo:(a,b) => a.st.o - b.st.o || (a.r.dueAt||9e15) - (b.r.dueAt||9e15) || byNew(a,b), new:byNew,
+  const list = [...items].sort({todo:(a,b) => a.st.o - b.st.o || (a.st.o < 3 ? (a.r.dueAt||9e15) - (b.r.dueAt||9e15) : 0) || byNew(a,b), new:byNew,   // 끝난 활동은 최신순
              due:(a,b) => (a.r.dueAt && a.st.o < 3 ? a.r.dueAt : 9e15) - (b.r.dueAt && b.st.o < 3 ? b.r.dueAt : 9e15) || byNew(a,b)}[sort]);
   const cnt = k => items.filter(x => x.st.k === k).length;
   const ns = [...info.notices].sort((a, b) => (b.at||0) - (a.at||0)), fresh = new Set(ns.filter(isNewNotice).map(n => n.id));
@@ -4033,19 +4035,24 @@ function viewDash(info, rooms){
       <h1 class="mqh"><span aria-hidden="true">${info.icon}</span>${mq(info.title)}</h1>
       <p class="muted">${crs && myGroup(crs.id) ? `${esc(groupName(crs.id, myGroup(crs.id)))} · ` : ""}활동 ${rooms.length}개 · 해야 할 활동 ${cnt("todo")}개${crs?.description ? ` · ${esc(crs.description)}` : ""}</p></div>`;
   if(rooms.length) h += stuTiles({todo:cnt("todo"), doing:cnt("doing"), done:cnt("done")});
-  if(ns.length) h += `<div class="notices" aria-label="공지사항">${ns.map(n => `<div class="notice-item ${fresh.has(n.id) ? "fresh" : ""}"><b>${ic("speakerphone", "sm")} 공지${fresh.has(n.id) ? " · 새 소식" : ""}</b><p>${lnk(n.text)}</p><span class="nm">${esc(fmt(n.at))}</span></div>`).join("")}</div>`;
+  const nItem = n => `<div class="notice-item ${fresh.has(n.id) ? "fresh" : ""}"><b>${ic("speakerphone", "sm")} 공지${fresh.has(n.id) ? " · 새 소식" : ""}</b><p>${lnk(n.text, true)}</p><span class="nm">${esc(fmt(n.at))}</span></div>`;
+  const nRecent = ns.filter((n, i) => (n.at || 0) > Date.now() - 14 * 864e5 || fresh.has(n.id)), nOld = ns.filter(n => !nRecent.includes(n));   // 2주 지난 공지는 접는다
+  if(ns.length) h += `<div class="notices" aria-label="공지사항">${nRecent.map(nItem).join("")}${nOld.length ? `<details class="notices-old" data-keep="nold:${esc(info.k)}" ${S.advOpen?.["nold:" + info.k] ? "open" : ""}><summary>${ic("speakerphone", "sm")} 지난 공지 ${nOld.length}개</summary>${nOld.map(nItem).join("")}</details>` : ""}</div>`;
   if(!rooms.length) return h + `<div class="empty">아직 이 과목에 열린 활동이 없어요. 선생님이 활동을 올리면 여기에 나타나요.</div></section>`;
   h += `<div class="sbar"><span class="muted small">활동 ${list.length}개</span>
-    <span class="sctl"><button class="btn sm hlbl" type="button" data-a="hlabel" title="카드에 보여 줄 정보 바꾸기 (게시일 → 마감 → 차시 → 단원)">${ic("tag", "sm")} ${hlName} ${ic("arrows-exchange", "sm")}</button>
+    <span class="sctl"><label class="ssort">카드에 표시 <select id="h-label">${HLABELS.map(([k, l]) => `<option value="${k}" ${hl === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
     <label class="ssort">정렬 <select id="h-sort">${HSORTS.filter(([k]) => k !== "subject").map(([k,l]) => `<option value="${k}" ${sort===k?"selected":""}>${l}</option>`).join("")}</select></label></span></div>`;
-  h += `<div class="sgrid">${list.map(({r, st}) => {
+  const scard = ({r, st}) => {
     const ps = postsOf(r.id), t = TEMPLATES[r.template] || {};
     return `<button class="scard ${st.k}" type="button" data-a="open" data-id="${esc(r.id)}" style="--c:var(--${info.tone});--cs:var(--${info.tone}-soft)">
-      <span class="scard-top">${(() => { const v = cardLabel(r, hl); return v.muted ? `<span class="subj none">${esc(v.muted)}</span>` : `<span class="subj">${ic(v.i, "sm")} ${esc(v.t)}</span>` })()}<span class="sst">${isNewRoom(r) ? `<span class="newdot">NEW</span> ` : ""}${(() => { const tm = tmrOf(r); return tm && tm.st !== "end" ? `<span class="tmrdot" data-tmr="${esc(r.id)}">${ic("clock", "sm")} <b class="tmr-t">${mmss(tm.left)}</b></span> ` : "" })()}${ic(st.i, "sm")} ${esc(st.l)}</span></span>
+      <span class="scard-top">${(() => { const v = cardLabel(r, hl); return v.muted ? `<span class="subj none">${esc(v.muted)}</span>` : `<span class="subj">${ic(v.i, "sm")} ${esc(v.t)}</span>` })()}<span class="sst">${isNewRoom(r) && statusOf(r) !== "closed" ? `<span class="newdot">NEW</span> ` : ""}${(() => { const tm = tmrOf(r); return tm && tm.st !== "end" ? `<span class="tmrdot" data-tmr="${esc(r.id)}">${ic("clock", "sm")} <b class="tmr-t">${mmss(tm.left)}</b></span> ` : "" })()}${ic(st.i, "sm")} ${esc(st.l)}</span></span>
       <span class="scard-t">${esc(r.title)}</span>
       ${r.prompt && r.prompt !== r.title ? `<span class="scard-p">${esc(r.prompt)}</span>` : ""}
       <span class="scard-m"><span>${t.icon ? ic(t.icon, "sm") : ""} ${esc(t.label||"")}</span>${r.dueAt && st.o < 3 && hl !== "due" ? `<span class="${r.dueAt - Date.now() < 864e5 ? "soon" : ""}">${ic("alarm", "sm")} ${esc(fmtDue(r.dueAt))}까지</span>` : ""}${r.reveal !== "teacher" ? `<span>${ic("users", "sm")} ${ps.length}명</span>` : ""}</span>
-    </button>`}).join("")}</div></section>`;
+    </button>`};
+  const live = list.filter(x => statusOf(x.r) !== "closed"), done = list.filter(x => statusOf(x.r) === "closed");   // 마감된 활동은 아래에 접어 둔다
+  h += (live.length ? `<div class="sgrid">${live.map(scard).join("")}</div>` : `<p class="muted small" style="margin:4px 2px 0">지금 열려 있는 활동이 없어요.</p>`)
+    + (done.length ? `<details class="mclosed sclosed" data-keep="scl:${esc(info.k)}" ${S.advOpen?.["scl:" + info.k] ? "open" : ""}><summary>${ic("lock", "sm")}<span>마감된 활동 <b>${done.length}</b>개</span></summary><div class="sgrid">${done.map(scard).join("")}</div></details>` : "") + `</section>`;
   return h;
 }
 function viewHome(){
@@ -7413,7 +7420,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-15i";
+const APP_VERSION = "2026-12-15j";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -10718,6 +10725,7 @@ document.addEventListener("change", e => {
     saveAssign(r, assign).then(ok => { if(ok){ toast("그룹 시간을 저장했어요." + (roomPushOn(r) && el.dataset.f === "startAt" && v > Date.now() ? " 그 시각에 이 그룹 학생에게 알림이 가요." : "")); schedSync({...r, assign}); render() } });
     return;
   }
+  if(el.id === "h-label"){ S.hlabel = el.value; lsSet("nonjae.hlabel", S.hlabel); render(); return }
   if(el.id === "m-unit"){ S.munit = {...(S.munit || {}), [S.mcourse]: el.value === "*all" ? null : el.value}; render(); return }
   if(el.id === "m-sort" || el.id === "m-dur" || el.id === "s-sort" || el.id === "h-sort"){ S[{"m-sort":"msort","m-dur":"mdur","s-sort":"ss","h-sort":"hsort"}[el.id]] = el.value; if(el.id === "h-sort") lsSet("nonjae.hsort", el.value); render(); document.getElementById(el.id)?.focus(); return }
   // 학급 학생 수 (교사)
