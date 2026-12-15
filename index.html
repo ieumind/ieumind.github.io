@@ -7438,7 +7438,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-15l";
+const APP_VERSION = "2026-12-16a";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -9334,8 +9334,9 @@ function renderModal(){
   }else if(m.type === "cportcsv"){
     const c = courseOf(m.id), opt = (v, t, d) => `<button class="btn" type="button" style="justify-content:flex-start;text-align:left;display:grid;gap:2px" data-a="cport-csv-go" data-id="${esc(m.id)}" data-v="${v}"><b>${t}</b><span class="small muted" style="font-weight:400">${d}</span></button>`;
     h = `<h3>${ic("download")} 학생별 활동 현황 CSV</h3><p class="small muted">${esc(c?.title || "")} · 엑셀에서 열 수 있어요.</p><div class="list">
-      ${opt("full", "글 내용까지 전부", "학생 × 활동마다 한 줄 — 단원·활동·날짜·상태와 학생이 쓴 내용 전부(질문별 답, 바뀐 생각, 댓글, 선생님 피드백 등)")}
-      ${opt("status", "현황표만", "학생 한 줄 × 활동 열 — 완료·하는 중·안 함과 완료 개수")}</div>
+      ${opt("wide", "학생별 전체 내용", "학생 한 줄 × 활동 열 — 칸마다 학생이 쓴 내용 전부(질문별 답, 바뀐 생각, 댓글, 선생님 피드백 등). 세특 정리용")}
+      ${opt("status", "현황표만", "학생 한 줄 × 활동 열 — 완료·하는 중·안 함과 완료 개수")}
+      ${opt("full", "활동별 한 줄씩", "학생 × 활동마다 한 줄 — 단원·활동·날짜·상태·내용. 엑셀 필터·정리용")}</div>
       <div class="row end"><button class="btn" type="button" data-a="modal-close">닫기</button></div>`;
   }else if(m.type === "export"){
     const r = S.rooms.find(x=>x.id===m.id), ps = allPostsOf(r.id);
@@ -9533,8 +9534,16 @@ async function cportCSV(cid, kind){
   const postOf = {}; S.posts.forEach(p => { if(p.author) postOf[p.roomId + "*" + p.author] = p });
   const st = (r, n) => { const p = postOf[r.id + "*" + n]; return !p ? "안 함" : progressOf(r, p).cls === "done" ? "완료" : "하는 중" };
   let rows;
-  if(kind === "status"){
-    rows = [["학생", ...rs.map(r => `${(r.unit||"").trim() ? r.unit.trim() + " · " : ""}${r.title} (${fmtDate(r.createdAt)})`), "완료", "전체 활동"],
+  const actH = r => `${(r.unit||"").trim() ? r.unit.trim() + " · " : ""}${r.title} (${fmtDate(r.createdAt)})`;
+  if(kind === "wide"){                                     // 학생 한 줄 × 활동 열, 칸에는 쓴 내용(안 했으면 빈칸, 쓰다 말았으면 [작성 중])
+    const cont = new Map(rs.map(r => [r.id, cportContent(r)])), sp = names.map(splitAuthor), hasSch = sp.some(x => x.school);
+    rows = [[...(hasSch ? ["학교"] : []), "학번", "이름", ...rs.map(actH), "낸 활동 수"],
+      ...names.map((n, i) => { let done = 0;
+        const cells = rs.map(r => { const t = cont.get(r.id)[n] || "", s0 = st(r, n); if(s0 === "완료" || (s0 === "안 함" && t)) done++;
+          return s0 === "하는 중" ? "[작성 중]" + (t ? "\n" + t : "") : t });
+        return [...(hasSch ? [sp[i].school] : []), sp[i].number, sp[i].name || n, ...cells, String(done)] })];
+  }else if(kind === "status"){
+    rows = [["학생", ...rs.map(actH), "완료", "전체 활동"],
       ...names.map(n => { const v = rs.map(r => st(r, n)); return [n, ...v, String(v.filter(x => x === "완료").length), String(rs.length)] })];
   }else{
     const cont = new Map(rs.map(r => [r.id, cportContent(r)]));
@@ -9542,7 +9551,7 @@ async function cportCSV(cid, kind){
     names.forEach(n => rs.forEach(r => { const t = cont.get(r.id)[n] || "", s0 = st(r, n);
       rows.push([n, (r.unit||"").trim(), r.title, fmtDate(r.createdAt), s0 === "안 함" && t ? "참여" : s0, t]) }));   // 실시간 토론처럼 글이 아닌 기록만 있으면 ‘참여’
   }
-  const name = `생각이음_${(c.title||"과목").replace(/[\\/:*?"<>|]/g, " ").slice(0, 40)}_학생별 활동 ${kind === "status" ? "현황표" : "전체 내용"}_${fileDay()}.csv`, csv = csvText(rows);
+  const name = `생각이음_${(c.title||"과목").replace(/[\\/:*?"<>|]/g, " ").slice(0, 40)}_학생별 활동 ${{status:"현황표", wide:"전체 내용", full:"활동별"}[kind] || "전체 내용"}_${fileDay()}.csv`, csv = csvText(rows);
   const ok = await saveFile(name, csv);
   if(ok === true){ toast("파일을 저장했어요."); return }
   if(ok === "declined") return;
