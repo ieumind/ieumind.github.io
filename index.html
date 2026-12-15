@@ -710,6 +710,7 @@ details.cfold > div{padding:2px 20px 16px;display:grid;gap:12px}
 .modal h3{font-size:18px}
 .sheet-back{display:none}
 .mfilters button.zero{opacity:.5}
+.smap-top .num.hid{color:var(--muted)}.smap-bar.hid{opacity:.45}
 .unit-pick{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
 .munits{margin-top:6px}
 .mfilters.munits{flex-wrap:wrap!important;overflow:visible!important}
@@ -6308,9 +6309,9 @@ function wallHTML(r, p){
   // 잠김: 실제 글 대신 흐린 자리 카드만 그린다 (화면 코드에도 친구 글이 들어가지 않는다)
   const pick = F(writeKey(r))._stance;
   const inner = hasSt
-    ? stanceMap(r, list, null, {preview:pick})                              // 입장별 인원과 ‘내 생각이 들어갈 자리’만
+    ? stanceMap(r, list, null, {preview:pick, hide:true})                   // 입장 이름과 ‘내 생각이 들어갈 자리’만(인원은 게시한 뒤에)
     : head + `<div class="wall">${list.slice(0, 12).map((x,i) => blurCard(i)).join("")}</div>`;
-  const blur = hasSt ? `<div class="wall blurred" style="margin-top:12px">${list.slice(0, 8).map((x,i) => blurCard(i, SC[Math.max(0,stanceIdx(r,x.stance))%4])).join("")}</div>` : "";
+  const blur = hasSt ? `<div class="wall blurred" style="margin-top:12px">${list.slice(0, 8).map((x,i) => blurCard(i, "accent")).join("")}</div>` : "";
   return `<section class="wall-sec" aria-label="우리 반 게시판">${hasSt ? inner : ""}<div class="wall-lock">${hasSt ? blur : inner}
     ${list.length ? `<div class="wall-veil"><div><b>${ic("lock")} 내 생각을 게시하면<br>친구들의 생각 ${list.length}개가 보여요</b>
       <button class="btn pri sm" type="button" data-a="to-stage">내 생각 쓰러 가기</button></div></div>` : ""}</div></section>`;
@@ -6324,8 +6325,9 @@ function mapSorter(k){
   if(k === "heart") return (a,b) => (heartsOf(b.id).length - heartsOf(a.id).length) || (t(b) - t(a));
   return (a,b) => t(b) - t(a);
 }
-function stanceMap(r, list, cardFn, {lockNote="", preview=""}={}){
-  const n = list.length || 0, LIMIT = 4, other = list.filter(p => stanceIdx(r, p.stance) < 0);
+function stanceMap(r, list, cardFn, {lockNote="", preview="", hide=false}={}){
+  // hide: 글을 내기 전(제출 후 공개) — 입장별 인원·막대를 그리지 않는다(다수 쪽을 따라가지 않게). 화면 코드에도 숫자가 들어가지 않는다
+  const n = list.length || 0, LIMIT = 4, other = hide ? [] : list.filter(p => stanceIdx(r, p.stance) < 0);
   const st = [...(r.stances || []), ...(other.length ? ["다른 입장"] : [])], oi = (r.stances || []).length;
   const sk = S.mapSort?.[r.id] || "new", sorter = mapSorter(sk);
   const ofCol = i => (i === oi ? other : list.filter(p => stanceIdx(r, p.stance) === i)).slice().sort((a,b) => (isMe(b.author) - isMe(a.author)) || sorter(a, b));
@@ -6340,8 +6342,8 @@ function stanceMap(r, list, cardFn, {lockNote="", preview=""}={}){
       const shown = cardFn && !more ? items.slice(0, LIMIT) : items;
       const ghost = preview === s ? `<div class="post ghost land" style="--c:var(--${SC[i%4]})">${ic("pencil", "sm")} 내 생각이 여기에 들어가요</div>` : "";
       return `<div class="smap-col" id="smap-${esc(r.id)}-${i}" style="--c:var(--${i === oi ? "muted" : SC[i%4]});--cs:var(--${i === oi ? "line" : SC[i%4] + "-soft"})">
-        <div class="smap-top"><span class="ic" aria-hidden="true">${i === oi ? ic("help-circle") : stanceIcon(r,i)}</span><b>${esc(s)}</b><span class="num">${items.length}<small>명</small></span></div>
-        <div class="smap-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+        <div class="smap-top"><span class="ic" aria-hidden="true">${i === oi ? ic("help-circle") : stanceIcon(r,i)}</span><b>${esc(s)}</b><span class="num${hide ? " hid" : ""}"${hide ? ` title="내 생각을 게시하면 보여요"` : ""}>${hide ? "?" : items.length}<small>명</small></span></div>
+        <div class="smap-bar${hide ? " hid" : ""}" aria-hidden="true"><i style="width:${hide ? 0 : pct}%"></i></div>
         ${ghost}
         ${cardFn ? (items.length ? shown.map(cardFn).join("") : `<p class="smap-empty">아직 이 입장의 생각이 없어요.</p>`) : ""}
         ${cardFn && !more && items.length > LIMIT ? `<button class="btn sm smap-more" type="button" data-a="map-more" data-v="${i}">생각 ${items.length-LIMIT}개 더 보기</button>` : ""}</div>`;
@@ -7411,7 +7413,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-15h";
+const APP_VERSION = "2026-12-15i";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
