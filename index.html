@@ -2886,7 +2886,7 @@ const Auth = (() => { let t = null; return Object.freeze({ set(v){ if(t === null
 Object.defineProperty(S, "canTeach", {get: () => Auth.teacher, set(){} });        // 예전 코드 호환: 읽기만
 const isTeacher = () => Auth.teacher && S.role === "teacher";                       // 교사 권한 + 교사 화면(학생 화면 미리보기 중이면 false)
 /* 교사만 쓰는 동작: 학생 권한으로는 버튼이 없을 뿐 아니라 호출해도 실행되지 않는다 */
-const TEACHER_ACTS = new Set(["c-seg","c-unit-pick","cinfo-edit","munit","unit-set","unit-rename","unit-save","ufold","att-open","att-close","att-cell","att-day","att-fill","att-deldate","att-adddate","att-month-days","att-csv","att-send","pg-facts","avatar-del","pg-mode","pg-type","pg-gen","pg-copy","pg-apply","msg-kind","sc-iadd","sc-idel","sc-paste","sc-ins","sc-tpl-reset","sc-export","msg-open","msg-tab","msg-all","msg-none","msg-cls","msg-send","msg-del","msg-withdraw","msg-repush","note-share","c-course","tname-open","tname-later","tname-save","q-custom","q-add","q-del","q-move","course-archive","courses-more","courses-arch","port-student","port-open","stu-close","stu-nav","tmr-start","tmr-add","tmr-pause","tmr-resume","tmr-stop","note-files","note-memoreq","ctx-img-del","lv-state","lv-team","lv-mute","lv-jhide","lv-note-del","lv-nick-reset","lv-del","lv-auto","qfb","qfb-close","fb-chip","pick-tool","mem-open","mem-cls","mem-all","mem-none","course-gsplit","ai-setup","ai-key-save","ai-key-del","ai-suggest","ai-pick","tadmin-open","tadmin-block","tadmin-tab","fbadmin-done","notice-add","notice-del","note-filter","note-req","note-req-send","note-req-cancel","nudge-open","nudge-all","nudge-clear","acct-del-open","acct-del-yes","create","edit-room","dup","dup-list","del","del-yes","del-ask","del-room","status","start-now","unit-pick","toggle","save-feedback","class-fb","pin","pin-move","pin-clear",
+const TEACHER_ACTS = new Set(["cport-csv","cport-csv-go","c-seg","c-unit-pick","cinfo-edit","munit","unit-set","unit-rename","unit-save","ufold","att-open","att-close","att-cell","att-day","att-fill","att-deldate","att-adddate","att-month-days","att-csv","att-send","pg-facts","avatar-del","pg-mode","pg-type","pg-gen","pg-copy","pg-apply","msg-kind","sc-iadd","sc-idel","sc-paste","sc-ins","sc-tpl-reset","sc-export","msg-open","msg-tab","msg-all","msg-none","msg-cls","msg-send","msg-del","msg-withdraw","msg-repush","note-share","c-course","tname-open","tname-later","tname-save","q-custom","q-add","q-del","q-move","course-archive","courses-more","courses-arch","port-student","port-open","stu-close","stu-nav","tmr-start","tmr-add","tmr-pause","tmr-resume","tmr-stop","note-files","note-memoreq","ctx-img-del","lv-state","lv-team","lv-mute","lv-jhide","lv-note-del","lv-nick-reset","lv-del","lv-auto","qfb","qfb-close","fb-chip","pick-tool","mem-open","mem-cls","mem-all","mem-none","course-gsplit","ai-setup","ai-key-save","ai-key-del","ai-suggest","ai-pick","tadmin-open","tadmin-block","tadmin-tab","fbadmin-done","notice-add","notice-del","note-filter","note-req","note-req-send","note-req-cancel","nudge-open","nudge-all","nudge-clear","acct-del-open","acct-del-yes","create","edit-room","dup","dup-list","del","del-yes","del-ask","del-room","status","start-now","unit-pick","toggle","save-feedback","class-fb","pin","pin-move","pin-clear",
   "present","present-exit","pmode","pnav","pq","pper","pnames","prand","fullscreen","export","export-go","save-tset","tpl-save-open","tpl-save","tpl-cancel","use-tpl","create-save","draft-save","publish-draft","discard-form",
   "preview","preview-form","preview-home","qr","copy-link","save-share","mcourse","course-new","course-edit","course-gadd","course-gdel","course-save","course-del","course-del-yes",
   "roster-open","roster-add","roster-reissue","roster-del","roster-print","rprint-back","rprint-go","lv-rec","lv-rec-f","lv-rec-csv","lv-memf","lv-note-del","lv-note-del-no","lv-note-del-yes","lv-nf","gsel","asg-add-open","asg-add-cancel","asg-add","asg-st","racts","mview","sview","sfilter","sgo","snav","ttab","mfilter","open-student","goal","tpl","st-add","st-del","depth"]);
@@ -4676,12 +4676,16 @@ function liveRecRows(r){
       fb:p ? repliesOf(p.id).filter(x => x.kind === "teacher").map(x => x.text) : []};
   }).sort((a, b) => cmpNum(a.name, b.name) || koCmp(a.name, b.name) || (ord[a.team] ?? 3) - (ord[b.team] ?? 3));
 }
-function liveRecCSV(r){
+function liveRecTable(r){
   const rows = [["번호", "이름", "닉네임", "역할", "발언 수", "반박한 발언", "판정단 질문에 답한 발언", "‘좋은 근거’로 꼽힌 발언 수", "‘좋은 근거’로 꼽힌 발언", "발언 전체", "청중 의견 수", "청중 의견", "토론 전 생각(판정단)",
     ...LIVE_CRIT4.map(([, l]) => "판정: " + l), "판정 이유", "성찰 ①", "성찰 ②", "성찰 ③", "생각 변화 정도", "선생님 피드백"]];
   liveRecRows(r).forEach(x => rows.push([x.no, x.name, x.nick, x.role, x.team === "jury" ? "" : x.msgs.length, x.team === "jury" ? "" : x.rebut, x.team === "jury" ? "" : x.ans, x.team === "jury" ? "" : x.good.length,
     x.good.map(g => `· ${g.b} (${g.n})`).join("\n"), x.msgs.map(g => "· " + g.body).join("\n"), x.team === "jury" ? x.notes.length : "", x.notes.map(n => `· [${n.kind === "q" ? "질문" : "생각"}] ${n.body}`).join("\n"), x.pre,
     ...LIVE_CRIT4.map(([k]) => x.j?.[k] ? teamL(r, x.j[k]) + "팀 우세" : ""), x.j?.reason || "", ...(x.ref ? x.ref.map(q => q[1]) : ["", "", ""]), x.deg, x.fb.join("\n")].map(v => String(v ?? ""))));
+  return rows;
+}
+function liveRecCSV(r){
+  const rows = liveRecTable(r);
   return "﻿" + rows.map(row => row.map(v => /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v).join(",")).join("\r\n");
 }
 async function liveRecSave(r){
@@ -7361,7 +7365,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-15e";
+const APP_VERSION = "2026-12-15f";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -8201,7 +8205,7 @@ function coursePortfolio(c){
   const IC = {done:ic("check", "sm"), doing:"…", none:"·"};
   const rows = names.map(n => { const cs = rs.map(r => cell(r, n)); return {n, cs, done:cs.filter(x => x.k === "done").length, any:cs.filter(x => x.k !== "none").length} });
   const colDone = rs.map((r, i) => rows.filter(x => x.cs[i].k === "done").length);
-  h += `<div class="cport-body"><p class="small muted cport-legend"><span class="pc done">${ic("check", "sm")}</span> 모든 단계 완료 <span class="pc doing">…</span> 하는 중 <span class="pc none">·</span> 아직 안 함 · 칸을 누르면 그 학생의 사고 과정, 이름을 누르면 학생 포트폴리오가 열려요.</p>
+  h += `<div class="cport-body"><div class="row end" style="margin:0 0 8px"><button class="btn sm" type="button" data-a="cport-csv" data-id="${esc(c.id)}">${ic("download", "sm")} CSV로 받기</button></div><p class="small muted cport-legend"><span class="pc done">${ic("check", "sm")}</span> 모든 단계 완료 <span class="pc doing">…</span> 하는 중 <span class="pc none">·</span> 아직 안 함 · 칸을 누르면 그 학생의 사고 과정, 이름을 누르면 학생 포트폴리오가 열려요.</p>
     <div class="cport-wrap"><table class="cport-t"><thead><tr><th class="cn">학생 <span class="muted">${names.length}명</span></th>${rs.map((r, i) => `<th title="${esc(r.title)}"><button type="button" class="linkbtn" data-a="open" data-id="${esc(r.id)}"><span class="cti">${TEMPLATES[r.template]?.icon ? ic(TEMPLATES[r.template].icon, "sm") : ""}</span><span class="ctt">${esc(r.title)}</span></button><span class="cdone">${colDone[i]}/${names.length}</span></th>`).join("")}<th>완료</th></tr></thead>
     <tbody>${rows.map(x => `<tr><th class="cn"><button type="button" class="linkbtn" data-a="port-student" data-c="${esc(c.id)}" data-v="${esc(x.n)}">${esc(x.n)}</button></th>${x.cs.map((y, i) => `<td>${y.p ? `<button type="button" class="pc ${y.k}" data-a="port-open" data-id="${esc(rs[i].id)}" data-v="${esc(y.p.id)}" title="${esc(y.t)}">${IC[y.k]}</button>` : `<span class="pc none" title="미참여">${IC.none}</span>`}</td>`).join("")}<td class="mono cnum">${x.done}/${rs.length}</td></tr>`).join("")}</tbody></table></div></div></details>`;
   return h;
@@ -9254,6 +9258,12 @@ function renderModal(){
     const r = S.rooms.find(x=>x.id===m.id);
     h = `<h3>${ic("circle-check")} 활동이 복제되었습니다.</h3><p><b>${esc(r?.title||"")}</b></p><p class="small muted">학생 응답·댓글·피드백·참여 기록은 복사되지 않았어요. 복제한 활동은 ‘작성 중’ 상태라 학생에게 아직 보이지 않아요.</p>
       <div class="row end"><button class="btn" type="button" data-a="dup-list">활동 목록으로</button><button class="btn pri" type="button" data-a="edit-room" data-id="${esc(m.id)}">복제한 활동 수정하기</button></div>`;
+  }else if(m.type === "cportcsv"){
+    const c = courseOf(m.id), opt = (v, t, d) => `<button class="btn" type="button" style="justify-content:flex-start;text-align:left;display:grid;gap:2px" data-a="cport-csv-go" data-id="${esc(m.id)}" data-v="${v}"><b>${t}</b><span class="small muted" style="font-weight:400">${d}</span></button>`;
+    h = `<h3>${ic("download")} 학생별 활동 현황 CSV</h3><p class="small muted">${esc(c?.title || "")} · 엑셀에서 열 수 있어요.</p><div class="list">
+      ${opt("full", "글 내용까지 전부", "학생 × 활동마다 한 줄 — 단원·활동·날짜·상태와 학생이 쓴 내용 전부(질문별 답, 바뀐 생각, 댓글, 선생님 피드백 등)")}
+      ${opt("status", "현황표만", "학생 한 줄 × 활동 열 — 완료·하는 중·안 함과 완료 개수")}</div>
+      <div class="row end"><button class="btn" type="button" data-a="modal-close">닫기</button></div>`;
   }else if(m.type === "export"){
     const r = S.rooms.find(x=>x.id===m.id), ps = allPostsOf(r.id);
     const has = {all: ps.length > 0, progress: ps.length > 0 || (tnote(r).roster||[]).length > 0, thoughts: ps.some(submitted), change: ps.some(p => p.change || p.revisit),
@@ -9432,6 +9442,39 @@ function exportRowsKind(r, kind){
     return rows;
   }
   return exportRows(r);
+}
+/* 📊 과목 ‘학생별 활동 현황’ 전체를 CSV로: status = 학생×활동 상태표, full = 학생·활동마다 한 줄에 쓴 내용 전부 */
+const csvText = rows => "\uFEFF" + rows.map(row => row.map(v => { v = String(v ?? ""); return /[",\n\r]/.test(v) ? `"${v.replace(/"/g,'""')}"` : v }).join(",")).join("\r\n");
+const fileDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}` };
+function cportContent(r){                                   // 활동 하나: 학생 이름 → 쓴 내용(“항목: 내용” 줄들)
+  const out = {}, rows = isLex(r) ? lexExportRows(r) : isLive(r) ? liveRecTable(r) : exportRows(r), hd = rows[0] || [], ni = Math.max(hd.indexOf("학생"), hd.indexOf("이름")), skip = new Set(["번호", "학생", "이름", "상태"]);
+  rows.slice(1).forEach(row => { const n = row[ni]; if(!n) return;
+    const t = hd.map((h, i) => skip.has(h) ? "" : (v => v ? `${h}: ${v}` : "")(rtPlain(String(row[i] || "")).trim())).filter(Boolean).join("\n");
+    out[n] = out[n] ? out[n] + (t ? "\n---\n" + t : "") : t });
+  S.posts.filter(p => p.roomId === r.id && p.notes).forEach(p => { const t = [noteSum(p.notes), p.notes.memo ? `메모: ${p.notes.memo}` : ""].filter(Boolean).join("\n"); if(t) out[p.author] = [out[p.author], t].filter(Boolean).join("\n") });
+  return out;
+}
+async function cportCSV(cid, kind){
+  const c = courseOf(cid); if(!c) return;
+  const rs = courseRooms(c.id).filter(r => statusOf(r) !== "draft").sort((a, b) => (a.createdAt||0) - (b.createdAt||0)), names = portStudents(c, rs);
+  const postOf = {}; S.posts.forEach(p => { if(p.author) postOf[p.roomId + "*" + p.author] = p });
+  const st = (r, n) => { const p = postOf[r.id + "*" + n]; return !p ? "안 함" : progressOf(r, p).cls === "done" ? "완료" : "하는 중" };
+  let rows;
+  if(kind === "status"){
+    rows = [["학생", ...rs.map(r => `${(r.unit||"").trim() ? r.unit.trim() + " · " : ""}${r.title} (${fmtDate(r.createdAt)})`), "완료", "전체 활동"],
+      ...names.map(n => { const v = rs.map(r => st(r, n)); return [n, ...v, String(v.filter(x => x === "완료").length), String(rs.length)] })];
+  }else{
+    const cont = new Map(rs.map(r => [r.id, cportContent(r)]));
+    rows = [["학생", "단원", "활동", "날짜", "상태", "쓴 내용"]];
+    names.forEach(n => rs.forEach(r => { const t = cont.get(r.id)[n] || "", s0 = st(r, n);
+      rows.push([n, (r.unit||"").trim(), r.title, fmtDate(r.createdAt), s0 === "안 함" && t ? "참여" : s0, t]) }));   // 실시간 토론처럼 글이 아닌 기록만 있으면 ‘참여’
+  }
+  const name = `생각이음_${(c.title||"과목").replace(/[\\/:*?"<>|]/g, " ").slice(0, 40)}_학생별 활동 ${kind === "status" ? "현황표" : "전체 내용"}_${fileDay()}.csv`, csv = csvText(rows);
+  const ok = await saveFile(name, csv);
+  if(ok === true){ toast("파일을 저장했어요."); return }
+  if(ok === "declined") return;
+  S.modal = {type:"text", title:"학생별 활동 현황 (CSV)", note:"이 화면에서는 파일로 바로 저장할 수 없어요. 아래 내용을 복사해 메모장에 붙여 넣고 .csv로 저장하면 엑셀에서 열려요.", text:csv.slice(1)};
+  render();
 }
 async function exportCSV(r, kind = "all"){
   const rows = exportRowsKind(r, kind).map(row => row.map(v => rtPlain(v)));
@@ -11545,6 +11588,8 @@ async function act(a, b){
       if(sub.length) S.prand = sub[Math.floor(Math.random()*sub.length)].id; else toast("다른 학생 생각이 없어요.");
       break;
     }
+    case "cport-csv": S.modal = {type:"cportcsv", id:b.dataset.id}; break;
+    case "cport-csv-go": { const id = b.dataset.id, v = b.dataset.v; S.modal = null; render(); await cportCSV(id, v); return }
     case "export-go": { const rr = S.rooms.find(x=>x.id===b.dataset.id); S.modal = null; render(); await exportCSV(rr, b.dataset.v); return }
     case "start-now": {                                                  // 시작 예약을 지우고 지금 연다
       const r = S.rooms.find(x => x.id === b.dataset.id); if(!r) return;
