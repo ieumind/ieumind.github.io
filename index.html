@@ -1717,7 +1717,8 @@ input[type=datetime-local]{border-radius:var(--r)}
 .tb-it small{margin-left:auto;color:var(--muted);font-size:12px}
 .tb-sep{height:1px;background:var(--line);margin:6px 4px}
 .tb-empty{padding:14px 12px;color:var(--muted);font-size:14px}
-.tb-n{margin-left:auto;background:var(--accent);color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:1px 8px}
+.tb-tx{flex:1;min-width:0;display:grid;gap:1px}.tb-tx small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-n{flex:0 0 auto;white-space:nowrap;margin-left:auto;background:var(--accent);color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:1px 8px}
 @media(max-width:700px){.tb-nm{display:none}}
 @media print{.topbar{display:none}}
 
@@ -2935,7 +2936,7 @@ const Auth = (() => { let t = null; return Object.freeze({ set(v){ if(t === null
 Object.defineProperty(S, "canTeach", {get: () => Auth.teacher, set(){} });        // 예전 코드 호환: 읽기만
 const isTeacher = () => Auth.teacher && S.role === "teacher";                       // 교사 권한 + 교사 화면(학생 화면 미리보기 중이면 false)
 /* 교사만 쓰는 동작: 학생 권한으로는 버튼이 없을 뿐 아니라 호출해도 실행되지 않는다 */
-const TEACHER_ACTS = new Set(["cport-csv","cport-csv-go","c-seg","c-unit-pick","cinfo-edit","munit","unit-set","unit-rename","unit-save","ufold","att-open","att-close","att-cell","att-day","att-fill","att-deldate","att-adddate","att-month-days","att-csv","att-send","pg-facts","avatar-del","pg-mode","pg-type","pg-gen","pg-copy","pg-apply","msg-kind","sc-iadd","sc-idel","sc-paste","sc-ins","sc-tpl-reset","sc-export","msg-open","msg-tab","msg-all","msg-none","msg-cls","msg-send","msg-del","msg-withdraw","msg-repush","note-share","c-course","tname-open","tname-later","tname-save","q-custom","q-add","q-del","q-move","course-archive","courses-more","courses-arch","port-student","port-open","stu-close","stu-nav","tmr-start","tmr-add","tmr-pause","tmr-resume","tmr-stop","note-files","note-memoreq","ctx-img-del","lv-state","lv-team","lv-mute","lv-jhide","lv-note-del","lv-nick-reset","lv-del","lv-auto","qfb","qfb-close","fb-chip","pick-tool","mem-open","mem-cls","mem-all","mem-none","course-gsplit","ai-setup","ai-key-save","ai-key-del","ai-suggest","ai-pick","tadmin-open","tadmin-block","tadmin-tab","fbadmin-done","notice-add","notice-del","note-filter","note-req","note-req-send","note-req-cancel","nudge-open","nudge-all","nudge-clear","acct-del-open","acct-del-yes","create","edit-room","dup","dup-list","del","del-yes","del-ask","del-room","status","start-now","unit-pick","toggle","save-feedback","class-fb","pin","pin-move","pin-clear",
+const TEACHER_ACTS = new Set(["bell-open","cport-csv","cport-csv-go","c-seg","c-unit-pick","cinfo-edit","munit","unit-set","unit-rename","unit-save","ufold","att-open","att-close","att-cell","att-day","att-fill","att-deldate","att-adddate","att-month-days","att-csv","att-send","pg-facts","avatar-del","pg-mode","pg-type","pg-gen","pg-copy","pg-apply","msg-kind","sc-iadd","sc-idel","sc-paste","sc-ins","sc-tpl-reset","sc-export","msg-open","msg-tab","msg-all","msg-none","msg-cls","msg-send","msg-del","msg-withdraw","msg-repush","note-share","c-course","tname-open","tname-later","tname-save","q-custom","q-add","q-del","q-move","course-archive","courses-more","courses-arch","port-student","port-open","stu-close","stu-nav","tmr-start","tmr-add","tmr-pause","tmr-resume","tmr-stop","note-files","note-memoreq","ctx-img-del","lv-state","lv-team","lv-mute","lv-jhide","lv-note-del","lv-nick-reset","lv-del","lv-auto","qfb","qfb-close","fb-chip","pick-tool","mem-open","mem-cls","mem-all","mem-none","course-gsplit","ai-setup","ai-key-save","ai-key-del","ai-suggest","ai-pick","tadmin-open","tadmin-block","tadmin-tab","fbadmin-done","notice-add","notice-del","note-filter","note-req","note-req-send","note-req-cancel","nudge-open","nudge-all","nudge-clear","acct-del-open","acct-del-yes","create","edit-room","dup","dup-list","del","del-yes","del-ask","del-room","status","start-now","unit-pick","toggle","save-feedback","class-fb","pin","pin-move","pin-clear",
   "present","present-exit","pmode","pnav","pq","pper","pnames","prand","fullscreen","export","export-go","save-tset","tpl-save-open","tpl-save","tpl-cancel","use-tpl","create-save","draft-save","publish-draft","discard-form",
   "preview","preview-form","preview-home","qr","copy-link","save-share","mcourse","course-new","course-edit","course-gadd","course-gdel","course-save","course-del","course-del-yes",
   "roster-open","roster-add","roster-reissue","roster-del","roster-print","rprint-back","rprint-go","lv-rec","lv-rec-f","lv-rec-csv","lv-memf","lv-note-del","lv-note-del-no","lv-note-del-yes","lv-nf","gsel","asg-add-open","asg-add-cancel","asg-add","asg-st","racts","mview","sview","sfilter","sgo","snav","ttab","mfilter","open-student","goal","tpl","st-add","st-del","depth"]);
@@ -3733,12 +3734,21 @@ function afterRender(){
 /* 사이드바 메뉴: 예전 상단 버튼과 같은 액션(data-a)만 쓴다. 지금 화면에 해당하는 메뉴는 aria-current로 표시 */
 /* 상단 막대: 알림 벨 + 계정 동그라미(이름 바꾸기 · 로그아웃 · 탈퇴). 교사 화면에서만 보인다 */
 const bellKey = () => "nonjae.bell." + (S.sbUid || "t");
+/* 활동별 읽음: 교사가 활동을 열면 그 활동의 새 글 알림을 지운다 (기기에 기억) */
+const bellSeenMap = () => { try{ return JSON.parse(lsGet(bellKey() + ":r") || "{}") || {} }catch(e){ return {} } };
+function bellSeenRoom(id){
+  if(!id || S.preview || S.demo) return;
+  const m = bellSeenMap(), last = Math.max(0, ...S.posts.filter(p => p.roomId === id).map(p => p.createdAt || 0));
+  if((m[id] || 0) >= last) return;
+  m[id] = Date.now(); lsSet(bellKey() + ":r", JSON.stringify(m));
+}
 function bellItems(){
   let seen = +lsGet(bellKey()) || 0;
   if(!seen){ seen = Date.now(); lsSet(bellKey(), String(seen)) }       // 처음 쓰는 기기에서는 옛 글을 모두 ‘새 글’로 세지 않는다
+  const m = bellSeenMap(), old = Date.now() - 14 * 864e5;               // 2주보다 오래된 글은 알림에서 뺀다
   return S.rooms.filter(r => statusOf(r) !== "archived").map(r => {
-    const ps = S.posts.filter(p => p.roomId === r.id && (p.createdAt || 0) > seen);
-    return {id:r.id, t:r.title || "(제목 없음)", n:ps.length, at:Math.max(0, ...ps.map(p => p.createdAt || 0))};
+    const from = Math.max(seen, m[r.id] || 0, old), ps = S.posts.filter(p => p.roomId === r.id && (p.createdAt || 0) > from);
+    return {id:r.id, t:r.title || "(제목 없음)", c:courseOf(r.courseId)?.title || "", n:ps.length, at:Math.max(0, ...ps.map(p => p.createdAt || 0))};
   }).filter(x => x.n).sort((a, b) => b.at - a.at).slice(0, 8);
 }
 function stuBell(){
@@ -3759,7 +3769,7 @@ function renderTopbar(){
   if(tch){
     const items = bellItems(); tot = items.reduce((a, x) => a + x.n, 0);
     bell = items.length
-      ? items.map(x => `<button class="tb-it" type="button" role="menuitem" data-a="open" data-id="${esc(x.id)}">${ic("bubble", "sm")}<span>${esc(x.t)}</span><span class="tb-n">새 글 ${x.n}</span></button>`).join("") + `<div class="tb-sep"></div><button class="tb-it" type="button" role="menuitem" data-a="tb-bell-read">${ic("check", "sm")} 모두 읽음으로 표시</button>`
+      ? items.map(x => `<button class="tb-it" type="button" role="menuitem" data-a="bell-open" data-id="${esc(x.id)}">${ic("bubble", "sm")}<span class="tb-tx"><span>${esc(x.t)}</span><small>${esc([x.c, fmtRel(x.at)].filter(Boolean).join(" · "))}</small></span><span class="tb-n">새 글 ${x.n}</span></button>`).join("") + `<div class="tb-sep"></div><button class="tb-it" type="button" role="menuitem" data-a="tb-bell-read">${ic("check", "sm")} 모두 읽음으로 표시</button>`
       : `<div class="tb-empty">새 알림이 없어요. 학생이 글을 올리면 여기에 모여요.</div>`;
     acct = `<h3>${esc(nm ? nm + " 선생님" : "내 계정")}</h3><p class="tb-acc">${esc(S.sbEmail)}</p>
       <button class="tb-it" type="button" role="menuitem" data-a="tname-open">${ic("pencil", "sm")} 선생님 이름 바꾸기</button>
@@ -7024,6 +7034,7 @@ function progressOf(r, p){
 }
 const TTABS = [["overview","개요"],["progress","참여 현황"],["students","학생 생각"],["change","생각의 변화"],["feedback","피드백"],["settings","설정"]];
 function viewRoomTeacher(r){
+  bellSeenRoom(r.id);                                                  // 열어 본 활동은 알림에서 뺀다
   const stt = statusOf(r), st = teacherStats(r), tab = S.ttab || "overview", t = TEMPLATES[r.template] || {};
   const inCrs = !!(S.mcourse && S.mcourse === r.courseId && courseOf(r.courseId));        // 과목 안에서 들어왔으면 돌아가기 링크에 과목 이름 (칩·학년·교과는 반복하지 않는다)
   const metaT = [inCrs ? "" : r.grade, inCrs ? "" : r.subject, r.unit].filter(Boolean).join(" / ");
@@ -7420,7 +7431,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-15j";
+const APP_VERSION = "2026-12-15k";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -10841,7 +10852,8 @@ async function act(a, b){
     case "home-courses": S.view = "home"; S.confirmDel = false; S.openPost = null; if(isTeacher()) S.mcourse = ""; sideOpen(false);          // ‘내 과목’: 과목 카드가 있는 곳으로
       render(); requestAnimationFrame(() => { const e = document.getElementById("my-courses"); if(e) e.scrollIntoView({block:"start", behavior:"smooth"}); else scrollTo(0,0) }); return
     case "mine": S.view = "mine"; scrollTo(0,0); break;
-    case "open": S.gsel = ""; S.gselRoom = b.dataset.id; S.asgAdd = false; S.sq = ""; S.sf = "all"; S.fbSent = null; S.pmode = null; S.pidx = 0; S.prand = null; S.qopen = null; S.modal = null; S.ttab = "overview"; S.view = "room"; S.roomId = b.dataset.id; S.take = null; S.editing = null; S.confirmDel = false; S.openPost = null; scrollTo(0,0); break;
+    case "bell-open":                                                  // 알림: 새 글을 보러 왔으니 바로 학생 생각 탭
+    case "open": S.gsel = ""; S.gselRoom = b.dataset.id; S.asgAdd = false; S.sq = ""; S.sf = "all"; S.fbSent = null; S.pmode = null; S.pidx = 0; S.prand = null; S.qopen = null; S.modal = null; S.ttab = a === "bell-open" ? "students" : "overview"; S.view = "room"; S.roomId = b.dataset.id; S.take = null; S.editing = null; S.confirmDel = false; S.openPost = null; scrollTo(0,0); break;
     case "open-record": S.view = "room"; S.roomId = b.dataset.id; S.step[b.dataset.id] = "record"; S.openPost = null; scrollTo(0,0); break;
     case "role": return;
     /* ---- Supabase: 교사 로그인 · 학생 명단 ---- */

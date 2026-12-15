@@ -6,6 +6,10 @@
 
 ---
 
+## 2026-12-15k — 교사 알림(종) 정리
+- 활동별 읽음: `viewRoomTeacher`가 `bellSeenRoom(id)` → localStorage `bellKey()+":r"`에 활동별 본 시각. `bellItems`는 max(모두 읽음 시각, 활동 본 시각, 2주 전) 이후 글만 셈.
+- 항목: 제목 아래 작게 “과목 · 마지막 글 상대 시각”(`.tb-tx small`), ‘새 글 n’ 배지 줄바꿈 금지(`.tb-n` nowrap). 누르면 `bell-open` → 활동의 ‘학생 생각’ 탭.
+
 ## 2026-12-15j — 학생 과목 화면 정리
 - `viewDash` 정렬 ‘할 일 먼저’: 할 일·하는 중만 마감 가까운 순, 끝난 활동은 최신순(오래된 마감 활동이 맨 위로 오던 버그).
 - 마감된 활동은 아래 `details.sclosed`(“마감된 활동 n개”, data-keep `scl:<과목키>`)로 접음. 마감 활동엔 NEW 안 붙임.
