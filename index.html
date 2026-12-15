@@ -1229,7 +1229,10 @@ a.autolink{color:var(--accent);text-decoration:underline;text-underline-offset:2
 }
 a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 /* ---------- 학생 첫 화면 ---------- */
-.shome{display:grid;gap:16px}
+.shome{display:grid;gap:16px}.shome > .back{justify-self:start}
+.dnone{margin:0;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dmiss{margin:0;padding:10px 14px;border-radius:12px;background:var(--warn-soft);color:var(--warn);font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.scard.closed .sst{color:var(--warn)}
 .shome-hi{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
 .shome-hi h1{font-family:var(--f-display);font-size:clamp(26px,4vw,34px);line-height:1.3;margin-top:4px}
 .shome-hi p{color:var(--muted);margin-top:4px}
@@ -4031,7 +4034,8 @@ function viewDashList(groups, all){
   return h + `</section>`;
 }
 function viewDash(info, rooms){
-  const crs = info.c, items = rooms.map(r => ({r, st:homeState(r)}));
+  const crs = info.c, items = rooms.map(r => { const st = homeState(r);   // 마감까지 못 낸 활동은 ‘못 냈어요’로
+    return {r, st: st.k === "closed" ? {...st, i:"alert-triangle", l: isLive(r) ? "참여 못 했어요" : "못 냈어요"} : st} });
   const sort = HSORTS.some(([k]) => k === S.hsort) && S.hsort !== "subject" ? S.hsort : "todo";
   const hl = HLABELS.some(([k]) => k === S.hlabel) ? S.hlabel : "posted", hlName = HLABELS.find(([k]) => k === hl)[1];
   const byNew = (a,b) => (b.r.createdAt||0) - (a.r.createdAt||0);
@@ -4043,13 +4047,16 @@ function viewDash(info, rooms){
   let h = `<section class="shome"><button class="linkbtn back" type="button" data-a="dash-back">${ic("arrow-left", "sm")} 내 과목</button>
     <div class="dhead" style="--c:var(--${info.tone})">${info.teacher ? `<div class="eyebrow">${esc(info.teacher)} 선생님</div>` : ""}
       <h1 class="mqh"><span aria-hidden="true">${info.icon}</span>${mq(info.title)}</h1>
-      <p class="muted">${crs && myGroup(crs.id) ? `${esc(groupName(crs.id, myGroup(crs.id)))} · ` : ""}활동 ${rooms.length}개 · 해야 할 활동 ${cnt("todo")}개${crs?.description ? ` · ${esc(crs.description)}` : ""}</p></div>`;
-  if(rooms.length) h += stuTiles({todo:cnt("todo"), doing:cnt("doing"), done:cnt("done")});
+      <p class="muted">${crs && myGroup(crs.id) ? `${esc(groupName(crs.id, myGroup(crs.id)))} · ` : ""}활동 ${rooms.length}개${crs?.description ? ` · ${esc(crs.description)}` : ""}</p></div>`;
+  const nOpen = items.filter(x => statusOf(x.r) !== "closed").length, missed = cnt("closed");
+  if(rooms.length) h += nOpen ? stuTiles({todo:cnt("todo"), doing:cnt("doing"), done:cnt("done")})
+    : `<p class="dnone">${ic("check", "sm")} 지금 할 활동이 없어요.${cnt("done") ? ` 낸 활동 <b>${cnt("done")}</b>개` : ""}</p>`;   // 열린 활동이 없으면 0·0·0 칸 대신 한 줄
+  if(missed) h += `<p class="dmiss">${ic("alert-triangle", "sm")} <span><b>놓친 활동 ${missed}</b> · 마감까지 내지 못했어요. 아래 ‘마감된 활동’에서 볼 수 있어요.</span></p>`;
   const nItem = n => `<div class="notice-item ${fresh.has(n.id) ? "fresh" : ""}"><b>${ic("speakerphone", "sm")} 공지${fresh.has(n.id) ? " · 새 소식" : ""}</b><p>${lnk(n.text, true)}</p><span class="nm">${esc(fmt(n.at))}</span></div>`;
   const nRecent = ns.filter((n, i) => (n.at || 0) > Date.now() - 14 * 864e5 || fresh.has(n.id)), nOld = ns.filter(n => !nRecent.includes(n));   // 2주 지난 공지는 접는다
   if(ns.length) h += `<div class="notices" aria-label="공지사항">${nRecent.map(nItem).join("")}${nOld.length ? `<details class="notices-old" data-keep="nold:${esc(info.k)}" ${S.advOpen?.["nold:" + info.k] ? "open" : ""}><summary>${ic("speakerphone", "sm")} 지난 공지 ${nOld.length}개</summary>${nOld.map(nItem).join("")}</details>` : ""}</div>`;
   if(!rooms.length) return h + `<div class="empty">아직 이 과목에 열린 활동이 없어요. 선생님이 활동을 올리면 여기에 나타나요.</div></section>`;
-  h += `<div class="sbar"><span class="muted small">활동 ${list.length}개</span>
+  if(nOpen) h += `<div class="sbar"><span class="muted small"></span>
     <span class="sctl"><label class="ssort">카드에 표시 <select id="h-label">${HLABELS.map(([k, l]) => `<option value="${k}" ${hl === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
     <label class="ssort">정렬 <select id="h-sort">${HSORTS.filter(([k]) => k !== "subject").map(([k,l]) => `<option value="${k}" ${sort===k?"selected":""}>${l}</option>`).join("")}</select></label></span></div>`;
   const scard = ({r, st}) => {
@@ -4061,7 +4068,7 @@ function viewDash(info, rooms){
       <span class="scard-m"><span>${t.icon ? ic(t.icon, "sm") : ""} ${esc(t.label||"")}</span>${r.dueAt && st.o < 3 && hl !== "due" ? `<span class="${r.dueAt - Date.now() < 864e5 ? "soon" : ""}">${ic("alarm", "sm")} ${esc(fmtDue(r.dueAt))}까지</span>` : ""}${r.reveal !== "teacher" ? `<span>${ic("users", "sm")} ${ps.length}명</span>` : ""}</span>
     </button>`};
   const live = list.filter(x => statusOf(x.r) !== "closed"), done = list.filter(x => statusOf(x.r) === "closed");   // 마감된 활동은 아래에 접어 둔다
-  h += (live.length ? `<div class="sgrid">${live.map(scard).join("")}</div>` : `<p class="muted small" style="margin:4px 2px 0">지금 열려 있는 활동이 없어요.</p>`)
+  h += (live.length ? `<div class="sgrid">${live.map(scard).join("")}</div>` : "")   // 열린 활동이 없다는 말은 위 한 줄이 한다
     + (done.length ? `<details class="mclosed sclosed" data-keep="scl:${esc(info.k)}" ${S.advOpen?.["scl:" + info.k] ? "open" : ""}><summary>${ic("lock", "sm")}<span>마감된 활동 <b>${done.length}</b>개</span></summary><div class="sgrid">${done.map(scard).join("")}</div></details>` : "") + `</section>`;
   return h;
 }
@@ -7431,7 +7438,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-15k";
+const APP_VERSION = "2026-12-15l";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
