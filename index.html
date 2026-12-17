@@ -716,6 +716,9 @@ details.cfold > div{padding:2px 20px 16px;display:grid;gap:12px}
 .mfilters.munits{flex-wrap:wrap!important;overflow:visible!important}
 .munits button{font-size:13px}
 .mclosed{margin-top:16px}
+.mdraft{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px;background:var(--surface)}.mdraft.on{border-color:var(--accent)}
+.md-t{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.md-b{margin:0;color:var(--muted)}
+.mdraft-note{margin:0 0 8px;padding:8px 12px;border-radius:10px;background:var(--accent-soft);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .notices-old{margin-top:6px}.notices-old>summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 2px;display:flex;align-items:center;gap:6px}.notices-old .notice-item{margin-top:6px}
 .mu{margin-bottom:14px}
 .mu-h{display:flex;align-items:center;gap:8px;margin:4px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
@@ -2939,7 +2942,7 @@ const Auth = (() => { let t = null; return Object.freeze({ set(v){ if(t === null
 Object.defineProperty(S, "canTeach", {get: () => Auth.teacher, set(){} });        // 예전 코드 호환: 읽기만
 const isTeacher = () => Auth.teacher && S.role === "teacher";                       // 교사 권한 + 교사 화면(학생 화면 미리보기 중이면 false)
 /* 교사만 쓰는 동작: 학생 권한으로는 버튼이 없을 뿐 아니라 호출해도 실행되지 않는다 */
-const TEACHER_ACTS = new Set(["bell-open","cport-csv","cport-csv-go","c-seg","c-unit-pick","cinfo-edit","munit","unit-set","unit-rename","unit-save","ufold","att-open","att-close","att-cell","att-day","att-fill","att-deldate","att-adddate","att-month-days","att-csv","att-send","pg-facts","avatar-del","pg-mode","pg-type","pg-gen","pg-copy","pg-apply","msg-kind","sc-iadd","sc-idel","sc-paste","sc-ins","sc-tpl-reset","sc-export","msg-open","msg-tab","msg-all","msg-none","msg-cls","msg-send","msg-del","msg-withdraw","msg-repush","note-share","c-course","tname-open","tname-later","tname-save","q-custom","q-add","q-del","q-move","course-archive","courses-more","courses-arch","port-student","port-open","stu-close","stu-nav","tmr-start","tmr-add","tmr-pause","tmr-resume","tmr-stop","note-files","note-memoreq","ctx-img-del","lv-state","lv-team","lv-mute","lv-jhide","lv-note-del","lv-nick-reset","lv-del","lv-auto","qfb","qfb-close","fb-chip","pick-tool","mem-open","mem-cls","mem-all","mem-none","course-gsplit","ai-setup","ai-key-save","ai-key-del","ai-suggest","ai-pick","tadmin-open","tadmin-block","tadmin-tab","fbadmin-done","notice-add","notice-del","note-filter","note-req","note-req-send","note-req-cancel","nudge-open","nudge-all","nudge-clear","acct-del-open","acct-del-yes","create","edit-room","dup","dup-list","del","del-yes","del-ask","del-room","status","start-now","unit-pick","toggle","save-feedback","class-fb","pin","pin-move","pin-clear",
+const TEACHER_ACTS = new Set(["msg-draft-save","msg-draft-del","msg-draft-open","msg-draft-new","bell-open","cport-csv","cport-csv-go","c-seg","c-unit-pick","cinfo-edit","munit","unit-set","unit-rename","unit-save","ufold","att-open","att-close","att-cell","att-day","att-fill","att-deldate","att-adddate","att-month-days","att-csv","att-send","pg-facts","avatar-del","pg-mode","pg-type","pg-gen","pg-copy","pg-apply","msg-kind","sc-iadd","sc-idel","sc-paste","sc-ins","sc-tpl-reset","sc-export","msg-open","msg-tab","msg-all","msg-none","msg-cls","msg-send","msg-del","msg-withdraw","msg-repush","note-share","c-course","tname-open","tname-later","tname-save","q-custom","q-add","q-del","q-move","course-archive","courses-more","courses-arch","port-student","port-open","stu-close","stu-nav","tmr-start","tmr-add","tmr-pause","tmr-resume","tmr-stop","note-files","note-memoreq","ctx-img-del","lv-state","lv-team","lv-mute","lv-jhide","lv-note-del","lv-nick-reset","lv-del","lv-auto","qfb","qfb-close","fb-chip","pick-tool","mem-open","mem-cls","mem-all","mem-none","course-gsplit","ai-setup","ai-key-save","ai-key-del","ai-suggest","ai-pick","tadmin-open","tadmin-block","tadmin-tab","fbadmin-done","notice-add","notice-del","note-filter","note-req","note-req-send","note-req-cancel","nudge-open","nudge-all","nudge-clear","acct-del-open","acct-del-yes","create","edit-room","dup","dup-list","del","del-yes","del-ask","del-room","status","start-now","unit-pick","toggle","save-feedback","class-fb","pin","pin-move","pin-clear",
   "present","present-exit","pmode","pnav","pq","pper","pnames","prand","fullscreen","export","export-go","save-tset","tpl-save-open","tpl-save","tpl-cancel","use-tpl","create-save","draft-save","publish-draft","discard-form",
   "preview","preview-form","preview-home","qr","copy-link","save-share","mcourse","course-new","course-edit","course-gadd","course-gdel","course-save","course-del","course-del-yes",
   "roster-open","roster-add","roster-reissue","roster-del","roster-print","rprint-back","rprint-go","lv-rec","lv-rec-f","lv-rec-csv","lv-memf","lv-note-del","lv-note-del-no","lv-note-del-yes","lv-nf","gsel","asg-add-open","asg-add-cancel","asg-add","asg-st","racts","mview","sview","sfilter","sgo","snav","ttab","mfilter","open-student","goal","tpl","st-add","st-del","depth"]);
@@ -7438,7 +7441,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-16a";
+const APP_VERSION = "2026-12-17a";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -8404,11 +8407,37 @@ function msgPickerHTML(f){
         <button class="btn sm" type="button" data-a="msg-all">보이는 학생 모두</button><button class="btn sm" type="button" data-a="msg-none">모두 빼기</button></div>
       <div id="msg-list" class="mem-list msg-list">${msgListHTML(f)}</div>`}</div>`;
 }
+/* 📝 개별 안내 임시 저장함: 이 기기에 저장(nonjae.msgdrafts.<교사>) — 받는 학생·제목·내용·점수표·출석 안내·알림 여부까지 */
+const draftKey = () => "nonjae.msgdrafts." + (S.sbUid || (S.demo ? "demo" : "t"));
+const msgDrafts = () => { try{ return JSON.parse(lsGet(draftKey()) || "[]") || [] }catch(e){ return [] } };
+const msgDraftsSet = a => lsSet(draftKey(), JSON.stringify(a.slice(0, 30)));
+function msgDraftSave(){
+  const f = MSGF(), kind = f.kind || "note", empty = kind === "note" ? !(f.body || "").trim() && !(f.title || "").trim() : !f.sel.length;
+  if(empty){ toast(kind === "note" ? "내용이나 제목을 적은 뒤 저장해 주세요." : "받는 학생을 고른 뒤 저장해 주세요."); return }
+  const d = JSON.parse(JSON.stringify({kind, title:f.title || "", body:f.body || "", sel:f.sel || [], push:f.push !== false, url:f.url || "", crs:f.crs || "", sc:f.sc || null, att:f.at || null}));
+  const all = msgDrafts(), id = S.msgDraftId && all.some(x => x.id === S.msgDraftId) ? S.msgDraftId : "d" + Date.now().toString(36);
+  d.id = id; d.saved = Date.now();
+  msgDraftsSet([d, ...all.filter(x => x.id !== id)]); S.msgDraftId = id;
+  toast("임시 저장했어요. 이 기기의 ‘임시 저장함’에 있어요.", {act:{l:"저장함 보기", fn: () => { if(S.modal?.type === "msg"){ S.msgTab = S.modal.tab = "drafts"; renderModal() } }}});
+}
+function msgDraftDone(){ if(S.msgDraftId){ msgDraftsSet(msgDrafts().filter(x => x.id !== S.msgDraftId)); S.msgDraftId = null } }   // 보내면 저장함에서 뺀다
+function msgDraftsHTML(){
+  const ds = msgDrafts(), kl = {note:"일반 안내", score:"점수 안내", attend:"출석 현황"};
+  if(!ds.length) return `<p class="muted small">임시 저장한 안내가 없어요. ‘새 안내’에서 쓰다가 <b>임시 저장</b>을 누르면 여기에 모여요.</p>`;
+  return `<p class="small muted">이 기기에만 저장돼요. 열어서 고친 뒤 보내면 저장함에서 빠져요.</p><div class="msent">${ds.map(d => {
+    const head = d.kind === "note" ? (d.title || (d.body || "").split("\n")[0] || "(내용 없음)") : (d.kind === "score" ? d.sc?.title : "") || kl[d.kind];
+    return `<div class="mdraft${d.id === S.msgDraftId ? " on" : ""}"><div class="md-t"><span class="chip">${kl[d.kind] || "안내"}</span> <b>${esc(head.slice(0, 60))}</b></div>
+      ${d.kind === "note" && d.title && d.body ? `<p class="small md-b">${esc(d.body.slice(0, 120))}${d.body.length > 120 ? "…" : ""}</p>` : ""}
+      <div class="md-m small muted">받는 학생 ${(d.sel || []).length}명 · ${esc(fmtRel(d.saved))} 저장</div>
+      <div class="row end" style="gap:6px"><button class="btn sm" type="button" data-a="msg-draft-del" data-v="${esc(d.id)}">${ic("trash", "sm")} 지우기</button><button class="btn sm pri" type="button" data-a="msg-draft-open" data-v="${esc(d.id)}">열어서 보내기</button></div></div>` }).join("")}</div>`;
+}
 function msgModalHTML(m){
-  const f = MSGF(), sent = S.msgSent || [], tab = m.tab === "sent" ? "sent" : "new", score = f.kind === "score", att = f.kind === "attend";
+  const f = MSGF(), sent = S.msgSent || [], tab = m.tab === "sent" || m.tab === "drafts" ? m.tab : "new", score = f.kind === "score", att = f.kind === "attend", nDraft = msgDrafts().length;
   let h = `<h3>${ic("mail")} 학생에게 개별 안내</h3>
-    <div class="seg" role="tablist"><button type="button" data-a="msg-tab" data-v="new" aria-pressed="${tab === "new"}">${ic("pencil", "sm")} 새 안내</button><button type="button" data-a="msg-tab" data-v="sent" aria-pressed="${tab === "sent"}">${ic("mailbox", "sm")} 보낸 안내${sent.length ? ` ${sent.length}` : ""}</button></div>`;
+    <div class="seg" role="tablist"><button type="button" data-a="msg-tab" data-v="new" aria-pressed="${tab === "new"}">${ic("pencil", "sm")} 새 안내</button><button type="button" data-a="msg-tab" data-v="drafts" aria-pressed="${tab === "drafts"}">${ic("device-floppy", "sm")} 임시 저장${nDraft ? ` ${nDraft}` : ""}</button><button type="button" data-a="msg-tab" data-v="sent" aria-pressed="${tab === "sent"}">${ic("mailbox", "sm")} 보낸 안내${sent.length ? ` ${sent.length}` : ""}</button></div>`;
+  if(tab === "drafts"){ return h + msgDraftsHTML() + `<div class="row end"><button class="btn" type="button" data-a="modal-close">닫기</button></div>` }
   if(tab === "new"){
+    if(S.msgDraftId && msgDrafts().some(x => x.id === S.msgDraftId)) h += `<p class="mdraft-note small">${ic("device-floppy", "sm")} 임시 저장한 안내를 고치는 중이에요. 보내면 저장함에서 빠져요. <button class="linkbtn small" type="button" data-a="msg-draft-new">새로 쓰기</button></p>`;
     const push = S.demo ? "" : `<label class="tgl"><input type="checkbox" id="msg-push" ${f.push ? "checked" : ""}><span>${ic("bell", "sm")} 알림을 켠 학생은 휴대폰 알림도 받기${score ? " (알림에는 점수가 보이지 않아요)" : att ? " (알림에는 출석 기록이 보이지 않아요)" : ""}</span></label>`;
     h += `<div class="seg mkind" role="group" aria-label="안내 종류"><button type="button" data-a="msg-kind" data-v="note" aria-pressed="${!score && !att}">${ic("message-circle", "sm")} 일반 안내</button><button type="button" data-a="msg-kind" data-v="score" aria-pressed="${score}">${ic("report-analytics", "sm")} 수행평가 점수 안내</button><button type="button" data-a="msg-kind" data-v="attend" aria-pressed="${att}">${ic("clipboard-list", "sm")} 출석 현황 안내</button></div>`;
     if(att){ h += attMsgHTML(f) }
@@ -8434,7 +8463,7 @@ function msgModalHTML(m){
       <div class="q"><label>학생에게 물을 질문 <span class="opt">예/아니오로 답해요</span></label>
         ${sc.ask.map((q, i) => `<div class="grow"><span class="in">${i + 1}</span><input type="text" data-ask="${i}" maxlength="100" value="${esc(q)}" aria-label="${i + 1}번 질문"></div>`).join("")}</div>`;
     }
-    h += `${push}<div class="row end"><button class="btn" type="button" data-a="modal-close">닫기</button><button class="btn pri" type="button" data-a="msg-send" ${S.msgBusy ? "disabled" : ""}>${S.msgBusy ? "보내는 중…" : score ? `점수 안내 보내기${f.sel.length ? ` (${f.sel.length}명)` : ""}` : att ? `출석 현황 보내기${attRows(f).length ? ` (${attRows(f).length}명)` : ""}` : "보내기"}</button></div>`;
+    h += `${push}<div class="row end"><button class="btn" type="button" data-a="modal-close">닫기</button><button class="btn" type="button" data-a="msg-draft-save">${ic("device-floppy", "sm")} 임시 저장</button><button class="btn pri" type="button" data-a="msg-send" ${S.msgBusy ? "disabled" : ""}>${S.msgBusy ? "보내는 중…" : score ? `점수 안내 보내기${f.sel.length ? ` (${f.sel.length}명)` : ""}` : att ? `출석 현황 보내기${attRows(f).length ? ` (${attRows(f).length}명)` : ""}` : "보내기"}</button></div>`;
   }else{
     h += !sent.length ? `<p class="muted small">${S.msgSent === undefined ? "불러오는 중…" : "아직 보낸 안내가 없어요."}</p>` : `<div class="msent">${sent.map(b => {
       const rc = Array.isArray(b.rcpt) ? b.rcpt : [], rd = rc.filter(x => x.read_at), un = rc.filter(x => !x.read_at), at = Date.parse(b.at) || b.at, isSc = b.kind === "score";
@@ -8483,7 +8512,7 @@ async function msgSend(){
     S.demoMsgs = [{batch, title, body:score ? items[0].body : body, at, kind:score ? "score" : "note", ask, rcpt:(score ? items : f.sel.map(sid => ({sid}))).map(x => ({sid:x.sid || x, read_at:null, body:score ? x.body : null}))}, ...(S.demoMsgs || [])];
     S.demoInbox = [{id:batch, title, body:att ? items[0].body : score ? scoreBody(scoreF(), {id:items[0].sid, name:"미리보기 학생"}) : body, at, read_at:null, teacher:"체험", kind:score ? "score" : "note", ask}, ...(S.demoInbox || [])];
     if(att) attMarkSent(items.length);
-    reset(); S.msgSent = S.demoMsgs; S.msgTab = S.modal.tab = "sent";
+    reset(); msgDraftDone(); S.msgSent = S.demoMsgs; S.msgTab = S.modal.tab = "sent";
     toast("체험이라 실제로 보내지는 않아요. ‘학생 화면 미리보기’를 열면 학생에게 어떻게 뜨는지 볼 수 있어요."); return;
   }
   S.msgBusy = true; renderModal();
@@ -8492,7 +8521,7 @@ async function msgSend(){
   if(!d.ok){ toast(d.reason === "limit" ? "1시간에 30번까지 보낼 수 있어요. 잠시 뒤 다시 보내 주세요." : "보내지 못했어요. 잠시 뒤 다시 해 보세요."); renderModal(); return }
   const ids = score && items ? items.map(x => x.sid) : f.sel.slice(), push = f.push, url = f.url || "";
   if(att) attMarkSent(d.n);
-  reset(); f.url = ""; S.msgTab = "sent"; if(S.modal?.type === "msg") S.modal.tab = "sent";
+  reset(); msgDraftDone(); f.url = ""; S.msgTab = "sent"; if(S.modal?.type === "msg") S.modal.tab = "sent";
   loadMsgSent(); renderModal();
   const pd = push ? await notifyStudents(score ? {title:title, body:att ? "출석 현황 안내가 왔어요. 생각이음에서 확인하고 답해 주세요." : "수행평가 점수 안내가 왔어요. 생각이음에서 확인하고 답해 주세요.", url:"", tag:"msg-" + d.batch, students:ids}
     : {title:title || "선생님 안내", body:body.slice(0, 120), url, tag:"msg-" + d.batch, students:ids}) : null;
@@ -11771,6 +11800,13 @@ async function act(a, b){
       ta.value = ta.value.slice(0, a0) + b.dataset.v + ta.value.slice(a1); sc.tpl = ta.value; ta.focus(); ta.setSelectionRange(a0 + b.dataset.v.length, a0 + b.dataset.v.length); scoreRefresh(); return }
     case "sc-tpl-reset": scoreF().tpl = SCORE_TPL; break;
     case "sc-export": await scoreExport(b.dataset.v); return;
+    case "msg-draft-save": msgDraftSave(); renderModal(); return;
+    case "msg-draft-del": { const id = b.dataset.v; msgDraftsSet(msgDrafts().filter(x => x.id !== id)); if(S.msgDraftId === id) S.msgDraftId = null; toast("지웠어요."); renderModal(); return }
+    case "msg-draft-open": { const d = msgDrafts().find(x => x.id === b.dataset.v); if(!d) return;
+      const f = MSGF(); Object.assign(f, {kind:d.kind, title:d.title, body:d.body, sel:(d.sel || []).slice(), push:d.push, url:d.url, crs:d.crs, q:""});
+      if(d.sc) f.sc = d.sc; else delete f.sc; if(d.att) f.at = d.att; else delete f.at;
+      S.msgDraftId = d.id; S.msgTab = S.modal.tab = "new"; renderModal(); return }
+    case "msg-draft-new": { const f = MSGF(); Object.assign(f, {title:"", body:"", sel:[], url:""}); delete f.sc; S.msgDraftId = null; renderModal(); return }
     case "msg-tab": S.msgTab = S.modal.tab = b.dataset.v; S.msgDel = null; if(b.dataset.v === "sent") loadMsgSent(); break;
     case "msg-all": { const f = MSGF(); f.sel = [...new Set([...f.sel, ...msgPool(f).map(x => x.id)])]; msgRefresh(); return }
     case "msg-none": MSGF().sel = []; msgRefresh(); return;
