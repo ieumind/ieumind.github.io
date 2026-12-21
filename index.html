@@ -1007,6 +1007,9 @@ a.autolink{color:var(--accent);text-decoration:underline;text-underline-offset:2
 .modal.wide{max-width:min(760px,100%)}.sctbl th .btn{white-space:nowrap}
 /* 점수 안내: 단계 카드 — 카드 사이 16px, 카드 안 10px로 맞춘다 */
 .mlead{margin:0 0 4px}
+.mlog{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px;margin-bottom:14px;background:var(--surface)}
+.mlog-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mlog-r b{margin-right:auto}.mlog-r select,.mlog-r input{width:auto;flex:0 1 auto}
+.mlog-f{justify-content:space-between;flex-wrap:nowrap}.mlog .hint{margin:0}
 .mstep{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:10px;margin-top:16px;background:var(--surface)}
 .mstep>*{min-width:0}.mstep .q{margin:0}.mstep .hint{margin:0}
 .mstep-h{display:flex;align-items:center;gap:8px;font-size:15px}.mstep-h .sn{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;background:var(--accent);color:var(--accent-ink,#fff);font-size:12.5px;font-weight:700;flex:0 0 auto}
@@ -2956,7 +2959,7 @@ const Auth = (() => { let t = null; return Object.freeze({ set(v){ if(t === null
 Object.defineProperty(S, "canTeach", {get: () => Auth.teacher, set(){} });        // 예전 코드 호환: 읽기만
 const isTeacher = () => Auth.teacher && S.role === "teacher";                       // 교사 권한 + 교사 화면(학생 화면 미리보기 중이면 false)
 /* 교사만 쓰는 동작: 학생 권한으로는 버튼이 없을 뿐 아니라 호출해도 실행되지 않는다 */
-const TEACHER_ACTS = new Set(["msg-draft-save","msg-draft-del","msg-draft-open","msg-draft-new","bell-open","cport-csv","cport-csv-go","c-seg","c-unit-pick","cinfo-edit","munit","unit-set","unit-rename","unit-save","ufold","att-open","att-close","att-cell","att-day","att-fill","att-deldate","att-adddate","att-month-days","att-csv","att-send","pg-facts","avatar-del","pg-mode","pg-type","pg-gen","pg-copy","pg-apply","msg-kind","sc-iadd","sc-idel","sc-paste","sc-how","sc-ins","sc-tpl-reset","sc-export","msg-open","msg-tab","msg-all","msg-none","msg-cls","msg-send","msg-del","msg-withdraw","msg-repush","note-share","c-course","tname-open","tname-later","tname-save","q-custom","q-add","q-del","q-move","course-archive","courses-more","courses-arch","port-student","port-open","stu-close","stu-nav","tmr-start","tmr-add","tmr-pause","tmr-resume","tmr-stop","note-files","note-memoreq","ctx-img-del","lv-state","lv-team","lv-mute","lv-jhide","lv-note-del","lv-nick-reset","lv-del","lv-auto","qfb","qfb-close","fb-chip","pick-tool","mem-open","mem-cls","mem-all","mem-none","course-gsplit","ai-setup","ai-key-save","ai-key-del","ai-suggest","ai-pick","tadmin-open","tadmin-block","tadmin-tab","fbadmin-done","notice-add","notice-del","note-filter","note-req","note-req-send","note-req-cancel","nudge-open","nudge-all","nudge-clear","acct-del-open","acct-del-yes","create","edit-room","dup","dup-list","del","del-yes","del-ask","del-room","status","start-now","unit-pick","toggle","save-feedback","class-fb","pin","pin-move","pin-clear",
+const TEACHER_ACTS = new Set(["msg-draft-save","msg-draft-del","msg-draft-open","msg-draft-new","bell-open","cport-csv","cport-csv-go","c-seg","c-unit-pick","cinfo-edit","munit","unit-set","unit-rename","unit-save","ufold","att-open","att-close","att-cell","att-day","att-fill","att-deldate","att-adddate","att-month-days","att-csv","att-send","pg-facts","avatar-del","pg-mode","pg-type","pg-gen","pg-copy","pg-apply","msg-kind","sc-iadd","sc-idel","sc-paste","sc-how","msg-log","sc-ins","sc-tpl-reset","sc-export","msg-open","msg-tab","msg-all","msg-none","msg-cls","msg-send","msg-del","msg-withdraw","msg-repush","note-share","c-course","tname-open","tname-later","tname-save","q-custom","q-add","q-del","q-move","course-archive","courses-more","courses-arch","port-student","port-open","stu-close","stu-nav","tmr-start","tmr-add","tmr-pause","tmr-resume","tmr-stop","note-files","note-memoreq","ctx-img-del","lv-state","lv-team","lv-mute","lv-jhide","lv-note-del","lv-nick-reset","lv-del","lv-auto","qfb","qfb-close","fb-chip","pick-tool","mem-open","mem-cls","mem-all","mem-none","course-gsplit","ai-setup","ai-key-save","ai-key-del","ai-suggest","ai-pick","tadmin-open","tadmin-block","tadmin-tab","fbadmin-done","notice-add","notice-del","note-filter","note-req","note-req-send","note-req-cancel","nudge-open","nudge-all","nudge-clear","acct-del-open","acct-del-yes","create","edit-room","dup","dup-list","del","del-yes","del-ask","del-room","status","start-now","unit-pick","toggle","save-feedback","class-fb","pin","pin-move","pin-clear",
   "present","present-exit","pmode","pnav","pq","pper","pnames","prand","fullscreen","export","export-go","save-tset","tpl-save-open","tpl-save","tpl-cancel","use-tpl","create-save","draft-save","publish-draft","discard-form",
   "preview","preview-form","preview-home","qr","copy-link","save-share","mcourse","course-new","course-edit","course-gadd","course-gdel","course-save","course-del","course-del-yes",
   "roster-open","roster-add","roster-reissue","roster-del","roster-print","rprint-back","rprint-go","lv-rec","lv-rec-f","lv-rec-csv","lv-memf","lv-note-del","lv-note-del-no","lv-note-del-yes","lv-nf","gsel","asg-add-open","asg-add-cancel","asg-add","asg-st","racts","mview","sview","sfilter","sgo","snav","ttab","mfilter","open-student","goal","tpl","st-add","st-del","depth"]);
@@ -7455,7 +7458,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-21d";
+const APP_VERSION = "2026-12-21e";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -8442,13 +8445,50 @@ function scorePaste(){                                            // 엑셀에�
   renderModal(); toast(`${hit}명의 점수를 넣었어요.` + (miss.length ? ` 명단에서 찾지 못한 학생: ${miss.slice(0, 3).join(", ")}${miss.length > 3 ? ` 외 ${miss.length - 3}명` : ""}` : ""));
 }
 const ynOf = v => v === true ? "예" : v === false ? "아니오" : "";
+/* 📤 보낸 안내 발송 내역: 학생 한 명 = 한 줄 (종류·제목·보낸 내용·발송일시·학생·읽음·응답) */
+const msgKindOf = b => b.kind === "score" ? (/^\d+월 출석 현황$/.test(b.title || "") ? "출석 현황" : "점수 안내") : "일반 안내";
+const msgDT = v => { if(!v) return ""; const d = new Date(Date.parse(v) || v), pad = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}` };
+function termRange(t = Date.now()){                                // 1학기 3~8월, 2학기 9~이듬해 2월
+  const d = new Date(t), y = d.getFullYear(), m = d.getMonth() + 1;
+  if(m >= 3 && m <= 8) return {from:new Date(y, 2, 1).getTime(), to:new Date(y, 8, 1).getTime(), label:`${y}-1학기`};
+  const y0 = m >= 9 ? y : y - 1; return {from:new Date(y0, 8, 1).getTime(), to:new Date(y0 + 1, 2, 1).getTime(), label:`${y0}-2학기`};
+}
+function msgLogFilter(){
+  const o = S.msgLog || (S.msgLog = {per:"term", kind:"all", from:"", to:""});
+  let from = -Infinity, to = Infinity, label = "전체";
+  if(o.per === "term"){ const t = termRange(); from = t.from; to = t.to; label = t.label }
+  else if(o.per === "prev"){ const t = termRange(termRange().from - 864e5); from = t.from; to = t.to; label = t.label }
+  else if(o.per === "custom"){ if(o.from) from = Date.parse(o.from + "T00:00"); if(o.to) to = Date.parse(o.to + "T00:00") + 864e5; label = `${o.from || "처음"}~${o.to || "오늘"}` }
+  const list = (S.msgSent || []).filter(b => { const t = Date.parse(b.at) || 0, k = msgKindOf(b);
+    return t >= from && t < to && (o.kind === "all" || (o.kind === "score" ? k !== "일반 안내" : k === "일반 안내")) });
+  return {list, label};
+}
+function msgLogRows(list){
+  const ros = msgRoster(), out = [];
+  [...list].sort((a, b) => (Date.parse(a.at) || 0) - (Date.parse(b.at) || 0)).forEach(b => {
+    const ask = Array.isArray(b.ask) ? b.ask : [], k = msgKindOf(b);
+    (b.rcpt || []).map(r => ({r, x:ros.find(y => y.id === r.sid) || {school:"", number:"", name:"(명단에서 빠진 학생)"}}))
+      .sort((p, q) => koCmp(p.x.school || "", q.x.school || "") || koCmp(String(p.x.number || ""), String(q.x.number || "")))
+      .forEach(({r, x}) => out.push([out.length + 1, k, b.title || "", r.body || b.body || "", msgDT(b.at), x.school || "", x.number || "", x.name || "",
+        r.read_at ? msgDT(r.read_at) : "안 읽음", ask.length ? ask.map((q, i) => `${q}: ${ynOf(r.answers?.[i]) || "-"}`).join(" / ") : "", ask.length ? (r.answered_at ? msgDT(r.answered_at) : "미응답") : ""]));
+  });
+  return [["연번", "종류", "제목", "보낸 내용", "발송일시", "학교", "학번", "받은 학생", "읽은 일시", "응답", "응답일시"], ...out];
+}
+async function msgLogExport(){
+  const {list, label} = msgLogFilter();
+  if(!list.length){ toast("고른 기간·종류에 보낸 안내가 없어요."); return }
+  const csv = csvOf(msgLogRows(list)), name = `생각이음_발송내역_${label.replace(/[\\/:*?"<>|~]/g, "-")}.csv`;
+  const ok = await saveFile(name, csv);
+  if(ok === true) toast(`발송 내역 ${list.length}건을 파일로 저장했어요.`);
+  else if(ok !== "declined"){ S.modal = {type:"text", title:"발송 내역 (CSV)", note:"이 화면에서는 파일로 바로 저장할 수 없어요. 아래 내용을 복사해 엑셀에 붙여 넣어 주세요.", text:csv.slice(1)}; render() }
+}
 function scoreSheetRows(b){                                       // 학교명/학번/이름/질문들/응답일시
   const ask = Array.isArray(b.ask) && b.ask.length ? b.ask : SCORE_ASK, pad = n => String(n).padStart(2, "0");
   const dt = v => { if(!v) return ""; const d = new Date(Date.parse(v) || v); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}` };
   const ros = msgRoster(), rows = (b.rcpt || []).map(r => { const x = ros.find(y => y.id === r.sid) || {school:"", number:"", name:"(명단에서 빠진 학생)"};
-    return [x.school || "", x.number || "", x.name || "", ...ask.map((q, i) => ynOf(r.answers?.[i])), r.answered_at ? dt(r.answered_at) : "미응답"] });
+    return [x.school || "", x.number || "", x.name || "", r.body || b.body || "", dt(b.at), ...ask.map((q, i) => ynOf(r.answers?.[i])), r.answered_at ? dt(r.answered_at) : "미응답"] });
   rows.sort((p, q) => koCmp(p[0], q[0]) || koCmp(p[1], q[1]));
-  return [["학교명", "학번", "이름", ...ask, "응답일시"], ...rows];
+  return [["학교명", "학번", "이름", "보낸 내용", "발송일시", ...ask, "응답일시"], ...rows];
 }
 async function saveFile(name, data, mime = "text/csv;charset=utf-8"){   // 파일로 받기 (안 되는 환경이면 false)
   try{ const dl = window.claude && typeof claude.use === "function" ? await claude.use("downloads") : null;
@@ -8536,6 +8576,14 @@ function msgModalHTML(m){
     }
     h += `${push}<div class="row end"><button class="btn" type="button" data-a="modal-close">닫기</button><button class="btn" type="button" data-a="msg-draft-save">${ic("device-floppy", "sm")} 임시 저장</button><button class="btn pri" type="button" data-a="msg-send" ${S.msgBusy ? "disabled" : ""}>${S.msgBusy ? "보내는 중…" : score ? `점수 안내 보내기${f.sel.length ? ` (${f.sel.length}명)` : ""}` : att ? `출석 현황 보내기${attRows(f).length ? ` (${attRows(f).length}명)` : ""}` : "보내기"}</button></div>`;
   }else{
+    const lo = S.msgLog || (S.msgLog = {per:"term", kind:"all", from:"", to:""}), lf = sent.length ? msgLogFilter() : null;
+    if(sent.length) h += `<div class="mlog"><div class="mlog-r"><b>${ic("download", "sm")} 발송 내역 엑셀로 받기</b>
+        <select id="mlog-per" aria-label="기간"><option value="term" ${lo.per === "term" ? "selected" : ""}>이번 학기 (${termRange().label.slice(5)})</option><option value="prev" ${lo.per === "prev" ? "selected" : ""}>지난 학기</option><option value="all" ${lo.per === "all" ? "selected" : ""}>전체</option><option value="custom" ${lo.per === "custom" ? "selected" : ""}>기간 정하기</option></select>
+        <select id="mlog-kind" aria-label="종류"><option value="all" ${lo.kind === "all" ? "selected" : ""}>모든 안내</option><option value="score" ${lo.kind === "score" ? "selected" : ""}>점수·출석 안내만</option><option value="note" ${lo.kind === "note" ? "selected" : ""}>일반 안내만</option></select></div>
+        ${lo.per === "custom" ? `<div class="mlog-r"><input type="date" id="mlog-from" value="${esc(lo.from)}" aria-label="시작일"> ~ <input type="date" id="mlog-to" value="${esc(lo.to)}" aria-label="끝일"></div>` : ""}
+        <div class="mlog-r mlog-f"><span class="small muted">안내 ${lf.list.length}건 · 학생 ${lf.list.reduce((n, b) => n + (b.rcpt || []).length, 0)}줄 · 학생 한 명이 한 줄 (받은 내용·발송일시·읽은 일시·응답)</span>
+        <button class="btn sm pri" type="button" data-a="msg-log" ${lf.list.length ? "" : "disabled"}>${ic("download", "sm")} 받기</button></div>
+        ${sent.length >= 100 ? `<p class="hint">최근 100건까지만 담겨요.</p>` : ""}</div>`;
     h += !sent.length ? `<p class="muted small">${S.msgSent === undefined ? "불러오는 중…" : "아직 보낸 안내가 없어요."}</p>` : `<div class="msent">${sent.map(b => {
       const rc = Array.isArray(b.rcpt) ? b.rcpt : [], rd = rc.filter(x => x.read_at), un = rc.filter(x => !x.read_at), at = Date.parse(b.at) || b.at, isSc = b.kind === "score";
       const ask = Array.isArray(b.ask) ? b.ask : [], ans = rc.filter(x => x.answered_at), obj = ask.length > 1 ? rc.filter(x => x.answers?.[1] === true).length : 0;
@@ -10853,6 +10901,7 @@ document.addEventListener("change", e => {
     saveAssign(r, assign).then(ok => { if(ok){ toast("그룹 시간을 저장했어요." + (roomPushOn(r) && el.dataset.f === "startAt" && v > Date.now() ? " 그 시각에 이 그룹 학생에게 알림이 가요." : "")); schedSync({...r, assign}); render() } });
     return;
   }
+  if(/^mlog-(per|kind|from|to)$/.test(el.id)){ const o = S.msgLog || (S.msgLog = {per:"term", kind:"all", from:"", to:""}); o[el.id.slice(5)] = el.value; renderModal(); return }
   if(el.id === "sc-file"){ if(el.files?.length) scoreFile(el.files); return }
   if(el.id === "h-label"){ S.hlabel = el.value; lsSet("nonjae.hlabel", S.hlabel); render(); return }
   if(el.id === "m-unit"){ S.munit = {...(S.munit || {}), [S.mcourse]: el.value === "*all" ? null : el.value}; render(); return }
@@ -11870,6 +11919,7 @@ async function act(a, b){
     case "sc-idel": { const sc = scoreF(), i = +b.dataset.v; if(sc.items.length > 1){ sc.items.splice(i, 1); Object.values(sc.v).forEach(a => Array.isArray(a) && a.splice(i, 1)) } break }
     case "sc-paste": scorePaste(); return;
     case "sc-how": S.scIn = b.dataset.v; renderModal(); return;
+    case "msg-log": msgLogExport(); return;
     case "sc-ins": { const ta = document.getElementById("sc-tpl"), sc = scoreF(); if(!ta) return; const a0 = ta.selectionStart ?? ta.value.length, a1 = ta.selectionEnd ?? a0;
       ta.value = ta.value.slice(0, a0) + b.dataset.v + ta.value.slice(a1); sc.tpl = ta.value; ta.focus(); ta.setSelectionRange(a0 + b.dataset.v.length, a0 + b.dataset.v.length); scoreRefresh(); return }
     case "sc-tpl-reset": scoreF().tpl = SCORE_TPL; break;
