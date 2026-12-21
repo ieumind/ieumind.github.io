@@ -7441,7 +7441,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-21a";
+const APP_VERSION = "2026-12-21b";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -9262,6 +9262,7 @@ function confetti(){
     if(dt < 3200) requestAnimationFrame(f); else cv.remove();
   })(t0);
 }
+const PDOWN = {t:null}; addEventListener("pointerdown", e => { PDOWN.t = e.target }, true);   // 누르기 시작한 곳(창 바깥을 눌렀다 뗐을 때만 닫기)
 function renderModal(){
   const m = S.modal, el = document.getElementById("modal");
   if(m?.type === "feedback"){ const t = document.getElementById("fb-body"); if(t) m.body = t.value }   // 다시 그려도 쓰던 내용이 남게
@@ -10839,7 +10840,7 @@ document.addEventListener("keydown", e => {                       // 가상 인�
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-a]");
   if(!b || b.disabled || b.closest("fieldset[disabled]")) return;
-  if(b.dataset.a === "modal-bg" && e.target !== b) return;      // 모달 안쪽 클릭은 닫지 않는다
+  if(b.dataset.a === "modal-bg" && (e.target !== b || PDOWN.t !== b)) return;   // 모달 안쪽 클릭, 안에서 시작해 바깥에서 놓은 드래그(글자 고르기)는 닫지 않는다
   if(b.closest("[data-racts]")) S.modal = null;                 // 관리 메뉴에서 고르면 메뉴는 닫고 그 동작을 한다
   act(b.dataset.a, b);
 });
