@@ -1007,6 +1007,11 @@ a.autolink{color:var(--accent);text-decoration:underline;text-underline-offset:2
 .modal.wide{max-width:min(760px,100%)}.sctbl th .btn{white-space:nowrap}
 /* 점수 안내: 단계 카드 — 카드 사이 16px, 카드 안 10px로 맞춘다 */
 .mlead{margin:0 0 4px}
+.mkind{flex-wrap:wrap}.mkind button{flex:1 1 0;white-space:nowrap}
+.st-opt{gap:10px;align-items:flex-end;flex-wrap:wrap}.st-opt .q{margin:0;flex:1 1 160px}.st-opt .q:last-child{flex:0 1 160px}
+.stlist{display:grid;gap:10px}.strow{display:grid;gap:4px}.strow-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.strow textarea{min-height:76px;font-family:inherit;font-size:14px;line-height:1.55}.stb{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}.stb.over{color:var(--danger,#c0392b);font-weight:700}
+.stempty{margin:0}
 .mlog{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .mlog-t{font-weight:600;font-size:14px;margin-right:auto;display:inline-flex;gap:4px;align-items:center}
 .mlog select,.mlog input{width:auto;flex:0 1 auto;padding:5px 28px 5px 10px;font-size:14px;min-height:34px}.mlog input{padding-right:8px}
@@ -2970,7 +2975,7 @@ const Auth = (() => { let t = null; return Object.freeze({ set(v){ if(t === null
 Object.defineProperty(S, "canTeach", {get: () => Auth.teacher, set(){} });        // 예전 코드 호환: 읽기만
 const isTeacher = () => Auth.teacher && S.role === "teacher";                       // 교사 권한 + 교사 화면(학생 화면 미리보기 중이면 false)
 /* 교사만 쓰는 동작: 학생 권한으로는 버튼이 없을 뿐 아니라 호출해도 실행되지 않는다 */
-const TEACHER_ACTS = new Set(["msg-draft-save","msg-draft-del","msg-draft-open","msg-draft-new","bell-open","cport-csv","cport-csv-go","c-seg","c-unit-pick","cinfo-edit","munit","unit-set","unit-rename","unit-save","ufold","att-open","att-close","att-cell","att-day","att-fill","att-deldate","att-adddate","att-month-days","att-csv","att-send","pg-facts","avatar-del","pg-mode","pg-type","pg-gen","pg-copy","pg-apply","msg-kind","sc-iadd","sc-idel","sc-paste","sc-how","msg-log","msg-body","sc-ins","sc-tpl-reset","sc-export","msg-open","msg-tab","msg-all","msg-none","msg-cls","msg-send","msg-del","msg-withdraw","msg-repush","note-share","c-course","tname-open","tname-later","tname-save","q-custom","q-add","q-del","q-move","course-archive","courses-more","courses-arch","port-student","port-open","stu-close","stu-nav","tmr-start","tmr-add","tmr-pause","tmr-resume","tmr-stop","note-files","note-memoreq","ctx-img-del","lv-state","lv-team","lv-mute","lv-jhide","lv-note-del","lv-nick-reset","lv-del","lv-auto","qfb","qfb-close","fb-chip","pick-tool","mem-open","mem-cls","mem-all","mem-none","course-gsplit","ai-setup","ai-key-save","ai-key-del","ai-suggest","ai-pick","tadmin-open","tadmin-block","tadmin-tab","fbadmin-done","notice-add","notice-del","note-filter","note-req","note-req-send","note-req-cancel","nudge-open","nudge-all","nudge-clear","acct-del-open","acct-del-yes","create","edit-room","dup","dup-list","del","del-yes","del-ask","del-room","status","start-now","unit-pick","toggle","save-feedback","class-fb","pin","pin-move","pin-clear",
+const TEACHER_ACTS = new Set(["msg-draft-save","msg-draft-del","msg-draft-open","msg-draft-new","bell-open","cport-csv","cport-csv-go","c-seg","c-unit-pick","cinfo-edit","munit","unit-set","unit-rename","unit-save","ufold","att-open","att-close","att-cell","att-day","att-fill","att-deldate","att-adddate","att-month-days","att-csv","att-send","pg-facts","avatar-del","pg-mode","pg-type","pg-gen","pg-copy","pg-apply","msg-kind","sc-iadd","sc-idel","sc-paste","sc-how","msg-log","msg-body","st-paste","st-ins","st-tpl-reset","sc-ins","sc-tpl-reset","sc-export","msg-open","msg-tab","msg-all","msg-none","msg-cls","msg-send","msg-del","msg-withdraw","msg-repush","note-share","c-course","tname-open","tname-later","tname-save","q-custom","q-add","q-del","q-move","course-archive","courses-more","courses-arch","port-student","port-open","stu-close","stu-nav","tmr-start","tmr-add","tmr-pause","tmr-resume","tmr-stop","note-files","note-memoreq","ctx-img-del","lv-state","lv-team","lv-mute","lv-jhide","lv-note-del","lv-nick-reset","lv-del","lv-auto","qfb","qfb-close","fb-chip","pick-tool","mem-open","mem-cls","mem-all","mem-none","course-gsplit","ai-setup","ai-key-save","ai-key-del","ai-suggest","ai-pick","tadmin-open","tadmin-block","tadmin-tab","fbadmin-done","notice-add","notice-del","note-filter","note-req","note-req-send","note-req-cancel","nudge-open","nudge-all","nudge-clear","acct-del-open","acct-del-yes","create","edit-room","dup","dup-list","del","del-yes","del-ask","del-room","status","start-now","unit-pick","toggle","save-feedback","class-fb","pin","pin-move","pin-clear",
   "present","present-exit","pmode","pnav","pq","pper","pnames","prand","fullscreen","export","export-go","save-tset","tpl-save-open","tpl-save","tpl-cancel","use-tpl","create-save","draft-save","publish-draft","discard-form",
   "preview","preview-form","preview-home","qr","copy-link","save-share","mcourse","course-new","course-edit","course-gadd","course-gdel","course-save","course-del","course-del-yes",
   "roster-open","roster-add","roster-reissue","roster-del","roster-print","rprint-back","rprint-go","lv-rec","lv-rec-f","lv-rec-csv","lv-memf","lv-note-del","lv-note-del-no","lv-note-del-yes","lv-nf","gsel","asg-add-open","asg-add-cancel","asg-add","asg-st","racts","mview","sview","sfilter","sgo","snav","ttab","mfilter","open-student","goal","tpl","st-add","st-del","depth"]);
@@ -7469,7 +7474,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-21f";
+const APP_VERSION = "2026-12-21g";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -8345,6 +8350,7 @@ function msgRefresh(full){                                      // full: 검색�
   if(ct) ct.textContent = `${f.sel.length}명`;
   if(f.kind === "score"){ scoreRefresh(); const sb = document.querySelector("#modal [data-a=msg-send]"); if(sb && !S.msgBusy) sb.textContent = `점수 안내 보내기${f.sel.length ? ` (${f.sel.length}명)` : ""}` }
   else if(f.kind === "attend") attRefresh();
+  else if(f.kind === "seteuk") stRefresh();
 }
 async function loadMsgSent(){
   if(S.demo){ S.msgSent = S.demoMsgs || []; return }
@@ -8362,6 +8368,51 @@ function msgOpen(pre, opt){
 /* 📊 수행평가 점수 안내: 학생마다 {학생명}·{점수}를 채운 안내 + 예/아니오 질문 → 응답을 엑셀(CSV)로 */
 const SCORE_TPL = "안녕하세요, 수행평가 담당 교사입니다.\n{학생명} 학생의 수행평가 점수를 안내합니다.\n\n{점수}\n\n{총점}\n\n점수에 궁금한 점이 있으면 아래 질문에 답하거나 선생님께 말해 주세요.";
 const SCORE_ASK = ["개별 안내된 수행평가 점수를 확인하셨습니까?", "받은 점수에 이의를 제기합니다."];
+/* 📝 세특 안내: 학생마다 자기 세특 초안만 — 나이스 바이트(한글 3·영문/숫자/공백 1·줄바꿈 2) 함께 확인 */
+const ST_TPL = "안녕하세요, {과목} 담당 교사입니다.\n{학생명} 학생의 {과목} 세부능력 및 특기사항 초안입니다.\n\n{세특}\n\n사실과 다르거나 빠진 활동이 있으면 아래 질문에 답하고 선생님께 알려 주세요.";
+const ST_ASK = ["세특 내용을 확인했나요?", "수정을 요청할 부분이 있나요?"];
+const neisBytes = t => { let n = 0; for(const ch of String(t || "").replace(/\r\n/g, "\n")) n += ch === "\n" ? 2 : ch.charCodeAt(0) < 128 ? 1 : 3; return n };
+function stF(){
+  const f = MSGF();
+  if(!f.st) f.st = {tpl:lsGet("nonjae.sttpl") || ST_TPL, subj:"", v:{}, ask:ST_ASK.slice(), title:"세특 확인 안내", max:1500};
+  return f.st;
+}
+const stSubj = st => (st.subj || "").trim() || "과목";
+const stBody = (st, x) => (st.tpl || ST_TPL).split("{학생명}").join(x.name || "").split("{과목}").join(stSubj(st)).split("{세특}").join((st.v[x.id] || "").trim());
+function stByteHTML(st, sid){ const n = neisBytes(st.v[sid]), over = st.max && n > st.max; return `<span class="stb${over ? " over" : ""}" data-stb="${esc(sid)}">${n.toLocaleString()}${st.max ? ` / ${(+st.max).toLocaleString()}` : ""}바이트</span>` }
+function stTableHTML(f){
+  const st = stF(), rows = scoreRows(f);
+  return rows.length ? `<div class="stlist">${rows.map(x => `<div class="strow"><div class="strow-h"><b>${esc(rosterLabel(x))}</b>${stByteHTML(st, x.id)}</div>
+      <textarea data-st="${esc(x.id)}" rows="3" maxlength="1500" aria-label="${esc(rosterLabel(x))} 세특" placeholder="세특을 적거나 위에서 붙여 넣어요.">${esc(st.v[x.id] || "")}</textarea></div>`).join("")}</div>`
+    : `<p class="muted small stempty">①에서 학생을 고르거나, 위에 엑셀 표를 붙여 넣으면 학생이 채워져요.</p>`;
+}
+const stPreview = f => { const st = stF(), x = scoreRows(f).find(y => (st.v[y.id] || "").trim()) || {id:"", name:"김가온"}; return x.id ? stBody(st, x) : stBody({...st, v:{"":"(세특 내용)"}}, x) };
+function stRefresh(){
+  const f = MSGF(), t = document.getElementById("st-table"), pv = document.getElementById("st-prev"), sb = document.querySelector("#modal [data-a=msg-send]");
+  if(t) t.innerHTML = stTableHTML(f);
+  if(pv) pv.textContent = stPreview(f);
+  if(sb && !S.msgBusy) sb.textContent = `세특 안내 보내기${f.sel.length ? ` (${f.sel.length}명)` : ""}`;
+}
+function tsvParse(txt){                                            // 엑셀 복사본: 칸 안 줄바꿈은 "…"로 묶여 온다
+  const rows = []; let row = [], cur = "", q = false;
+  for(let i = 0; i < txt.length; i++){ const c = txt[i];
+    if(q){ if(c === '"'){ if(txt[i + 1] === '"'){ cur += '"'; i++ } else q = false } else cur += c; continue }
+    if(c === '"' && cur === "") q = true; else if(c === "\t"){ row.push(cur); cur = "" } else if(c === "\n" || c === "\r"){ if(c === "\r" && txt[i + 1] === "\n") i++; row.push(cur); rows.push(row); row = []; cur = "" } else cur += c }
+  if(cur !== "" || row.length){ row.push(cur); rows.push(row) }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+function stPaste(){                                               // ‘학번 · 이름 · 세특’ (첫 줄이 제목 줄이면 건너뜀). 학번이 달라도 이름으로
+  const f = MSGF(), st = stF(), rows = tsvParse(document.getElementById("st-paste")?.value || ""), sel = new Set(f.sel), miss = []; let hit = 0;
+  if(!rows.length){ toast("엑셀에서 ‘학번 · 이름 · 세특’ 칸을 복사해 붙여 넣어 주세요."); return }
+  rows.forEach((r, i) => { const c = r.map(x => x.trim());
+    if(i === 0 && /학번|이름|성명/.test(c.slice(0, 2).join(""))) return;
+    const text = c.slice(2).join(" ").trim() || (c.length === 2 ? c[1] : ""), num = /^\d+$/.test(c[0]) ? c[0] : "", nm = num ? c[1] : c[0];
+    const m = scoreMatch(num, c.length === 2 && !num ? c[0] : nm); if(!m || !text){ miss.push(nm || c[0]); return }
+    st.v[m.id] = c.length === 2 ? c[1] : text; sel.add(m.id); hit++ });
+  f.sel = [...sel]; renderModal();
+  const over = f.sel.filter(id => st.max && neisBytes(st.v[id]) > st.max).length;
+  toast(`${hit}명의 세특을 넣었어요.` + (over ? ` ${st.max}바이트를 넘는 학생 ${over}명이 빨간색으로 보여요.` : "") + (miss.length ? ` 찾지 못한 학생 ${miss.length}명: ${miss.slice(0, 4).join(", ")}${miss.length > 4 ? " 외" : ""}` : ""));
+}
 function scoreF(){
   const f = MSGF();
   if(!f.sc) f.sc = {tpl:lsGet("nonjae.scoretpl") || SCORE_TPL, items:["수행평가 A", "수행평가 B"], v:{}, ask:SCORE_ASK.slice(), title:"수행평가 점수 안내"};
@@ -8458,7 +8509,7 @@ function scorePaste(){                                            // 엑셀에�
 }
 const ynOf = v => v === true ? "예" : v === false ? "아니오" : "";
 /* 📤 보낸 안내 발송 내역: 학생 한 명 = 한 줄 (종류·제목·보낸 내용·발송일시·학생·읽음·응답) */
-const msgKindOf = b => b.kind === "score" ? (/^\d+월 출석 현황$/.test(b.title || "") ? "출석 현황" : "점수 안내") : "일반 안내";
+const msgKindOf = b => b.kind === "score" ? (/^\d+월 출석 현황$/.test(b.title || "") ? "출석 현황" : /세특|세부능력/.test(b.title || "") ? "세특 안내" : "점수 안내") : "일반 안내";
 const msgDT = v => { if(!v) return ""; const d = new Date(Date.parse(v) || v), pad = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}` };
 function termRange(t = Date.now()){                                // 1학기 3~8월, 2학기 9~이듬해 2월
   const d = new Date(t), y = d.getFullYear(), m = d.getMonth() + 1;
@@ -8533,7 +8584,7 @@ const msgDraftsSet = a => lsSet(draftKey(), JSON.stringify(a.slice(0, 30)));
 function msgDraftSave(){
   const f = MSGF(), kind = f.kind || "note", empty = kind === "note" ? !(f.body || "").trim() && !(f.title || "").trim() : !f.sel.length;
   if(empty){ toast(kind === "note" ? "내용이나 제목을 적은 뒤 저장해 주세요." : "받는 학생을 고른 뒤 저장해 주세요."); return }
-  const d = JSON.parse(JSON.stringify({kind, title:f.title || "", body:f.body || "", sel:f.sel || [], push:f.push !== false, url:f.url || "", crs:f.crs || "", sc:f.sc || null, att:f.at || null}));
+  const d = JSON.parse(JSON.stringify({kind, title:f.title || "", body:f.body || "", sel:f.sel || [], push:f.push !== false, url:f.url || "", crs:f.crs || "", sc:f.sc || null, att:f.at || null, st:f.st || null}));
   const all = msgDrafts(), id = S.msgDraftId && all.some(x => x.id === S.msgDraftId) ? S.msgDraftId : "d" + Date.now().toString(36);
   d.id = id; d.saved = Date.now();
   msgDraftsSet([d, ...all.filter(x => x.id !== id)]); S.msgDraftId = id;
@@ -8541,34 +8592,38 @@ function msgDraftSave(){
 }
 function msgDraftDone(){ if(S.msgDraftId){ msgDraftsSet(msgDrafts().filter(x => x.id !== S.msgDraftId)); S.msgDraftId = null } }   // 보내면 저장함에서 뺀다
 function msgDraftsHTML(){
-  const ds = msgDrafts(), kl = {note:"일반 안내", score:"점수 안내", attend:"출석 현황"};
+  const ds = msgDrafts(), kl = {note:"일반 안내", score:"점수 안내", attend:"출석 현황", seteuk:"세특 안내"};
   if(!ds.length) return `<p class="muted small">임시 저장한 안내가 없어요. ‘새 안내’에서 쓰다가 <b>임시 저장</b>을 누르면 여기에 모여요.</p>`;
   return `<p class="small muted">이 기기에만 저장돼요. 열어서 고친 뒤 보내면 저장함에서 빠져요.</p><div class="msent">${ds.map(d => {
-    const head = d.kind === "note" ? (d.title || (d.body || "").split("\n")[0] || "(내용 없음)") : (d.kind === "score" ? d.sc?.title : "") || kl[d.kind];
+    const head = d.kind === "note" ? (d.title || (d.body || "").split("\n")[0] || "(내용 없음)") : (d.kind === "score" ? d.sc?.title : d.kind === "seteuk" ? d.st?.title : "") || kl[d.kind];
     return `<div class="mdraft${d.id === S.msgDraftId ? " on" : ""}"><div class="md-t"><span class="chip">${kl[d.kind] || "안내"}</span> <b>${esc(head.slice(0, 60))}</b></div>
       ${d.kind === "note" && d.title && d.body ? `<p class="small md-b">${esc(d.body.slice(0, 120))}${d.body.length > 120 ? "…" : ""}</p>` : ""}
       <div class="md-m small muted">받는 학생 ${(d.sel || []).length}명 · ${esc(fmtRel(d.saved))} 저장</div>
       <div class="row end" style="gap:6px"><button class="btn sm" type="button" data-a="msg-draft-del" data-v="${esc(d.id)}">${ic("trash", "sm")} 지우기</button><button class="btn sm pri" type="button" data-a="msg-draft-open" data-v="${esc(d.id)}">열어서 보내기</button></div></div>` }).join("")}</div>`;
 }
 function msgModalHTML(m){
-  const f = MSGF(), sent = S.msgSent || [], tab = m.tab === "sent" || m.tab === "drafts" ? m.tab : "new", score = f.kind === "score", att = f.kind === "attend", nDraft = msgDrafts().length;
+  const f = MSGF(), sent = S.msgSent || [], tab = m.tab === "sent" || m.tab === "drafts" ? m.tab : "new", score = f.kind === "score", att = f.kind === "attend", stk = f.kind === "seteuk", nDraft = msgDrafts().length;
   let h = `<h3>${ic("mail")} 학생에게 개별 안내</h3>
     <div class="seg" role="tablist"><button type="button" data-a="msg-tab" data-v="new" aria-pressed="${tab === "new"}">${ic("pencil", "sm")} 새 안내</button><button type="button" data-a="msg-tab" data-v="drafts" aria-pressed="${tab === "drafts"}">${ic("device-floppy", "sm")} 임시 저장${nDraft ? ` ${nDraft}` : ""}</button><button type="button" data-a="msg-tab" data-v="sent" aria-pressed="${tab === "sent"}">${ic("mailbox", "sm")} 보낸 안내${sent.length ? ` ${sent.length}` : ""}</button></div>`;
   if(tab === "drafts"){ return h + msgDraftsHTML() + `<div class="row end"><button class="btn" type="button" data-a="modal-close">닫기</button></div>` }
   if(tab === "new"){
     if(S.msgDraftId && msgDrafts().some(x => x.id === S.msgDraftId)) h += `<p class="mdraft-note small">${ic("device-floppy", "sm")} 임시 저장한 안내를 고치는 중이에요. 보내면 저장함에서 빠져요. <button class="linkbtn small" type="button" data-a="msg-draft-new">새로 쓰기</button></p>`;
-    const push = S.demo ? "" : `<label class="tgl"><input type="checkbox" id="msg-push" ${f.push ? "checked" : ""}><span>${ic("bell", "sm")} 알림을 켠 학생은 휴대폰 알림도 받기${score ? " (알림에는 점수가 보이지 않아요)" : att ? " (알림에는 출석 기록이 보이지 않아요)" : ""}</span></label>`;
-    h += `<div class="seg mkind" role="group" aria-label="안내 종류"><button type="button" data-a="msg-kind" data-v="note" aria-pressed="${!score && !att}">${ic("message-circle", "sm")} 일반 안내</button><button type="button" data-a="msg-kind" data-v="score" aria-pressed="${score}">${ic("report-analytics", "sm")} 수행평가 점수 안내</button><button type="button" data-a="msg-kind" data-v="attend" aria-pressed="${att}">${ic("clipboard-list", "sm")} 출석 현황 안내</button></div>`;
-    if(att){ h += attMsgHTML(f) }
+    const push = S.demo ? "" : `<label class="tgl"><input type="checkbox" id="msg-push" ${f.push ? "checked" : ""}><span>${ic("bell", "sm")} 알림을 켠 학생은 휴대폰 알림도 받기${score ? " (알림에는 점수가 보이지 않아요)" : att ? " (알림에는 출석 기록이 보이지 않아요)" : stk ? " (알림에는 세특 내용이 보이지 않아요)" : ""}</span></label>`;
+    const st = (n, t, x = "") => `<div class="mstep-h"><span class="sn">${n}</span><b>${t}</b>${x}</div>`, who = `<section class="mstep mstep-who">${st(1, "받는 학생", ` <span class="pill">${f.sel.length}명</span>`)}${msgPickerHTML(f)}</section>`;
+    h += `<div class="seg mkind" role="group" aria-label="안내 종류">${[["note", "message-circle", "일반 안내"], ["score", "report-analytics", "점수 안내"], ["attend", "clipboard-list", "출석 현황"], ["seteuk", "file-text", "세특 안내"]].map(([k, i, l]) =>
+      `<button type="button" data-a="msg-kind" data-v="${k}" aria-pressed="${(f.kind || "note") === k || (k === "note" && !score && !att && !stk)}">${ic(i, "sm")} ${l}</button>`).join("")}</div>`;
+    if(att){ h += attMsgHTML(f, st, who) }
+    else if(stk){ h += stMsgHTML(f, st, who) }
     else if(!score){
-      h += `<p class="small muted">고른 학생에게만 보여요. 학생이 다음에 생각이음을 열면 <b>화면 가운데에 크게</b> 뜨고, ‘확인했어요’를 누르면 <b>읽음</b>으로 표시돼요.</p>
-      ${msgPickerHTML(f)}
-      <div class="q"><label for="msg-title">제목 <span class="opt">(선택)</span></label><input type="text" id="msg-title" maxlength="60" value="${esc(f.title)}" placeholder="예: 수행평가 보충 안내"></div>
-      <div class="q"><label for="msg-body">내용 <span class="req">*</span></label><textarea id="msg-body" class="msg-ta" rows="4" maxlength="1000" placeholder="예: 지난 시간 결석해서 3·1 운동 활동을 아직 못 했어요. 이번 주 금요일까지 해 주세요.">${esc(f.body)}</textarea></div>`;
+      h += `<p class="small muted mlead">고른 학생에게만 보여요. 학생이 다음에 생각이음을 열면 <b>화면 가운데에 크게</b> 뜨고, ‘확인했어요’를 누르면 <b>읽음</b>으로 표시돼요.</p>
+      ${who}
+      <section class="mstep">${st(2, "안내 내용")}
+        <div class="q"><label for="msg-title">제목 <span class="opt">(선택)</span></label><input type="text" id="msg-title" maxlength="60" value="${esc(f.title)}" placeholder="예: 수행평가 보충 안내"></div>
+        <div class="q"><label for="msg-body">내용 <span class="req">*</span></label><textarea id="msg-body" class="msg-ta" rows="4" maxlength="1000" placeholder="예: 지난 시간 결석해서 3·1 운동 활동을 아직 못 했어요. 이번 주 금요일까지 해 주세요.">${esc(f.body)}</textarea></div></section>`;
     }else{
-      const sc = scoreF(), how = S.scIn === "paste" ? "paste" : "neis", st = (n, t, x = "") => `<div class="mstep-h"><span class="sn">${n}</span><b>${t}</b>${x}</div>`;
+      const sc = scoreF(), how = S.scIn === "paste" ? "paste" : "neis";
       h += `<p class="small muted mlead">학생마다 <b>자기 점수만</b> 담긴 안내가 가요. 학생은 예/아니오로 답하고, 응답은 ‘보낸 안내’에서 엑셀로 받아요.</p>
-      <section class="mstep mstep-who">${st(1, "받는 학생", ` <span class="pill">${f.sel.length}명</span>`)}${msgPickerHTML(f)}</section>
+      ${who}
       <section class="mstep">${st(2, "점수 넣기")}
         <div class="seg sc-how" role="tablist"><button type="button" data-a="sc-how" data-v="neis" aria-pressed="${how === "neis"}">${ic("file-text", "sm")} 나이스 파일</button><button type="button" data-a="sc-how" data-v="paste" aria-pressed="${how === "paste"}">${ic("clipboard", "sm")} 엑셀 붙여 넣기</button></div>
         ${how === "neis" ? `<div class="sc-in"><label class="btn sm pri">${ic("file-text", "sm")} 나이스 성적 파일 고르기<input type="file" id="sc-file" accept=".hwp,.xml,.hml" multiple hidden></label>
@@ -8586,22 +8641,22 @@ function msgModalHTML(m){
       <section class="mstep">${st(4, "학생에게 물을 질문", ` <span class="opt">예/아니오로 답해요</span>`)}
         ${sc.ask.map((q, i) => `<div class="grow"><span class="in">${i + 1}</span><input type="text" data-ask="${i}" maxlength="100" value="${esc(q)}" aria-label="${i + 1}번 질문"></div>`).join("")}</section>`;
     }
-    h += `${push}<div class="row end"><button class="btn" type="button" data-a="modal-close">닫기</button><button class="btn" type="button" data-a="msg-draft-save">${ic("device-floppy", "sm")} 임시 저장</button><button class="btn pri" type="button" data-a="msg-send" ${S.msgBusy ? "disabled" : ""}>${S.msgBusy ? "보내는 중…" : score ? `점수 안내 보내기${f.sel.length ? ` (${f.sel.length}명)` : ""}` : att ? `출석 현황 보내기${attRows(f).length ? ` (${attRows(f).length}명)` : ""}` : "보내기"}</button></div>`;
+    h += `${push}<div class="row end"><button class="btn" type="button" data-a="modal-close">닫기</button><button class="btn" type="button" data-a="msg-draft-save">${ic("device-floppy", "sm")} 임시 저장</button><button class="btn pri" type="button" data-a="msg-send" ${S.msgBusy ? "disabled" : ""}>${S.msgBusy ? "보내는 중…" : stk ? `세특 안내 보내기${f.sel.length ? ` (${f.sel.length}명)` : ""}` : score ? `점수 안내 보내기${f.sel.length ? ` (${f.sel.length}명)` : ""}` : att ? `출석 현황 보내기${attRows(f).length ? ` (${attRows(f).length}명)` : ""}` : "보내기"}</button></div>`;
   }else{
     const lo = S.msgLog || (S.msgLog = {per:"term", kind:"all", from:"", to:""}), lf = sent.length ? msgLogFilter() : null;
     const nLines = lf ? lf.list.reduce((n, b) => n + (b.rcpt || []).length, 0) : 0;
     if(sent.length) h += `<div class="mlog"><span class="mlog-t">${ic("download", "sm")} 발송 내역</span>
         <select id="mlog-per" aria-label="기간"><option value="term" ${lo.per === "term" ? "selected" : ""}>이번 학기</option><option value="prev" ${lo.per === "prev" ? "selected" : ""}>지난 학기</option><option value="all" ${lo.per === "all" ? "selected" : ""}>전체</option><option value="custom" ${lo.per === "custom" ? "selected" : ""}>기간 정하기</option></select>
-        <select id="mlog-kind" aria-label="종류"><option value="all" ${lo.kind === "all" ? "selected" : ""}>모든 안내</option><option value="score" ${lo.kind === "score" ? "selected" : ""}>점수·출석만</option><option value="note" ${lo.kind === "note" ? "selected" : ""}>일반 안내만</option></select>
+        <select id="mlog-kind" aria-label="종류"><option value="all" ${lo.kind === "all" ? "selected" : ""}>모든 안내</option><option value="score" ${lo.kind === "score" ? "selected" : ""}>점수·출석·세특</option><option value="note" ${lo.kind === "note" ? "selected" : ""}>일반 안내만</option></select>
         ${lo.per === "custom" ? `<span class="mlog-d"><input type="date" id="mlog-from" value="${esc(lo.from)}" aria-label="시작일"> ~ <input type="date" id="mlog-to" value="${esc(lo.to)}" aria-label="끝일"></span>` : ""}
         <button class="btn sm pri" type="button" data-a="msg-log" ${lf.list.length ? "" : "disabled"} title="학생 한 명이 한 줄: 받은 내용·발송일시·읽은 일시·응답${sent.length >= 100 ? " (최근 100건까지)" : ""}">${ic("download", "sm")} 엑셀로 받기 <small>(${lf.list.length}건 · ${nLines}줄)</small></button></div>`;
     h += !sent.length ? `<p class="muted small">${S.msgSent === undefined ? "불러오는 중…" : "아직 보낸 안내가 없어요."}</p>` : `<div class="msent">${sent.map(b => {
       const rc = Array.isArray(b.rcpt) ? b.rcpt : [], rd = rc.filter(x => x.read_at), un = rc.filter(x => !x.read_at), at = Date.parse(b.at) || b.at, isSc = b.kind === "score";
       const ask = Array.isArray(b.ask) ? b.ask : [], ans = rc.filter(x => x.answered_at), obj = ask.length > 1 ? rc.filter(x => x.answers?.[1] === true).length : 0;
       const lab = (x, ok) => `<span class="mrc ${ok ? "ok" : ""}">${ic(ok ? "check" : "circle-dashed", "sm")} ${esc(msgName(x.sid))}${ok ? ` <small>${esc(fmt(Date.parse(x.read_at) || x.read_at))}</small>` : ""}</span>`;
-      const badge = isSc ? `<span class="mread ${ans.length === rc.length ? "all" : ""}">응답 ${ans.length}/${rc.length}${obj ? ` · <b>이의 ${obj}</b>` : ""}</span>` : `<span class="mread ${un.length ? "" : "all"}">${un.length ? `읽음 ${rd.length}/${rc.length}` : "모두 읽음"}</span>`;
+      const badge = isSc ? `<span class="mread ${ans.length === rc.length ? "all" : ""}">응답 ${ans.length}/${rc.length}${obj ? ` · <b>${msgKindOf(b) === "세특 안내" ? "수정 요청" : "이의"} ${obj}</b>` : ""}</span>` : `<span class="mread ${un.length ? "" : "all"}">${un.length ? `읽음 ${rd.length}/${rc.length}` : "모두 읽음"}</span>`;
       const pend = isSc ? rc.filter(x => !x.answered_at) : un;
-      const qShort = (q, i) => /이의/.test(q) ? "이의 제기" : /확인/.test(q) ? "확인 여부" : `질문 ${i + 1}`, anyAns = ans.length > 0, bOpen = S.msgBody === b.batch;
+      const qShort = (q, i) => /이의/.test(q) ? "이의 제기" : /수정/.test(q) ? "수정 요청" : /확인/.test(q) ? "확인 여부" : `질문 ${i + 1}`, anyAns = ans.length > 0, bOpen = S.msgBody === b.batch;
       const body = isSc ? `${ask.length ? `<ol class="mqs small muted">${ask.map((q, i) => `<li><b>${esc(qShort(q, i))}</b> ${esc(q)}</li>`).join("")}</ol>` : ""}
         <table class="sctbl scres mres"><thead><tr><th>학생</th>${ask.map((q, i) => `<th>${esc(qShort(q, i))}</th>`).join("")}${anyAns ? "<th>응답일시</th>" : ""}</tr></thead><tbody>${rc.map(x => `<tr class="${x.answers?.[1] === true ? "obj" : ""}"><td><span class="mres-n">${esc(msgName(x.sid))}${x.body ? `<button class="sc-bd" type="button" data-a="msg-body" data-v="${esc(b.batch + "|" + x.sid)}" aria-label="보낸 내용 보기" title="보낸 내용 보기">${ic("file-text", "sm")}</button>` : ""}</span>${x.body && S.msgBodyX === b.batch + "|" + x.sid ? `<p class="small scb-t">${esc(x.body)}</p>` : ""}</td>${ask.map((q, i) => `<td>${x.answered_at ? `<b class="yn ${x.answers?.[i] ? "y" : "n"}">${ynOf(x.answers?.[i])}</b>` : `<span class="muted small">${x.read_at ? "읽음" : "미응답"}</span>`}</td>`).join("")}${anyAns ? `<td class="small">${x.answered_at ? esc(fmt(Date.parse(x.answered_at) || x.answered_at)) : ""}</td>` : ""}</tr>`).join("")}</tbody></table>`
         : `<p class="mbody">${lnk(b.body)}</p><div class="mrcs">${rd.map(x => lab(x, true)).join("")}${un.map(x => lab(x, false)).join("")}</div>`;
@@ -8615,7 +8670,7 @@ function msgModalHTML(m){
   return h;
 }
 async function msgSend(){
-  const f = MSGF(), att = f.kind === "attend", score = f.kind === "score" || att;     // 출석 현황도 점수 안내와 같은 길(학생마다 다른 글 + 예/아니오)로 보낸다
+  const f = MSGF(), att = f.kind === "attend", stk = f.kind === "seteuk", score = f.kind === "score" || att || stk;     // 출석 현황도 점수 안내와 같은 길(학생마다 다른 글 + 예/아니오)로 보낸다
   if(!f.sel.length){ toast("받는 학생을 골라 주세요."); return }
   let title, body = "", items = null, ask = null;
   if(att){
@@ -8626,6 +8681,16 @@ async function msgSend(){
     if(!ask.length){ toast("질문을 하나 이상 적어 주세요."); return }
     title = `${+at.ym.slice(5)}월 출석 현황`; items = rows.map(x => ({sid:x.id, body:attBody(f.crs, at.ym, x, at.intro)}));
     lsSet("nonjae.attintro", at.intro);
+  }else if(stk){
+    const st = stF(), rows = scoreRows(f), empty = rows.filter(x => !(st.v[x.id] || "").trim()), over = st.max ? rows.filter(x => neisBytes(st.v[x.id]) > st.max) : [];
+    if(empty.length){ toast(`세특이 비어 있는 학생이 있어요: ${empty.slice(0, 3).map(x => x.name).join(", ")}${empty.length > 3 ? ` 외 ${empty.length - 3}명` : ""}`); return }
+    if(over.length && S.stOverOk !== over.map(x => x.id).join()){ S.stOverOk = over.map(x => x.id).join(); toast(`${st.max}바이트를 넘는 학생이 ${over.length}명 있어요 (${over.slice(0, 3).map(x => x.name).join(", ")}). 그대로 보내려면 한 번 더 누르세요.`); return }
+    if(!(st.tpl || "").trim()){ toast("안내 멘트를 적어 주세요."); return }
+    ask = st.ask.map(q => q.trim()).filter(Boolean);
+    if(!ask.length){ toast("질문을 하나 이상 적어 주세요."); return }
+    title = (st.title || "").trim() || "세특 확인 안내"; if(!/세특|세부능력/.test(title)) title = "세특 · " + title;
+    items = rows.map(x => ({sid:x.id, body:stBody(st, x)}));
+    lsSet("nonjae.sttpl", st.tpl); S.stOverOk = null;
   }else if(score){
     const sc = scoreF(), rows = scoreRows(f), empty = rows.filter(x => sc.items.some((_, i) => !String(sc.v[x.id]?.[i] ?? "").trim()));
     if(empty.length){ toast(`점수가 비어 있는 학생이 있어요: ${empty.slice(0, 3).map(x => x.name).join(", ")}${empty.length > 3 ? ` 외 ${empty.length - 3}명` : ""}`); return }
@@ -8638,11 +8703,11 @@ async function msgSend(){
     body = (f.body || "").trim(); title = (f.title || "").trim();
     if(!body){ toast("내용을 적어 주세요."); document.getElementById("msg-body")?.focus(); return }
   }
-  const reset = () => { if(score){ const sc = scoreF(); f.sc = {...sc, v:{}} } else { f.title = ""; f.body = "" } f.sel = [] };
+  const reset = () => { if(stk){ const st = stF(); f.st = {...st, v:{}} } else if(score){ const sc = scoreF(); f.sc = {...sc, v:{}} } else { f.title = ""; f.body = "" } f.sel = [] };
   if(S.demo){
     const at = new Date().toISOString(), batch = "dm" + Date.now().toString(36);
     S.demoMsgs = [{batch, title, body:score ? items[0].body : body, at, kind:score ? "score" : "note", ask, rcpt:(score ? items : f.sel.map(sid => ({sid}))).map(x => ({sid:x.sid || x, read_at:null, body:score ? x.body : null}))}, ...(S.demoMsgs || [])];
-    S.demoInbox = [{id:batch, title, body:att ? items[0].body : score ? scoreBody(scoreF(), {id:items[0].sid, name:"미리보기 학생"}) : body, at, read_at:null, teacher:"체험", kind:score ? "score" : "note", ask}, ...(S.demoInbox || [])];
+    S.demoInbox = [{id:batch, title, body:att || stk ? items[0].body : score ? scoreBody(scoreF(), {id:items[0].sid, name:"미리보기 학생"}) : body, at, read_at:null, teacher:"체험", kind:score ? "score" : "note", ask}, ...(S.demoInbox || [])];
     if(att) attMarkSent(items.length);
     reset(); msgDraftDone(); S.msgSent = S.demoMsgs; S.msgTab = S.modal.tab = "sent";
     toast("체험이라 실제로 보내지는 않아요. ‘학생 화면 미리보기’를 열면 학생에게 어떻게 뜨는지 볼 수 있어요."); return;
@@ -8655,9 +8720,9 @@ async function msgSend(){
   if(att) attMarkSent(d.n);
   reset(); msgDraftDone(); f.url = ""; S.msgTab = "sent"; if(S.modal?.type === "msg") S.modal.tab = "sent";
   loadMsgSent(); renderModal();
-  const pd = push ? await notifyStudents(score ? {title:title, body:att ? "출석 현황 안내가 왔어요. 생각이음에서 확인하고 답해 주세요." : "수행평가 점수 안내가 왔어요. 생각이음에서 확인하고 답해 주세요.", url:"", tag:"msg-" + d.batch, students:ids}
+  const pd = push ? await notifyStudents(score ? {title:title, body:att ? "출석 현황 안내가 왔어요. 생각이음에서 확인하고 답해 주세요." : stk ? "세특 확인 안내가 왔어요. 생각이음에서 확인하고 답해 주세요." : "수행평가 점수 안내가 왔어요. 생각이음에서 확인하고 답해 주세요.", url:"", tag:"msg-" + d.batch, students:ids}
     : {title:title || "선생님 안내", body:body.slice(0, 120), url, tag:"msg-" + d.batch, students:ids}) : null;
-  toast(`학생 ${d.n}명에게 ${att ? "출석 현황을" : score ? "점수 안내를" : "안내를"} 보냈어요.` + (push ? pushNote(pd) : ""));
+  toast(`학생 ${d.n}명에게 ${att ? "출석 현황을" : stk ? "세특 안내를" : score ? "점수 안내를" : "안내를"} 보냈어요.` + (push ? pushNote(pd) : ""));
 }
 /* 📋 출석부: 수업 날짜마다 교시별로 ○(출석) △(인정) ×(결석)을 적고, 매달 학생마다 출석 현황을 개별 안내로 보낸다.
    저장: 교사만 읽는 attend 모음 · 문서 하나 = 과목 + 달 (id: 과목id_YYYY-MM) · 학생은 읽을 수 없고, 안내로 보낸 글만 본다
@@ -8849,17 +8914,37 @@ function attRefresh(){
   if(pv) pv.textContent = rows.length ? attBody(f.crs, at.ym, rows[0], at.intro) : "기록이 있는 학생을 고르면 첫 학생에게 갈 안내가 여기에 보여요.";
   if(sb && !S.msgBusy) sb.textContent = `출석 현황 보내기${rows.length ? ` (${rows.length}명)` : ""}`;
 }
-function attMsgHTML(f){
+function attMsgHTML(f, st, who){
   const at = attF();
-  return `<p class="small muted">학생마다 <b>자기 출석 기록만</b> 담긴 안내가 가요. 출석부에 적은 그 달 기록으로 만들고, 학생은 안내를 본 뒤 아래 질문에 <b>예/아니오</b>로 답해요. 응답은 ‘보낸 안내’에서 엑셀로 받을 수 있어요.</p>
-    ${msgPickerHTML(f)}
-    <div class="q"><label for="at-ym">보낼 달 <span class="req">*</span></label>
-      <div class="row" style="gap:8px;flex-wrap:wrap"><input type="month" id="at-ym" value="${esc(at.ym)}" style="max-width:190px"><button class="btn sm" type="button" data-a="att-open" data-v="msg">${ic("clipboard-list", "sm")} 출석부에서 입력·확인</button></div>
-      <p class="hint" id="at-hint">${esc(attHint(f))}</p></div>
-    <div class="q"><label for="at-intro">안내 멘트 <span class="opt">{학생명}·{월} 자리에 채워져요</span></label><textarea id="at-intro" class="msg-ta" rows="2" maxlength="300">${esc(at.intro)}</textarea></div>
-    <div class="scprev"><div class="small muted">미리보기 (첫 학생)</div><p id="at-prev">${esc(attRows(f)[0] ? attBody(f.crs, at.ym, attRows(f)[0], at.intro) : "기록이 있는 학생을 고르면 첫 학생에게 갈 안내가 여기에 보여요.")}</p></div>
-    <div class="q"><label>학생에게 물을 질문 <span class="opt">예/아니오로 답해요</span></label>
-      ${at.ask.map((q, i) => `<div class="grow"><span class="in">${i + 1}</span><input type="text" data-at-ask="${i}" maxlength="100" value="${esc(q)}" aria-label="${i + 1}번 질문"></div>`).join("")}</div>`;
+  return `<p class="small muted mlead">학생마다 <b>자기 출석 기록만</b> 담긴 안내가 가요. 출석부에 적은 그 달 기록으로 만들고, 학생은 예/아니오로 답해요. 응답은 ‘보낸 안내’에서 엑셀로 받아요.</p>
+    ${who}
+    <section class="mstep">${st(2, "보낼 달")}
+      <div class="row" style="gap:8px;flex-wrap:wrap"><input type="month" id="at-ym" value="${esc(at.ym)}" style="max-width:190px" aria-label="보낼 달"><button class="btn sm" type="button" data-a="att-open" data-v="msg">${ic("clipboard-list", "sm")} 출석부에서 입력·확인</button></div>
+      <p class="hint" id="at-hint">${esc(attHint(f))}</p></section>
+    <section class="mstep">${st(3, "안내 멘트")}
+      <div class="q"><label for="at-intro">멘트 <span class="opt">{학생명}·{월} 자리에 채워져요</span></label><textarea id="at-intro" class="msg-ta" rows="2" maxlength="300">${esc(at.intro)}</textarea></div>
+      <div class="scprev"><div class="small muted">미리보기 (첫 학생)</div><p id="at-prev">${esc(attRows(f)[0] ? attBody(f.crs, at.ym, attRows(f)[0], at.intro) : "기록이 있는 학생을 고르면 첫 학생에게 갈 안내가 여기에 보여요.")}</p></div></section>
+    <section class="mstep">${st(4, "학생에게 물을 질문", ` <span class="opt">예/아니오로 답해요</span>`)}
+      ${at.ask.map((q, i) => `<div class="grow"><span class="in">${i + 1}</span><input type="text" data-at-ask="${i}" maxlength="100" value="${esc(q)}" aria-label="${i + 1}번 질문"></div>`).join("")}</section>`;
+}
+function stMsgHTML(f, stp, who){
+  const st = stF();
+  return `<p class="small muted mlead">학생마다 <b>자기 세특만</b> 담긴 안내가 가요. 학생은 확인 여부·수정 요청을 예/아니오로 답하고, 응답은 ‘보낸 안내’에서 엑셀로 받아요.</p>
+    ${who}
+    <section class="mstep">${stp(2, "세특 넣기")}
+      <div class="row st-opt"><div class="q"><label for="st-subj">과목</label><input type="text" id="st-subj" maxlength="30" value="${esc(st.subj)}" placeholder="예: 한국사2"></div>
+        <div class="q"><label for="st-max">바이트 한도</label><select id="st-max">${[[1500, "1500바이트"], [1000, "1000바이트"], [0, "확인 안 함"]].map(([v, l]) => `<option value="${v}" ${+st.max === v ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
+      <div class="sc-in"><textarea id="st-paste" rows="3" placeholder="학번&#9;이름&#9;세특&#10;10301&#9;김가온&#9;…"></textarea>
+        <div class="row sc-in-f"><p class="hint">엑셀에서 학번·이름·세특 칸을 복사해 붙여 넣어요. 나이스 학번이어도 이름으로 찾아요.</p><button class="btn sm pri" type="button" data-a="st-paste">넣기</button></div></div>
+      <div id="st-table">${stTableHTML(f)}</div></section>
+    <section class="mstep">${stp(3, "안내 멘트")}
+      <div class="q"><label for="st-title">제목</label><input type="text" id="st-title" maxlength="60" value="${esc(st.title)}"></div>
+      <div class="q"><label for="st-tpl">멘트 <span class="opt">{학생명}·{과목}·{세특} 자리에 학생마다 채워져요</span></label>
+        <textarea id="st-tpl" class="msg-ta" rows="5" maxlength="1500">${esc(st.tpl)}</textarea>
+        <div class="row" style="gap:6px;margin-top:4px">${["{학생명}", "{과목}", "{세특}"].map(t => `<button class="btn sm" type="button" data-a="st-ins" data-v="${t}">+ ${t}</button>`).join("")}<button class="linkbtn small" type="button" data-a="st-tpl-reset">기본 멘트로</button></div></div>
+      <div class="scprev"><div class="small muted">미리보기</div><p id="st-prev">${esc(stPreview(f))}</p></div></section>
+    <section class="mstep">${stp(4, "학생에게 물을 질문", ` <span class="opt">예/아니오로 답해요</span>`)}
+      ${st.ask.map((q, i) => `<div class="grow"><span class="in">${i + 1}</span><input type="text" data-st-ask="${i}" maxlength="100" value="${esc(q)}" aria-label="${i + 1}번 질문"></div>`).join("")}</section>`;
 }
 /* 학생: 받은 안내 */
 const inboxOf = () => S.demo ? (S.preview ? (S.demoInbox || []) : []) : (S.preview ? [] : (S.inbox || []));
@@ -10838,6 +10923,9 @@ document.addEventListener("input", e => {
   if(el.id === "lv-memq"){ S.lvMemQ = el.value; const rr = room(); if(rr) liveMemRepaint(rr); return }
   if(el.id === "at-intro"){ attF().intro = el.value; attRefresh(); return }
   if(el.dataset.atAsk !== undefined){ attF().ask[+el.dataset.atAsk] = el.value; return }
+  if(el.dataset.stAsk !== undefined){ stF().ask[+el.dataset.stAsk] = el.value; return }
+  if(el.dataset.st){ const st = stF(); st.v[el.dataset.st] = el.value; const b = document.querySelector(`[data-stb="${CSS.escape(el.dataset.st)}"]`); if(b) b.outerHTML = stByteHTML(st, el.dataset.st); const pv = document.getElementById("st-prev"); if(pv) pv.textContent = stPreview(MSGF()); return }
+  if(el.id === "st-tpl" || el.id === "st-title" || el.id === "st-subj"){ stF()[el.id.slice(3)] = el.value; const pv = document.getElementById("st-prev"); if(pv) pv.textContent = stPreview(MSGF()); return }
   if(el.dataset.attNote !== undefined){ attNoteSet(el.dataset.attNote, el.value); return }
   if(el.dataset.sc){ const sc = scoreF(); sc.v[el.dataset.sc] = sc.v[el.dataset.sc] || []; sc.v[el.dataset.sc][+el.dataset.i] = el.value; const pv = document.getElementById("sc-prev"); if(pv) pv.textContent = scorePreview(MSGF()); return }
   if(el.dataset.an !== undefined){ scoreF().items[+el.dataset.an] = el.value; const pv = document.getElementById("sc-prev"); if(pv) pv.textContent = scorePreview(MSGF()); return }
@@ -10914,6 +11002,7 @@ document.addEventListener("change", e => {
     saveAssign(r, assign).then(ok => { if(ok){ toast("그룹 시간을 저장했어요." + (roomPushOn(r) && el.dataset.f === "startAt" && v > Date.now() ? " 그 시각에 이 그룹 학생에게 알림이 가요." : "")); schedSync({...r, assign}); render() } });
     return;
   }
+  if(el.id === "st-max"){ stF().max = +el.value; stRefresh(); return }
   if(/^mlog-(per|kind|from|to)$/.test(el.id)){ const o = S.msgLog || (S.msgLog = {per:"term", kind:"all", from:"", to:""}); o[el.id.slice(5)] = el.value; renderModal(); return }
   if(el.id === "sc-file"){ if(el.files?.length) scoreFile(el.files); return }
   if(el.id === "h-label"){ S.hlabel = el.value; lsSet("nonjae.hlabel", S.hlabel); render(); return }
@@ -11904,7 +11993,7 @@ async function act(a, b){
     case "mine-page": { const M = mmapS(); M.page = (M.page || 0) + (+b.dataset.d || 0); break }
     case "mine-fs": { const M = mmapS(); M.fs = !M.fs; break }
     case "mine-reset": mmapS().f = "all"; break;
-    case "msg-kind": { const f = MSGF(), v = b.dataset.v; f.kind = v === "score" || v === "attend" ? v : "note"; if(f.kind === "score") scoreF(); if(f.kind === "attend"){ attF(); attAutoSel(f) } break }
+    case "msg-kind": { const f = MSGF(), v = b.dataset.v; f.kind = v === "score" || v === "attend" || v === "seteuk" ? v : "note"; if(f.kind === "score") scoreF(); if(f.kind === "seteuk") stF(); if(f.kind === "attend"){ attF(); attAutoSel(f) } break }
     /* ---- 📋 출석부 ---- */
     case "att-open": attOpen(b.dataset.v === "msg" ? {cid:MSGF().crs || "", ym:attF().ym, back:"msg"} : undefined); break;
     case "att-close": { const back = S.attBack; S.attBack = null; S.modal = null; if(back === "msg"){ msgOpen(""); const f = MSGF(); f.kind = "attend"; f.crs = attS().cid || ""; attF().ym = attS().ym; attAutoSel(f); S.msgTab = S.modal.tab = "new" } break }
@@ -11933,6 +12022,9 @@ async function act(a, b){
     case "sc-paste": scorePaste(); return;
     case "sc-how": S.scIn = b.dataset.v; renderModal(); return;
     case "msg-log": msgLogExport(); return;
+    case "st-paste": stPaste(); return;
+    case "st-ins": { const ta = document.getElementById("st-tpl"); if(!ta) return; const a = ta.selectionStart ?? ta.value.length, e = ta.selectionEnd ?? a; ta.value = ta.value.slice(0, a) + b.dataset.v + ta.value.slice(e); stF().tpl = ta.value; ta.focus(); ta.setSelectionRange(a + b.dataset.v.length, a + b.dataset.v.length); const pv = document.getElementById("st-prev"); if(pv) pv.textContent = stPreview(MSGF()); return }
+    case "st-tpl-reset": stF().tpl = ST_TPL; renderModal(); return;
     case "msg-body": S.msgBodyX = S.msgBodyX === b.dataset.v ? null : b.dataset.v; renderModal(); return;
     case "sc-ins": { const ta = document.getElementById("sc-tpl"), sc = scoreF(); if(!ta) return; const a0 = ta.selectionStart ?? ta.value.length, a1 = ta.selectionEnd ?? a0;
       ta.value = ta.value.slice(0, a0) + b.dataset.v + ta.value.slice(a1); sc.tpl = ta.value; ta.focus(); ta.setSelectionRange(a0 + b.dataset.v.length, a0 + b.dataset.v.length); scoreRefresh(); return }
@@ -11942,7 +12034,7 @@ async function act(a, b){
     case "msg-draft-del": { const id = b.dataset.v; msgDraftsSet(msgDrafts().filter(x => x.id !== id)); if(S.msgDraftId === id) S.msgDraftId = null; toast("지웠어요."); renderModal(); return }
     case "msg-draft-open": { const d = msgDrafts().find(x => x.id === b.dataset.v); if(!d) return;
       const f = MSGF(); Object.assign(f, {kind:d.kind, title:d.title, body:d.body, sel:(d.sel || []).slice(), push:d.push, url:d.url, crs:d.crs, q:""});
-      if(d.sc) f.sc = d.sc; else delete f.sc; if(d.att) f.at = d.att; else delete f.at;
+      if(d.sc) f.sc = d.sc; else delete f.sc; if(d.att) f.at = d.att; else delete f.at; if(d.st) f.st = d.st; else delete f.st;
       S.msgDraftId = d.id; S.msgTab = S.modal.tab = "new"; renderModal(); return }
     case "msg-draft-new": { const f = MSGF(); Object.assign(f, {title:"", body:"", sel:[], url:""}); delete f.sc; S.msgDraftId = null; renderModal(); return }
     case "msg-tab": S.msgTab = S.modal.tab = b.dataset.v; S.msgDel = null; if(b.dataset.v === "sent") loadMsgSent(); break;
