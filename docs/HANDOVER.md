@@ -6,6 +6,12 @@
 
 ---
 
+## 2026-12-21i — 세특 안내: 나이스 세특 파일 넣기
+- ② 세특 넣기에 [나이스 파일|엑셀 붙여 넣기] 탭(S.stIn, action st-how), input #st-file(.xlsx/.hwp, 여러 개).
+- .xlsx: unzipText(중앙 디렉터리 + DecompressionStream deflate-raw) → xlsxRows(sharedStrings/inlineStr 모두) → stFromRows(머리 줄 성명·세부능력·과목).
+- .hwp(HWPML): hwpSeteuk — 모든 TABLE 행을 모아 머리 줄 반복 제거, 이름 없는 세특 칸은 앞 학생 글에 이어 붙임(쪽 넘김). 과목은 "교과목 : 한국사2(3)"에서.
+- 사용자 파일(14 한국사2_월) 17명: 엑셀·한글 결과 글자까지 동일 확인. 학생 매칭은 scoreMatch(이름).
+
 ## 2026-12-21h — 개별 안내 머리 정리
 - 위 메뉴(새 안내/임시 저장/보낸 안내)를 밑줄 탭 .utabs로. 개수는 배지 .ub, 보낸 안내 중 미응답·안 읽은 학생이 있으면 .ub.warn(주황).
 - 안내 종류를 카드 4칸 .kcards(아이콘+이름+한 줄 설명, 폰 2×2). 종류별 긴 설명(.mlead) 4곳 제거.

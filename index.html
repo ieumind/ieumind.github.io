@@ -2986,7 +2986,7 @@ const Auth = (() => { let t = null; return Object.freeze({ set(v){ if(t === null
 Object.defineProperty(S, "canTeach", {get: () => Auth.teacher, set(){} });        // 예전 코드 호환: 읽기만
 const isTeacher = () => Auth.teacher && S.role === "teacher";                       // 교사 권한 + 교사 화면(학생 화면 미리보기 중이면 false)
 /* 교사만 쓰는 동작: 학생 권한으로는 버튼이 없을 뿐 아니라 호출해도 실행되지 않는다 */
-const TEACHER_ACTS = new Set(["msg-draft-save","msg-draft-del","msg-draft-open","msg-draft-new","bell-open","cport-csv","cport-csv-go","c-seg","c-unit-pick","cinfo-edit","munit","unit-set","unit-rename","unit-save","ufold","att-open","att-close","att-cell","att-day","att-fill","att-deldate","att-adddate","att-month-days","att-csv","att-send","pg-facts","avatar-del","pg-mode","pg-type","pg-gen","pg-copy","pg-apply","msg-kind","sc-iadd","sc-idel","sc-paste","sc-how","msg-log","msg-body","st-paste","st-ins","st-tpl-reset","sc-ins","sc-tpl-reset","sc-export","msg-open","msg-tab","msg-all","msg-none","msg-cls","msg-send","msg-del","msg-withdraw","msg-repush","note-share","c-course","tname-open","tname-later","tname-save","q-custom","q-add","q-del","q-move","course-archive","courses-more","courses-arch","port-student","port-open","stu-close","stu-nav","tmr-start","tmr-add","tmr-pause","tmr-resume","tmr-stop","note-files","note-memoreq","ctx-img-del","lv-state","lv-team","lv-mute","lv-jhide","lv-note-del","lv-nick-reset","lv-del","lv-auto","qfb","qfb-close","fb-chip","pick-tool","mem-open","mem-cls","mem-all","mem-none","course-gsplit","ai-setup","ai-key-save","ai-key-del","ai-suggest","ai-pick","tadmin-open","tadmin-block","tadmin-tab","fbadmin-done","notice-add","notice-del","note-filter","note-req","note-req-send","note-req-cancel","nudge-open","nudge-all","nudge-clear","acct-del-open","acct-del-yes","create","edit-room","dup","dup-list","del","del-yes","del-ask","del-room","status","start-now","unit-pick","toggle","save-feedback","class-fb","pin","pin-move","pin-clear",
+const TEACHER_ACTS = new Set(["msg-draft-save","msg-draft-del","msg-draft-open","msg-draft-new","bell-open","cport-csv","cport-csv-go","c-seg","c-unit-pick","cinfo-edit","munit","unit-set","unit-rename","unit-save","ufold","att-open","att-close","att-cell","att-day","att-fill","att-deldate","att-adddate","att-month-days","att-csv","att-send","pg-facts","avatar-del","pg-mode","pg-type","pg-gen","pg-copy","pg-apply","msg-kind","sc-iadd","sc-idel","sc-paste","sc-how","msg-log","msg-body","st-paste","st-how","st-ins","st-tpl-reset","sc-ins","sc-tpl-reset","sc-export","msg-open","msg-tab","msg-all","msg-none","msg-cls","msg-send","msg-del","msg-withdraw","msg-repush","note-share","c-course","tname-open","tname-later","tname-save","q-custom","q-add","q-del","q-move","course-archive","courses-more","courses-arch","port-student","port-open","stu-close","stu-nav","tmr-start","tmr-add","tmr-pause","tmr-resume","tmr-stop","note-files","note-memoreq","ctx-img-del","lv-state","lv-team","lv-mute","lv-jhide","lv-note-del","lv-nick-reset","lv-del","lv-auto","qfb","qfb-close","fb-chip","pick-tool","mem-open","mem-cls","mem-all","mem-none","course-gsplit","ai-setup","ai-key-save","ai-key-del","ai-suggest","ai-pick","tadmin-open","tadmin-block","tadmin-tab","fbadmin-done","notice-add","notice-del","note-filter","note-req","note-req-send","note-req-cancel","nudge-open","nudge-all","nudge-clear","acct-del-open","acct-del-yes","create","edit-room","dup","dup-list","del","del-yes","del-ask","del-room","status","start-now","unit-pick","toggle","save-feedback","class-fb","pin","pin-move","pin-clear",
   "present","present-exit","pmode","pnav","pq","pper","pnames","prand","fullscreen","export","export-go","save-tset","tpl-save-open","tpl-save","tpl-cancel","use-tpl","create-save","draft-save","publish-draft","discard-form",
   "preview","preview-form","preview-home","qr","copy-link","save-share","mcourse","course-new","course-edit","course-gadd","course-gdel","course-save","course-del","course-del-yes",
   "roster-open","roster-add","roster-reissue","roster-del","roster-print","rprint-back","rprint-go","lv-rec","lv-rec-f","lv-rec-csv","lv-memf","lv-note-del","lv-note-del-no","lv-note-del-yes","lv-nf","gsel","asg-add-open","asg-add-cancel","asg-add","asg-st","racts","mview","sview","sfilter","sgo","snav","ttab","mfilter","open-student","goal","tpl","st-add","st-del","depth"]);
@@ -7485,7 +7485,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-21h";
+const APP_VERSION = "2026-12-21i";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -8412,6 +8412,72 @@ function tsvParse(txt){                                            // 엑셀 복
   if(cur !== "" || row.length){ row.push(cur); rows.push(row) }
   return rows.filter(r => r.some(x => x.trim()));
 }
+/* 📄 나이스 세특 파일: 엑셀(.xlsx — 학생 한 줄) 또는 한글(.hwp — HWPML, 쪽이 바뀌며 갈라진 칸은 앞 학생 글에 이어 붙임) */
+async function unzipText(buf, want){                               // .xlsx(zip)에서 원하는 파일만 글자로 (중앙 디렉터리 기준)
+  const u = new Uint8Array(buf), dv = new DataView(buf), out = {}; let e = -1;
+  for(let i = u.length - 22; i >= Math.max(0, u.length - 66000); i--) if(dv.getUint32(i, true) === 0x06054b50){ e = i; break }
+  if(e < 0) return null;
+  let p = dv.getUint32(e + 16, true); const n = dv.getUint16(e + 10, true), td = new TextDecoder();
+  for(let k = 0; k < n; k++){
+    if(dv.getUint32(p, true) !== 0x02014b50) break;
+    const m = dv.getUint16(p + 10, true), cs = dv.getUint32(p + 20, true), fl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    const name = td.decode(u.subarray(p + 46, p + 46 + fl)); p += 46 + fl + xl + cl;
+    if(!want(name)) continue;
+    const d0 = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), raw = u.subarray(d0, d0 + cs);
+    if(m === 0) out[name] = td.decode(raw);
+    else if(m === 8 && typeof DecompressionStream === "function") out[name] = await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+  }
+  return out;
+}
+async function xlsxRows(buf){
+  const fs = await unzipText(buf, n => /^xl\/(sharedStrings\.xml|worksheets\/sheet\d+\.xml)$/.test(n)); if(!fs) return null;
+  const sh = Object.keys(fs).filter(n => /sheet\d+/.test(n)).sort((a, b) => +a.match(/(\d+)\.xml/)[1] - +b.match(/(\d+)\.xml/)[1])[0]; if(!sh) return null;
+  const P = x => new DOMParser().parseFromString(x, "application/xml"), tx = el => [...el.getElementsByTagName("t")].map(t => t.textContent).join("");
+  const ss = fs["xl/sharedStrings.xml"] ? [...P(fs["xl/sharedStrings.xml"]).getElementsByTagName("si")].map(tx) : [];
+  const col = r => { let n = 0; for(const ch of (r.match(/^[A-Z]+/) || [""])[0]) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1 };
+  return [...P(fs[sh]).getElementsByTagName("row")].map(row => { const a = [];
+    [...row.getElementsByTagName("c")].forEach(c => { const t = c.getAttribute("t"), v = c.getElementsByTagName("v")[0]?.textContent ?? "";
+      a[col(c.getAttribute("r") || "A")] = t === "s" ? (ss[+v] ?? "") : t === "inlineStr" ? tx(c) : v });
+    return Array.from(a, x => (x ?? "").replace(/\r\n?/g, "\n")) });
+}
+function stFromRows(rows){                                         // 머리 줄(성명·세부능력)을 찾아 {subj, stu:[{name, text}]}
+  const hi = rows.findIndex(r => r.some(c => /^성\s*명$/.test((c || "").trim())) && r.some(c => /세부능력/.test(c || ""))); if(hi < 0) return null;
+  const h = rows[hi].map(c => (c || "").replace(/\s/g, "")), ni = h.findIndex(c => c === "성명"), ti = h.findIndex(c => /세부능력/.test(c)), si = h.findIndex(c => c === "과목");
+  const stu = []; let subj = "";
+  rows.slice(hi + 1).forEach(r => { const nm = (r[ni] || "").trim(), t = (r[ti] || "").trim(); if(si >= 0 && !subj) subj = (r[si] || "").trim();
+    if(nm && t) stu.push({name:nm, text:t}); else if(!nm && t && stu.length) stu[stu.length - 1].text += t });   // 쪽이 바뀌며 갈라진 칸
+  return stu.length ? {subj, stu} : null;
+}
+function hwpSeteuk(xml){
+  const d = new DOMParser().parseFromString(xml, "application/xml"); if(d.querySelector("parsererror") || !d.querySelector("HWPML")) return null;
+  const txt = c => [...c.querySelectorAll("P")].map(p => [...p.querySelectorAll("CHAR")].map(x => x.textContent).join("")).join("\n").trim();
+  const rows = []; let subj = "";
+  d.querySelectorAll("TABLE").forEach(t => { [...t.querySelectorAll(":scope > ROW")].forEach(r => { const a = [];
+    [...r.querySelectorAll(":scope > CELL")].forEach(c => { a[+c.getAttribute("ColAddr")] = txt(c) });
+    const one = a.filter(Boolean).join(" "), m = one.match(/교과목\s*:\s*(.+?)\s*(\(\d+\))?$/); if(m && !subj) subj = m[1].trim();
+    rows.push(Array.from(a, x => x ?? "")) }) });
+  const hi = rows.findIndex(r => r.some(c => /^성\s*명$/.test(c.trim())) && r.some(c => /세부능력/.test(c)));
+  if(hi < 0) return null;
+  const head = rows[hi], body = rows.filter((r, i) => i > hi && !(r.some(c => /^성\s*명$/.test(c.trim())) && r.some(c => /세부능력/.test(c))) && r.length >= head.length);
+  const res = stFromRows([head, ...body]); if(res && subj) res.subj = subj; return res;
+}
+async function stFile(files){
+  const f = MSGF(), st = stF(), sel = new Set(f.sel), miss = []; let hit = 0, bad = 0;
+  for(const file of [...files]){
+    let t = null;
+    try{
+      if(/\.xlsx$/i.test(file.name)){ const rows = await xlsxRows(await file.arrayBuffer()); t = rows && stFromRows(rows) }
+      else{ const x = (await file.text()).replace(/^\uFEFF/, ""); t = x.trimStart().startsWith("<") ? hwpSeteuk(x) : null }
+    }catch(e){ t = null }
+    if(!t){ bad++; continue }
+    if(t.subj && !(st.subj || "").trim()) st.subj = t.subj;
+    t.stu.forEach(x => { const m = scoreMatch("", x.name); if(!m){ miss.push(x.name); return } st.v[m.id] = x.text; sel.add(m.id); hit++ });
+  }
+  f.sel = [...sel]; renderModal();
+  const over = f.sel.filter(id => st.max && neisBytes(st.v[id]) > st.max).length;
+  toast(bad && !hit ? "이 파일은 읽지 못했어요. 나이스에서 받은 세특 엑셀(.xlsx)이나 한글(.hwp) 파일을 넣어 주세요."
+    : `${hit}명의 세특을 넣었어요.` + (over ? ` ${st.max}바이트를 넘는 학생 ${over}명이 빨간색으로 보여요.` : "") + (miss.length ? ` 명단에서 찾지 못한 학생 ${miss.length}명: ${miss.slice(0, 4).join(", ")}${miss.length > 4 ? " 외" : ""} — 직접 골라 세특을 넣어 주세요.` : "") + (bad ? ` 읽지 못한 파일 ${bad}개.` : ""));
+}
 function stPaste(){                                               // ‘학번 · 이름 · 세특’ (첫 줄이 제목 줄이면 건너뜀). 학번이 달라도 이름으로
   const f = MSGF(), st = stF(), rows = tsvParse(document.getElementById("st-paste")?.value || ""), sel = new Set(f.sel), miss = []; let hit = 0;
   if(!rows.length){ toast("엑셀에서 ‘학번 · 이름 · 세특’ 칸을 복사해 붙여 넣어 주세요."); return }
@@ -8943,8 +9009,11 @@ function stMsgHTML(f, stp, who){
     <section class="mstep">${stp(2, "세특 넣기")}
       <div class="row st-opt"><div class="q"><label for="st-subj">과목</label><input type="text" id="st-subj" maxlength="30" value="${esc(st.subj)}" placeholder="예: 한국사2"></div>
         <div class="q"><label for="st-max">바이트 한도</label><select id="st-max">${[[1500, "1500바이트"], [1000, "1000바이트"], [0, "확인 안 함"]].map(([v, l]) => `<option value="${v}" ${+st.max === v ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
-      <div class="sc-in"><textarea id="st-paste" rows="3" placeholder="학번&#9;이름&#9;세특&#10;10301&#9;김가온&#9;…"></textarea>
-        <div class="row sc-in-f"><p class="hint">엑셀에서 학번·이름·세특 칸을 복사해 붙여 넣어요. 나이스 학번이어도 이름으로 찾아요.</p><button class="btn sm pri" type="button" data-a="st-paste">넣기</button></div></div>
+      <div class="seg sc-how" role="tablist"><button type="button" data-a="st-how" data-v="neis" aria-pressed="${S.stIn !== "paste"}">${ic("file-text", "sm")} 나이스 파일</button><button type="button" data-a="st-how" data-v="paste" aria-pressed="${S.stIn === "paste"}">${ic("clipboard", "sm")} 엑셀 붙여 넣기</button></div>
+      ${S.stIn !== "paste" ? `<div class="sc-in"><label class="btn sm pri">${ic("file-text", "sm")} 나이스 세특 파일 고르기<input type="file" id="st-file" accept=".xlsx,.hwp,.xml,.hml" multiple hidden></label>
+        <p class="hint">나이스 ‘과목별 세부능력 및 특기사항’을 <b>엑셀(.xlsx)</b>로 받아 그대로 넣어요(한글 .hwp도 돼요). 반이 여러 개면 함께 골라요. 과목은 파일에서 채우고, 학생은 이름으로 찾아요.</p></div>`
+      : `<div class="sc-in"><textarea id="st-paste" rows="3" placeholder="학번&#9;이름&#9;세특&#10;10301&#9;김가온&#9;…"></textarea>
+        <div class="row sc-in-f"><p class="hint">엑셀에서 학번·이름·세특 칸을 복사해 붙여 넣어요. 나이스 학번이어도 이름으로 찾아요.</p><button class="btn sm pri" type="button" data-a="st-paste">넣기</button></div></div>`}
       <div id="st-table">${stTableHTML(f)}</div></section>
     <section class="mstep">${stp(3, "안내 멘트")}
       <div class="q"><label for="st-title">제목</label><input type="text" id="st-title" maxlength="60" value="${esc(st.title)}"></div>
@@ -11013,6 +11082,7 @@ document.addEventListener("change", e => {
   }
   if(el.id === "st-max"){ stF().max = +el.value; stRefresh(); return }
   if(/^mlog-(per|kind|from|to)$/.test(el.id)){ const o = S.msgLog || (S.msgLog = {per:"term", kind:"all", from:"", to:""}); o[el.id.slice(5)] = el.value; renderModal(); return }
+  if(el.id === "st-file"){ if(el.files?.length) stFile(el.files); return }
   if(el.id === "sc-file"){ if(el.files?.length) scoreFile(el.files); return }
   if(el.id === "h-label"){ S.hlabel = el.value; lsSet("nonjae.hlabel", S.hlabel); render(); return }
   if(el.id === "m-unit"){ S.munit = {...(S.munit || {}), [S.mcourse]: el.value === "*all" ? null : el.value}; render(); return }
@@ -12032,6 +12102,7 @@ async function act(a, b){
     case "sc-how": S.scIn = b.dataset.v; renderModal(); return;
     case "msg-log": msgLogExport(); return;
     case "st-paste": stPaste(); return;
+    case "st-how": S.stIn = b.dataset.v; renderModal(); return;
     case "st-ins": { const ta = document.getElementById("st-tpl"); if(!ta) return; const a = ta.selectionStart ?? ta.value.length, e = ta.selectionEnd ?? a; ta.value = ta.value.slice(0, a) + b.dataset.v + ta.value.slice(e); stF().tpl = ta.value; ta.focus(); ta.setSelectionRange(a + b.dataset.v.length, a + b.dataset.v.length); const pv = document.getElementById("st-prev"); if(pv) pv.textContent = stPreview(MSGF()); return }
     case "st-tpl-reset": stF().tpl = ST_TPL; renderModal(); return;
     case "msg-body": S.msgBodyX = S.msgBodyX === b.dataset.v ? null : b.dataset.v; renderModal(); return;
