@@ -6,6 +6,12 @@
 
 ---
 
+## 2026-12-21k — 폰 화면(시트)에서 좌우 잘림
+- 원인: 폰은 html zoom 0.9. 이때 position:fixed .modal-bg.sheet 안의 width:auto 그리드 .modal이 뷰포트보다 넓게 잡힘(크롬·iOS 공통) + 그리드 칸이 표 최소 폭만큼 늘어남.
+- .modal-bg.sheet .modal: width:100%;min-width:0;grid-template-columns:minmax(0,1fr). .mitem[open]도 minmax(0,1fr).
+- 보낸 안내 표: .mres-w(가로 스크롤 감싸개), 이름 칸 inline(줄바꿈 가능), 폰에서 머리 줄 줄바꿈·칸 여백 축소, '응답 시각' 12/21 17:53.
+- zoom 0.81/0.9/1.08 × 보낸 안내·점수·세특·명단 시트에서 화면 밖으로 나가는 요소 0 확인.
+
 ## 2026-12-21j — 창 다시 그릴 때 스크롤 유지
 - renderModal: 같은 창·같은 탭(el.dataset.mk = type|tab)을 다시 그리면 .modal-bg/.modal scrollTop 복원(출석부는 기존 attKeep). 닫으면 mk 지워 다음에 열 때는 맨 위.
 - 증상: 점수 안내 [엑셀 붙여 넣기] 탭 등 창 안 버튼을 누르면 맨 위로 튐.

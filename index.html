@@ -778,7 +778,7 @@ details.cfold > div{padding:2px 20px 16px;display:grid;gap:12px}
   .ptable.rost td[colspan]{display:block;grid-column:1/-1}
   .modal-bg.sheet .rsearch{position:sticky;top:calc(46px + env(safe-area-inset-top,0px));z-index:2;background:var(--bg);margin:0 -16px;padding:8px 16px}
   .modal-bg.sheet{display:block;padding:0;background:var(--bg);overflow:auto;overscroll-behavior:contain}
-  .modal-bg.sheet .modal{max-width:none;width:auto;min-height:100%;max-height:none;overflow:visible;border-radius:0;box-shadow:none;background:var(--bg);padding:0 16px calc(24px + env(safe-area-inset-bottom,0px));align-content:start}
+  .modal-bg.sheet .modal{max-width:none;width:100%;min-width:0;grid-template-columns:minmax(0,1fr);min-height:100%;max-height:none;overflow:visible;border-radius:0;box-shadow:none;background:var(--bg);padding:0 16px calc(24px + env(safe-area-inset-bottom,0px));align-content:start}
   .sheet-back{display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:3;margin:0 -16px 4px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;border:0;border-bottom:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-weight:700;cursor:pointer;text-align:left}
 }
 .modal textarea{min-height:160px;font-family:var(--f-mono);font-size:13px;background-image:none}
@@ -1029,11 +1029,12 @@ a.autolink{color:var(--accent);text-decoration:underline;text-underline-offset:2
 .mlog .btn small{font-weight:400;opacity:.8}.mlog-d{display:inline-flex;gap:4px;align-items:center}
 .msent{max-height:none;overflow:visible}
 .mitem>summary .mchev{color:var(--muted);transition:transform .15s;display:inline-flex}.mitem[open]>summary .mchev{transform:rotate(180deg)}
-.mitem[open]{display:grid;gap:10px}
+.mitem[open]{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
 .mqs{margin:0;padding-left:0;list-style:none;display:grid;gap:2px}.mqs b{color:var(--fg);margin-right:4px}
 .mres{border:1px solid var(--line);border-radius:10px;border-collapse:separate;border-spacing:0;overflow:hidden}.mres tr:last-child td{border-bottom:0}.mres td{vertical-align:middle}
 .mres thead th{position:static;white-space:nowrap}
-.mres-n{display:inline-flex;align-items:center;gap:4px}
+.mres-n{display:inline}.mres-n .sc-bd{vertical-align:middle;margin-left:2px}.mres{width:100%}.mres-t{word-break:keep-all;min-width:44px}.mres-w{overflow-x:auto;min-width:0;max-width:100%}
+@media (max-width:640px){.mres thead th{white-space:normal;word-break:keep-all}.mres th,.mres td{padding:8px 6px}.mres td{font-size:14px}}
 .sc-bd{border:0;background:none;color:var(--muted);width:24px;height:24px;border-radius:6px;display:inline-grid;place-items:center;cursor:pointer}.sc-bd:hover{background:var(--sunk);color:var(--fg)}
 .scb-t{white-space:pre-wrap;margin:6px 0 0;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:8px;max-width:420px}
 .mact{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.mact-r{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -7485,7 +7486,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-21j";
+const APP_VERSION = "2026-12-21k";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -8735,7 +8736,7 @@ function msgModalHTML(m){
       const pend = isSc ? rc.filter(x => !x.answered_at) : un;
       const qShort = (q, i) => /이의/.test(q) ? "이의 제기" : /수정/.test(q) ? "수정 요청" : /확인/.test(q) ? "확인 여부" : `질문 ${i + 1}`, anyAns = ans.length > 0, bOpen = S.msgBody === b.batch;
       const body = isSc ? `${ask.length ? `<ol class="mqs small muted">${ask.map((q, i) => `<li><b>${esc(qShort(q, i))}</b> ${esc(q)}</li>`).join("")}</ol>` : ""}
-        <table class="sctbl scres mres"><thead><tr><th>학생</th>${ask.map((q, i) => `<th>${esc(qShort(q, i))}</th>`).join("")}${anyAns ? "<th>응답일시</th>" : ""}</tr></thead><tbody>${rc.map(x => `<tr class="${x.answers?.[1] === true ? "obj" : ""}"><td><span class="mres-n">${esc(msgName(x.sid))}${x.body ? `<button class="sc-bd" type="button" data-a="msg-body" data-v="${esc(b.batch + "|" + x.sid)}" aria-label="보낸 내용 보기" title="보낸 내용 보기">${ic("file-text", "sm")}</button>` : ""}</span>${x.body && S.msgBodyX === b.batch + "|" + x.sid ? `<p class="small scb-t">${esc(x.body)}</p>` : ""}</td>${ask.map((q, i) => `<td>${x.answered_at ? `<b class="yn ${x.answers?.[i] ? "y" : "n"}">${ynOf(x.answers?.[i])}</b>` : `<span class="muted small">${x.read_at ? "읽음" : "미응답"}</span>`}</td>`).join("")}${anyAns ? `<td class="small">${x.answered_at ? esc(fmt(Date.parse(x.answered_at) || x.answered_at)) : ""}</td>` : ""}</tr>`).join("")}</tbody></table>`
+        <div class="mres-w"><table class="sctbl scres mres"><thead><tr><th>학생</th>${ask.map((q, i) => `<th>${esc(qShort(q, i))}</th>`).join("")}${anyAns ? "<th>응답 시각</th>" : ""}</tr></thead><tbody>${rc.map(x => `<tr class="${x.answers?.[1] === true ? "obj" : ""}"><td><span class="mres-n">${esc(msgName(x.sid))}${x.body ? `<button class="sc-bd" type="button" data-a="msg-body" data-v="${esc(b.batch + "|" + x.sid)}" aria-label="보낸 내용 보기" title="보낸 내용 보기">${ic("file-text", "sm")}</button>` : ""}</span>${x.body && S.msgBodyX === b.batch + "|" + x.sid ? `<p class="small scb-t">${esc(x.body)}</p>` : ""}</td>${ask.map((q, i) => `<td>${x.answered_at ? `<b class="yn ${x.answers?.[i] ? "y" : "n"}">${ynOf(x.answers?.[i])}</b>` : `<span class="muted small">${x.read_at ? "읽음" : "미응답"}</span>`}</td>`).join("")}${anyAns ? `<td class="small mres-t">${x.answered_at ? esc(msgDT(x.answered_at).slice(5).replace("-", "/")) : ""}</td>` : ""}</tr>`).join("")}</tbody></table></div>`
         : `<p class="mbody">${lnk(b.body)}</p><div class="mrcs">${rd.map(x => lab(x, true)).join("")}${un.map(x => lab(x, false)).join("")}</div>`;
       return `<details class="mitem${isSc ? " sc" : ""}" data-keep="msg-${esc(b.batch)}" ${S.advOpen?.["msg-" + b.batch] ? "open" : ""}><summary><span class="mt"><b>${isSc ? ic("report-analytics", "sm") + " " : ""}${esc(b.title || String(b.body).slice(0, 40))}</b><small>${esc(fmt(at))} · ${rc.length === 1 ? esc(msgName(rc[0].sid)) : `${rc.length}명`}</small></span>${badge}<span class="mchev">${ic("chevron-down", "sm")}</span></summary>
         ${body}
