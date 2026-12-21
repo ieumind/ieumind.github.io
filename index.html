@@ -1005,6 +1005,20 @@ a.autolink{color:var(--accent);text-decoration:underline;text-underline-offset:2
 .pguide .pg-out{margin-top:14px}.pguide .pg-out textarea,#c-pguide{min-height:260px;font-size:13.5px;line-height:1.6}
 .pg-err{color:var(--warn);font-weight:600}
 .modal.wide{max-width:min(760px,100%)}.sctbl th .btn{white-space:nowrap}
+/* 점수 안내: 단계 카드 — 카드 사이 16px, 카드 안 10px로 맞춘다 */
+.mlead{margin:0 0 4px}
+.mstep{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:10px;margin-top:16px;background:var(--surface)}
+.mstep>*{min-width:0}.mstep .q{margin:0}.mstep .hint{margin:0}
+.mstep-h{display:flex;align-items:center;gap:8px;font-size:15px}.mstep-h .sn{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;background:var(--accent);color:var(--accent-ink,#fff);font-size:12.5px;font-weight:700;flex:0 0 auto}
+.mstep-who > .q > label:first-child{display:none}
+.sc-how{display:flex;width:100%;max-width:380px}.sc-how button{flex:1 1 0}
+.sc-in{display:grid;gap:8px}.sc-in textarea{min-height:84px;font-family:var(--f-mono);font-size:13px}
+.sc-in-f{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:nowrap}.sc-in-f .hint{flex:1}
+.sc-tbl-h{margin-top:2px}
+.sctbl th .row{position:relative;flex-wrap:nowrap}.sctbl th input{padding-right:28px}
+.sc-x{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);width:24px;height:24px;border-radius:6px;display:grid;place-items:center;cursor:pointer}.sc-x:hover{background:var(--sunk);color:var(--ink)}
+.sctbl thead th{vertical-align:middle}.sctbl thead th:last-child .btn{padding:4px 8px}
+.sc-in > label.btn{justify-self:start}.sctbl td{vertical-align:middle}.mstep .sctbl th input{min-width:150px}.mstep .sctbl td input{min-width:70px}
 .scpaste{border:1px dashed var(--line);border-radius:10px;padding:8px 10px}.scpaste>summary{cursor:pointer;font-weight:600}.scpaste textarea{min-height:90px;font-family:var(--f-mono);font-size:13px}
 .sctbl-wrap{overflow:auto;max-height:min(40vh,320px);border:1px solid var(--line);border-radius:10px}
 .sctbl{border-collapse:collapse;width:100%;font-size:14px}.sctbl th,.sctbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
@@ -2942,7 +2956,7 @@ const Auth = (() => { let t = null; return Object.freeze({ set(v){ if(t === null
 Object.defineProperty(S, "canTeach", {get: () => Auth.teacher, set(){} });        // 예전 코드 호환: 읽기만
 const isTeacher = () => Auth.teacher && S.role === "teacher";                       // 교사 권한 + 교사 화면(학생 화면 미리보기 중이면 false)
 /* 교사만 쓰는 동작: 학생 권한으로는 버튼이 없을 뿐 아니라 호출해도 실행되지 않는다 */
-const TEACHER_ACTS = new Set(["msg-draft-save","msg-draft-del","msg-draft-open","msg-draft-new","bell-open","cport-csv","cport-csv-go","c-seg","c-unit-pick","cinfo-edit","munit","unit-set","unit-rename","unit-save","ufold","att-open","att-close","att-cell","att-day","att-fill","att-deldate","att-adddate","att-month-days","att-csv","att-send","pg-facts","avatar-del","pg-mode","pg-type","pg-gen","pg-copy","pg-apply","msg-kind","sc-iadd","sc-idel","sc-paste","sc-ins","sc-tpl-reset","sc-export","msg-open","msg-tab","msg-all","msg-none","msg-cls","msg-send","msg-del","msg-withdraw","msg-repush","note-share","c-course","tname-open","tname-later","tname-save","q-custom","q-add","q-del","q-move","course-archive","courses-more","courses-arch","port-student","port-open","stu-close","stu-nav","tmr-start","tmr-add","tmr-pause","tmr-resume","tmr-stop","note-files","note-memoreq","ctx-img-del","lv-state","lv-team","lv-mute","lv-jhide","lv-note-del","lv-nick-reset","lv-del","lv-auto","qfb","qfb-close","fb-chip","pick-tool","mem-open","mem-cls","mem-all","mem-none","course-gsplit","ai-setup","ai-key-save","ai-key-del","ai-suggest","ai-pick","tadmin-open","tadmin-block","tadmin-tab","fbadmin-done","notice-add","notice-del","note-filter","note-req","note-req-send","note-req-cancel","nudge-open","nudge-all","nudge-clear","acct-del-open","acct-del-yes","create","edit-room","dup","dup-list","del","del-yes","del-ask","del-room","status","start-now","unit-pick","toggle","save-feedback","class-fb","pin","pin-move","pin-clear",
+const TEACHER_ACTS = new Set(["msg-draft-save","msg-draft-del","msg-draft-open","msg-draft-new","bell-open","cport-csv","cport-csv-go","c-seg","c-unit-pick","cinfo-edit","munit","unit-set","unit-rename","unit-save","ufold","att-open","att-close","att-cell","att-day","att-fill","att-deldate","att-adddate","att-month-days","att-csv","att-send","pg-facts","avatar-del","pg-mode","pg-type","pg-gen","pg-copy","pg-apply","msg-kind","sc-iadd","sc-idel","sc-paste","sc-how","sc-ins","sc-tpl-reset","sc-export","msg-open","msg-tab","msg-all","msg-none","msg-cls","msg-send","msg-del","msg-withdraw","msg-repush","note-share","c-course","tname-open","tname-later","tname-save","q-custom","q-add","q-del","q-move","course-archive","courses-more","courses-arch","port-student","port-open","stu-close","stu-nav","tmr-start","tmr-add","tmr-pause","tmr-resume","tmr-stop","note-files","note-memoreq","ctx-img-del","lv-state","lv-team","lv-mute","lv-jhide","lv-note-del","lv-nick-reset","lv-del","lv-auto","qfb","qfb-close","fb-chip","pick-tool","mem-open","mem-cls","mem-all","mem-none","course-gsplit","ai-setup","ai-key-save","ai-key-del","ai-suggest","ai-pick","tadmin-open","tadmin-block","tadmin-tab","fbadmin-done","notice-add","notice-del","note-filter","note-req","note-req-send","note-req-cancel","nudge-open","nudge-all","nudge-clear","acct-del-open","acct-del-yes","create","edit-room","dup","dup-list","del","del-yes","del-ask","del-room","status","start-now","unit-pick","toggle","save-feedback","class-fb","pin","pin-move","pin-clear",
   "present","present-exit","pmode","pnav","pq","pper","pnames","prand","fullscreen","export","export-go","save-tset","tpl-save-open","tpl-save","tpl-cancel","use-tpl","create-save","draft-save","publish-draft","discard-form",
   "preview","preview-form","preview-home","qr","copy-link","save-share","mcourse","course-new","course-edit","course-gadd","course-gdel","course-save","course-del","course-del-yes",
   "roster-open","roster-add","roster-reissue","roster-del","roster-print","rprint-back","rprint-go","lv-rec","lv-rec-f","lv-rec-csv","lv-memf","lv-note-del","lv-note-del-no","lv-note-del-yes","lv-nf","gsel","asg-add-open","asg-add-cancel","asg-add","asg-st","racts","mview","sview","sfilter","sgo","snav","ttab","mfilter","open-student","goal","tpl","st-add","st-del","depth"]);
@@ -7441,7 +7455,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-21c";
+const APP_VERSION = "2026-12-21d";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -8354,10 +8368,10 @@ const scoreBody = (sc, x) => (sc.tpl || SCORE_TPL).split("{학생명}").join(x.n
 const scoreRows = f => { const sel = new Set(f.sel); return msgRoster().filter(x => sel.has(x.id)) };
 function scoreTableHTML(f){
   const sc = scoreF(), rows = scoreRows(f);
-  return `<div class="sctbl-wrap"><table class="sctbl"><thead><tr><th>학생</th>${sc.items.map((n, i) => `<th><span class="row" style="gap:4px;flex-wrap:nowrap"><input type="text" data-an="${i}" value="${esc(n)}" maxlength="30" aria-label="${i + 1}번 수행평가 이름">${sc.items.length > 1 ? `<button class="btn sm" type="button" data-a="sc-idel" data-v="${i}" aria-label="${i + 1}번 수행평가 빼기">${ic("x", "sm")}</button>` : ""}</span></th>`).join("")}
+  return `<div class="sctbl-wrap"><table class="sctbl"><thead><tr><th>학생</th>${sc.items.map((n, i) => `<th><span class="row" style="gap:4px;flex-wrap:nowrap"><input type="text" data-an="${i}" value="${esc(n)}" maxlength="30" aria-label="${i + 1}번 수행평가 이름">${sc.items.length > 1 ? `<button class="sc-x" type="button" data-a="sc-idel" data-v="${i}" aria-label="${i + 1}번 수행평가 빼기" title="이 평가 빼기">${ic("x", "sm")}</button>` : ""}</span></th>`).join("")}
       <th><button class="btn sm" type="button" data-a="sc-iadd" ${sc.items.length >= 8 ? "disabled" : ""}>+ 평가</button></th></tr></thead>
     <tbody>${rows.map(x => `<tr><td>${esc(rosterLabel(x))}</td>${sc.items.map((n, i) => `<td><input type="text" inputmode="decimal" data-sc="${esc(x.id)}" data-i="${i}" value="${esc(sc.v[x.id]?.[i] ?? "")}" maxlength="20" aria-label="${esc(rosterLabel(x))} ${esc(n)} 점수"></td>`).join("")}<td></td></tr>`).join("")
-      || `<tr><td colspan="${sc.items.length + 2}" class="muted small">위에서 학생을 고르거나, 아래에 엑셀 표를 붙여 넣으면 학생이 채워져요.</td></tr>`}</tbody></table></div>`;
+      || `<tr><td colspan="${sc.items.length + 2}" class="muted small">①에서 학생을 고르거나, 위에서 파일·표를 넣으면 학생이 채워져요.</td></tr>`}</tbody></table></div>`;
 }
 function scorePreview(f){
   const sc = scoreF(), x = scoreRows(f)[0] || {id:"", name:"김가온"};
@@ -8500,23 +8514,25 @@ function msgModalHTML(m){
       <div class="q"><label for="msg-title">제목 <span class="opt">(선택)</span></label><input type="text" id="msg-title" maxlength="60" value="${esc(f.title)}" placeholder="예: 수행평가 보충 안내"></div>
       <div class="q"><label for="msg-body">내용 <span class="req">*</span></label><textarea id="msg-body" class="msg-ta" rows="4" maxlength="1000" placeholder="예: 지난 시간 결석해서 3·1 운동 활동을 아직 못 했어요. 이번 주 금요일까지 해 주세요.">${esc(f.body)}</textarea></div>`;
     }else{
-      const sc = scoreF();
-      h += `<p class="small muted">학생마다 <b>자기 점수만</b> 담긴 안내가 가요. 학생은 안내를 본 뒤 아래 질문에 <b>예/아니오</b>로 답하고, 선생님은 ‘보낸 안내’에서 응답을 <b>엑셀 파일</b>로 받아요.</p>
-      ${msgPickerHTML(f)}
-      <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><label class="btn sm">${ic("file-text", "sm")} 나이스 성적 파일 넣기<input type="file" id="sc-file" accept=".hwp,.xml,.hml" multiple hidden></label>
-        <span class="small muted">나이스 ‘수행평가 강의실별 일람표’(.hwp)를 그대로 넣으면 평가 이름·만점·점수가 채워져요. 반이 여러 개면 파일을 함께 골라요. 학생은 이름으로 찾아요.</span></div>
-      <details class="scpaste"><summary>${ic("clipboard", "sm")} 엑셀에서 점수 표 붙여 넣기</summary>
-        <p class="hint">엑셀에서 <b>학번 · 이름 · 점수A · 점수B…</b> 칸을 복사해 붙여 넣으세요. 첫 줄이 ‘학번 이름 보고서 발표’ 같은 제목 줄이면 평가 이름도 함께 들어가요. 붙여 넣은 학생은 자동으로 골라져요.</p>
-        <textarea id="sc-paste" rows="4" placeholder="학번&#9;이름&#9;보고서&#9;발표&#10;10301&#9;김가온&#9;18&#9;27&#10;10302&#9;나다은&#9;20&#9;25"></textarea>
-        <div class="row end"><button class="btn sm pri" type="button" data-a="sc-paste">붙여 넣은 표 넣기</button></div></details>
-      <div class="q"><label>점수 <span class="req">*</span> <span class="opt">고른 학생마다 입력 · 평가 이름도 고칠 수 있어요</span></label><div id="sc-table">${scoreTableHTML(f)}</div></div>
-      <div class="q"><label for="sc-title">제목</label><input type="text" id="sc-title" maxlength="60" value="${esc(sc.title)}"></div>
-      <div class="q"><label for="sc-tpl">안내 멘트 <span class="opt">{학생명}·{점수}·{총점} 자리에 학생마다 채워져요 · 평가 이름 끝에 (35)처럼 적으면 만점으로 보여요</span></label>
-        <textarea id="sc-tpl" class="msg-ta" rows="3" maxlength="1500">${esc(sc.tpl)}</textarea>
-        <div class="row" style="gap:6px;margin-top:4px"><button class="btn sm" type="button" data-a="sc-ins" data-v="{학생명}">+ {학생명}</button><button class="btn sm" type="button" data-a="sc-ins" data-v="{점수}">+ {점수}</button><button class="btn sm" type="button" data-a="sc-ins" data-v="{총점}">+ {총점}</button><button class="linkbtn small" type="button" data-a="sc-tpl-reset">기본 멘트로</button></div></div>
-      <div class="scprev"><div class="small muted">미리보기 (${scoreRows(f).length ? "첫 학생" : "예시"})</div><p id="sc-prev">${esc(scorePreview(f))}</p></div>
-      <div class="q"><label>학생에게 물을 질문 <span class="opt">예/아니오로 답해요</span></label>
-        ${sc.ask.map((q, i) => `<div class="grow"><span class="in">${i + 1}</span><input type="text" data-ask="${i}" maxlength="100" value="${esc(q)}" aria-label="${i + 1}번 질문"></div>`).join("")}</div>`;
+      const sc = scoreF(), how = S.scIn === "paste" ? "paste" : "neis", st = (n, t, x = "") => `<div class="mstep-h"><span class="sn">${n}</span><b>${t}</b>${x}</div>`;
+      h += `<p class="small muted mlead">학생마다 <b>자기 점수만</b> 담긴 안내가 가요. 학생은 예/아니오로 답하고, 응답은 ‘보낸 안내’에서 엑셀로 받아요.</p>
+      <section class="mstep mstep-who">${st(1, "받는 학생", ` <span class="pill">${f.sel.length}명</span>`)}${msgPickerHTML(f)}</section>
+      <section class="mstep">${st(2, "점수 넣기")}
+        <div class="seg sc-how" role="tablist"><button type="button" data-a="sc-how" data-v="neis" aria-pressed="${how === "neis"}">${ic("file-text", "sm")} 나이스 파일</button><button type="button" data-a="sc-how" data-v="paste" aria-pressed="${how === "paste"}">${ic("clipboard", "sm")} 엑셀 붙여 넣기</button></div>
+        ${how === "neis" ? `<div class="sc-in"><label class="btn sm pri">${ic("file-text", "sm")} 나이스 성적 파일 고르기<input type="file" id="sc-file" accept=".hwp,.xml,.hml" multiple hidden></label>
+          <p class="hint">나이스 ‘수행평가 강의실별 일람표’(.hwp)를 그대로 넣어요. 반이 여러 개면 함께 골라요. 학생은 이름으로 찾아요.</p></div>`
+        : `<div class="sc-in"><textarea id="sc-paste" rows="4" placeholder="학번&#9;이름&#9;보고서&#9;발표&#10;10301&#9;김가온&#9;18&#9;27"></textarea>
+          <div class="row sc-in-f"><p class="hint">엑셀에서 학번·이름·점수 칸을 복사해 붙여 넣어요. 첫 줄이 제목 줄이면 평가 이름도 들어가요.</p><button class="btn sm pri" type="button" data-a="sc-paste">넣기</button></div></div>`}
+        <div class="sc-tbl-h small muted">고른 학생마다 직접 고칠 수 있어요 · 평가 이름 끝 (35)는 만점</div>
+        <div id="sc-table">${scoreTableHTML(f)}</div></section>
+      <section class="mstep">${st(3, "안내 멘트")}
+        <div class="q"><label for="sc-title">제목</label><input type="text" id="sc-title" maxlength="60" value="${esc(sc.title)}"></div>
+        <div class="q"><label for="sc-tpl">멘트 <span class="opt">{학생명}·{점수}·{총점} 자리에 학생마다 채워져요</span></label>
+          <textarea id="sc-tpl" class="msg-ta" rows="5" maxlength="1500">${esc(sc.tpl)}</textarea>
+          <div class="row" style="gap:6px;margin-top:4px"><button class="btn sm" type="button" data-a="sc-ins" data-v="{학생명}">+ {학생명}</button><button class="btn sm" type="button" data-a="sc-ins" data-v="{점수}">+ {점수}</button><button class="btn sm" type="button" data-a="sc-ins" data-v="{총점}">+ {총점}</button><button class="linkbtn small" type="button" data-a="sc-tpl-reset">기본 멘트로</button></div></div>
+        <div class="scprev"><div class="small muted">미리보기 (${scoreRows(f).length ? "첫 학생" : "예시"})</div><p id="sc-prev">${esc(scorePreview(f))}</p></div></section>
+      <section class="mstep">${st(4, "학생에게 물을 질문", ` <span class="opt">예/아니오로 답해요</span>`)}
+        ${sc.ask.map((q, i) => `<div class="grow"><span class="in">${i + 1}</span><input type="text" data-ask="${i}" maxlength="100" value="${esc(q)}" aria-label="${i + 1}번 질문"></div>`).join("")}</section>`;
     }
     h += `${push}<div class="row end"><button class="btn" type="button" data-a="modal-close">닫기</button><button class="btn" type="button" data-a="msg-draft-save">${ic("device-floppy", "sm")} 임시 저장</button><button class="btn pri" type="button" data-a="msg-send" ${S.msgBusy ? "disabled" : ""}>${S.msgBusy ? "보내는 중…" : score ? `점수 안내 보내기${f.sel.length ? ` (${f.sel.length}명)` : ""}` : att ? `출석 현황 보내기${attRows(f).length ? ` (${attRows(f).length}명)` : ""}` : "보내기"}</button></div>`;
   }else{
@@ -11853,6 +11869,7 @@ async function act(a, b){
     case "sc-iadd": { const sc = scoreF(); if(sc.items.length < 8) sc.items.push("수행평가 " + String.fromCharCode(65 + sc.items.length)); break }
     case "sc-idel": { const sc = scoreF(), i = +b.dataset.v; if(sc.items.length > 1){ sc.items.splice(i, 1); Object.values(sc.v).forEach(a => Array.isArray(a) && a.splice(i, 1)) } break }
     case "sc-paste": scorePaste(); return;
+    case "sc-how": S.scIn = b.dataset.v; renderModal(); return;
     case "sc-ins": { const ta = document.getElementById("sc-tpl"), sc = scoreF(); if(!ta) return; const a0 = ta.selectionStart ?? ta.value.length, a1 = ta.selectionEnd ?? a0;
       ta.value = ta.value.slice(0, a0) + b.dataset.v + ta.value.slice(a1); sc.tpl = ta.value; ta.focus(); ta.setSelectionRange(a0 + b.dataset.v.length, a0 + b.dataset.v.length); scoreRefresh(); return }
     case "sc-tpl-reset": scoreF().tpl = SCORE_TPL; break;
