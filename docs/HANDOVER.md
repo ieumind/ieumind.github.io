@@ -6,6 +6,11 @@
 
 ---
 
+## 2026-12-21m — 맨 위로 버튼
+- #totop(지름 40, 반투명): 스크롤이 화면 높이 2배를 넘을 때만 .on. 입력칸·textarea·select·contenteditable에 포커스면 숨김.
+- 스크롤 대상 totopScroller(): 열린 창이 있으면 .modal-bg 또는 .modal 중 실제로 스크롤되는 것, 아니면 window. scroll(capture)·resize·focus·#modal MutationObserver로 갱신(rAF 1회).
+- 위치: snackBottom()(하단 고정 막대) 및 떠 있는 스낵바 위로 --ttb. z-index 55(창 40 위, 스낵바 60 아래). 인쇄 시 숨김.
+
 ## 2026-12-21l — 학생 첫 화면 머리 정리
 - 소개 상자(wbanner)는 처음 들어온 날만(localStorage nonjae.wbseen = 그날 날짜). 활동이 없을 때와 미리보기가 아닌 첫날만. 미리보기는 늘 다시 온 학생처럼(상자 없음).
 - 인사말 아래 .shome-sum: "지금 할 활동 n개 · 마감 임박 n개(24시간 안)" 또는 "지금 할 활동이 없어요".

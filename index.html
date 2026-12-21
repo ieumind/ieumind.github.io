@@ -199,6 +199,11 @@ p{margin:0}
 .toast .sn-t{flex:1;min-width:0}
 .toast .sn-a{flex:0 0 auto;border:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:3px;font:inherit;font-weight:700;padding:6px 8px;margin:-6px -4px -6px 0;border-radius:8px;cursor:pointer;white-space:nowrap}
 .toast .sn-a:hover{background:rgba(255,255,255,.08)}
+.totop{position:fixed;right:max(14px, env(safe-area-inset-right,0px));bottom:calc(max(var(--ttb,0px), env(safe-area-inset-bottom,0px)) + 16px);z-index:55;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb, var(--surface) 88%, transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--fg);box-shadow:0 4px 14px rgba(0,0,0,.14);display:grid;place-items:center;padding:0;cursor:pointer;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .18s,transform .18s,bottom .18s}
+.totop.on{opacity:1;transform:none;pointer-events:auto}.totop:hover{border-color:var(--accent);color:var(--accent)}
+@media (min-width:701px){.totop{right:24px;bottom:calc(var(--ttb,0px) + 24px)}}
+@media (prefers-reduced-motion:reduce){.totop{transition:none}}
+@media print{.totop{display:none!important}}
 @media (min-width:701px){.toast{left:24px;right:auto;width:auto;min-width:300px;max-width:480px;bottom:calc(var(--snb,0px) + 40px)}}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 .empty{padding:22px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:12px}
@@ -2477,6 +2482,7 @@ details.help.helpcta > summary:hover{border-color:var(--accent)}
 <div id="modal"></div>
 <div id="tour"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<button class="totop" id="totop" type="button" aria-label="맨 위로" title="맨 위로" tabindex="-1"></button>
 
 <script>
 /* =========================================================
@@ -2933,11 +2939,39 @@ function toast(msg, opt = {}){
   q.push({msg, act:opt.act});
   if(toast.cur){ clearTimeout(toast.t); toast.t = setTimeout(snackHide, 900) } else snackNext();
 }
+/* ⬆ 맨 위로: 화면 두 장 넘게 내려갔을 때만. 글 쓰는 중엔 숨기고, 아래 고정 막대·안내창 위로 비켜 뜬다. 열린 창(시트) 안에서도 */
+function totopScroller(){
+  const m = document.querySelector("#modal .modal-bg");
+  if(m){ for(const el of [m, m.querySelector(".modal")]){ if(!el) continue; const o = getComputedStyle(el).overflowY; if((o === "auto" || o === "scroll") && el.scrollHeight > el.clientHeight + 2) return el } return null }
+  return window;
+}
+let TT_RAF = 0;
+function totopUpdate(){
+  if(TT_RAF) return;
+  TT_RAF = requestAnimationFrame(() => { TT_RAF = 0;
+    const b = document.getElementById("totop"); if(!b) return; if(!b.firstChild) b.innerHTML = ic("arrow-up");
+    const sc = totopScroller(), y = !sc ? 0 : sc === window ? scrollY : sc.scrollTop, ae = document.activeElement;
+    const typing = ae && (ae.matches?.("input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=file]),textarea,select") || ae.isContentEditable);
+    const on = y > innerHeight * 2 && !typing;
+    if(on){ let off = snackBottom(); const t = document.getElementById("toast");
+      if(t && !t.hidden){ const r = t.getBoundingClientRect(); if(r.height && r.top < innerHeight) off = Math.max(off, innerHeight - r.top) }
+      b.style.setProperty("--ttb", off + "px") }
+    b.classList.toggle("on", on); b.tabIndex = on ? 0 : -1;
+  });
+}
+addEventListener("scroll", totopUpdate, {capture:true, passive:true});
+addEventListener("resize", totopUpdate, {passive:true});
+addEventListener("DOMContentLoaded", () => { const m = document.getElementById("modal"); if(m) new MutationObserver(totopUpdate).observe(m, {childList:true}); totopUpdate() });
+document.addEventListener("focusin", totopUpdate); document.addEventListener("focusout", () => setTimeout(totopUpdate, 50));
+document.addEventListener("click", e => { if(!e.target.closest?.("#totop")) return;
+  const sc = totopScroller(); if(!sc) return;
+  const sm = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  sc.scrollTo({top:0, behavior:sm}); setTimeout(totopUpdate, 400) });
 function snackBottom(){                                     // 화면 맨 아래에 붙은 고정 막대(하단 메뉴·글쓰기 버튼 줄 등)의 높이만큼 띄운다
   let off = 0;
   for(const x of [innerWidth / 2, 24, innerWidth - 24]){
     for(let el of document.elementsFromPoint(x, innerHeight - 3)){
-      if(el.id === "toast" || el.closest?.("#toast")) continue;
+      if(el.id === "toast" || el.closest?.("#toast") || el.id === "totop") continue;
       for(; el && el !== document.body; el = el.parentElement){
         const cs = getComputedStyle(el);
         if(cs.position === "fixed" || cs.position === "sticky"){ const r = el.getBoundingClientRect(); if(r.bottom >= innerHeight - 4 && r.height < innerHeight * .4) off = Math.max(off, innerHeight - r.top); break }
@@ -7493,7 +7527,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-21l";
+const APP_VERSION = "2026-12-21m";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
