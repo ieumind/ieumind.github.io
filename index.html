@@ -7485,7 +7485,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-21i";
+const APP_VERSION = "2026-12-21j";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -9550,7 +9550,7 @@ const PDOWN = {t:null}; addEventListener("pointerdown", e => { PDOWN.t = e.targe
 function renderModal(){
   const m = S.modal, el = document.getElementById("modal");
   if(m?.type === "feedback"){ const t = document.getElementById("fb-body"); if(t) m.body = t.value }   // 다시 그려도 쓰던 내용이 남게
-  if(!m){ el.innerHTML = ""; delete el.dataset.yt; return }
+  if(!m){ el.innerHTML = ""; delete el.dataset.yt; delete el.dataset.mk; return }
   if(m.type !== "yt") delete el.dataset.yt;
   let h = "";
   if(m.type === "msg"){ h = msgModalHTML(m) }
@@ -9695,9 +9695,12 @@ function renderModal(){
       <input type="text" id="share-url" placeholder="https://claude.ai/…" aria-label="공유 링크">
       <div class="row end"><button class="btn" type="button" data-a="modal-close">취소</button><button class="btn pri" type="button" data-a="save-share">저장</button></div>`;
   }
-  const sheet = ["course", "roster", "msg", "rprint", "attend", "lvrec"].includes(m.type), keep = m.type === "attend" ? attKeep() : null;     // 출석부는 다시 그려도 보던 자리 그대로
+  const sheet = ["course", "roster", "msg", "rprint", "attend", "lvrec"].includes(m.type), keep = m.type === "attend" ? attKeep() : null;
+  const mk = m.type + "|" + (m.tab || ""), same = el.dataset.mk === mk, oBg = same ? el.querySelector(".modal-bg")?.scrollTop || 0 : 0, oMd = same ? el.querySelector(".modal")?.scrollTop || 0 : 0;   // 같은 창을 다시 그릴 때(탭·버튼)는 보던 자리 그대로     // 출석부는 다시 그려도 보던 자리 그대로
   if(m.type === "welcome" && !m.fired){ m.fired = true; setTimeout(confetti, 250) }      // 휴대폰에서는 팝업 대신 따로 한 화면으로 열린다
   el.innerHTML = `<div class="modal-bg${sheet ? " sheet" : ""}" data-a="modal-bg"><div class="modal${m.type === "note" ? " lb" : m.type === "msg" || m.type === "yt" ? " wide" : m.type === "attend" ? " xwide" : ""}" role="dialog" aria-modal="true">${sheet ? `<button type="button" class="sheet-back" data-a="${m.type === "rprint" ? "rprint-back" : m.type === "attend" ? "att-close" : "modal-close"}">${ic("arrow-left")} 돌아가기</button>` : ""}${h}</div></div>`;
+  el.dataset.mk = mk;
+  if(same && !keep){ const bg = el.querySelector(".modal-bg"), md = el.querySelector(".modal"); if(bg) bg.scrollTop = oBg; if(md) md.scrollTop = oMd }
   attRestore(keep);
   if(m.type === "qr"){
     const link = linkFor(m.kind || "room", m.id, m.g);
