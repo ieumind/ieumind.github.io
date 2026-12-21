@@ -7441,7 +7441,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-17a";
+const APP_VERSION = "2026-12-21a";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -8331,15 +8331,26 @@ function msgOpen(pre, opt){
   loadMsgSent();
 }
 /* 📊 수행평가 점수 안내: 학생마다 {학생명}·{점수}를 채운 안내 + 예/아니오 질문 → 응답을 엑셀(CSV)로 */
-const SCORE_TPL = "안녕하세요. 온라인 공동교육과정 담당 교사입니다. {학생명} 학생 수행평가 점수입니다. {점수}";
+const SCORE_TPL = "안녕하세요, 수행평가 담당 교사입니다.\n{학생명} 학생의 수행평가 점수를 안내합니다.\n\n{점수}\n\n{총점}\n\n점수에 궁금한 점이 있으면 아래 질문에 답하거나 선생님께 말해 주세요.";
 const SCORE_ASK = ["개별 안내된 수행평가 점수를 확인하셨습니까?", "받은 점수에 이의를 제기합니다."];
 function scoreF(){
   const f = MSGF();
   if(!f.sc) f.sc = {tpl:lsGet("nonjae.scoretpl") || SCORE_TPL, items:["수행평가 A", "수행평가 B"], v:{}, ask:SCORE_ASK.slice(), title:"수행평가 점수 안내"};
   return f.sc;
 }
-const scoreList = (sc, sid) => sc.items.map((n, i) => `${i + 1}) ${(n || "").trim() || "수행평가 " + (i + 1)} : ${String(sc.v[sid]?.[i] ?? "").trim() || "-"}`).join(" / ");
-const scoreBody = (sc, x) => (sc.tpl || SCORE_TPL).split("{학생명}").join(x.name || "").split("{점수}").join(scoreList(sc, x.id));
+/* 평가 이름 끝의 (35)·[35]·(35점)은 만점으로 읽는다 → “· 카드뉴스 (35점 만점) : 28점”, 한 줄에 하나 */
+const scoreItem = (n, i) => { const t = (n || "").trim() || "수행평가 " + (i + 1), m = t.match(/^(.*?)\s*[(\[]\s*(\d+(?:\.\d+)?)\s*점?\s*[)\]]\s*$/); return m ? {name:m[1].trim() || t, max:+m[2]} : {name:t, max:null} };
+const scoreNum = v => { const t = String(v ?? "").trim(); return t && !isNaN(+t) ? +t : null };
+const scoreFmt = n => (Math.round(n * 100) / 100).toString();
+const scoreList = (sc, sid) => sc.items.map((n, i) => { const it = scoreItem(n, i), raw = String(sc.v[sid]?.[i] ?? "").trim(), v = scoreNum(raw);
+  return `· ${it.name}${it.max != null ? ` (${scoreFmt(it.max)}점 만점)` : ""} : ${!raw ? "-" : v != null ? scoreFmt(v) + "점" : raw}` }).join("\n");
+function scoreTotal(sc, sid){                                     // {총점}: 숫자 점수만 더한다. 만점이 모두 적혀 있으면 “/ 만점”
+  const its = sc.items.map(scoreItem), vs = sc.items.map((n, i) => scoreNum(sc.v[sid]?.[i]));
+  if(!vs.some(v => v != null)) return "총점 : -";
+  const sum = vs.reduce((a, v) => a + (v || 0), 0), allMax = its.every(x => x.max != null), max = its.reduce((a, x) => a + (x.max || 0), 0);
+  return `총점 : ${scoreFmt(sum)}점${allMax ? ` / ${scoreFmt(max)}점` : ""}`;
+}
+const scoreBody = (sc, x) => (sc.tpl || SCORE_TPL).split("{학생명}").join(x.name || "").split("{점수}").join(scoreList(sc, x.id)).split("{총점}").join(scoreTotal(sc, x.id));
 const scoreRows = f => { const sel = new Set(f.sel); return msgRoster().filter(x => sel.has(x.id)) };
 function scoreTableHTML(f){
   const sc = scoreF(), rows = scoreRows(f);
@@ -8456,9 +8467,9 @@ function msgModalHTML(m){
         <div class="row end"><button class="btn sm pri" type="button" data-a="sc-paste">붙여 넣은 표 넣기</button></div></details>
       <div class="q"><label>점수 <span class="req">*</span> <span class="opt">고른 학생마다 입력 · 평가 이름도 고칠 수 있어요</span></label><div id="sc-table">${scoreTableHTML(f)}</div></div>
       <div class="q"><label for="sc-title">제목</label><input type="text" id="sc-title" maxlength="60" value="${esc(sc.title)}"></div>
-      <div class="q"><label for="sc-tpl">안내 멘트 <span class="opt">{학생명}·{점수} 자리에 학생마다 채워져요</span></label>
+      <div class="q"><label for="sc-tpl">안내 멘트 <span class="opt">{학생명}·{점수}·{총점} 자리에 학생마다 채워져요 · 평가 이름 끝에 (35)처럼 적으면 만점으로 보여요</span></label>
         <textarea id="sc-tpl" class="msg-ta" rows="3" maxlength="1500">${esc(sc.tpl)}</textarea>
-        <div class="row" style="gap:6px;margin-top:4px"><button class="btn sm" type="button" data-a="sc-ins" data-v="{학생명}">+ {학생명}</button><button class="btn sm" type="button" data-a="sc-ins" data-v="{점수}">+ {점수}</button><button class="linkbtn small" type="button" data-a="sc-tpl-reset">기본 멘트로</button></div></div>
+        <div class="row" style="gap:6px;margin-top:4px"><button class="btn sm" type="button" data-a="sc-ins" data-v="{학생명}">+ {학생명}</button><button class="btn sm" type="button" data-a="sc-ins" data-v="{점수}">+ {점수}</button><button class="btn sm" type="button" data-a="sc-ins" data-v="{총점}">+ {총점}</button><button class="linkbtn small" type="button" data-a="sc-tpl-reset">기본 멘트로</button></div></div>
       <div class="scprev"><div class="small muted">미리보기 (${scoreRows(f).length ? "첫 학생" : "예시"})</div><p id="sc-prev">${esc(scorePreview(f))}</p></div>
       <div class="q"><label>학생에게 물을 질문 <span class="opt">예/아니오로 답해요</span></label>
         ${sc.ask.map((q, i) => `<div class="grow"><span class="in">${i + 1}</span><input type="text" data-ask="${i}" maxlength="100" value="${esc(q)}" aria-label="${i + 1}번 질문"></div>`).join("")}</div>`;
