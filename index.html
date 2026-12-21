@@ -7441,7 +7441,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-21b";
+const APP_VERSION = "2026-12-21c";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -8368,6 +8368,48 @@ function scoreRefresh(){                                          // 학생을 �
   if(t) t.innerHTML = scoreTableHTML(f);
   if(pv) pv.textContent = scorePreview(f);
 }
+/* 점수 → 명단 학생 찾기: 학번이 맞으면 학번, 아니면(나이스 학번처럼 다르면) 이름으로 — 과목을 골랐으면 그 과목 학생 안에서. 같은 이름이 둘이면 못 찾은 것으로 */
+const scNorm = v => String(v || "").replace(/\s/g, "").toLowerCase();
+const scClean = v => { const t = String(v ?? "").trim().replace(/,/g, ""); return /^-?\d+(\.\d+)?$/.test(t) ? String(+t) : t };   // 28.00 → 28
+function scoreMatch(num, nm){
+  const f = MSGF(), all = msgRoster(), pool = f.crs ? msgPool({...f, q:""}) : all, n = scNorm(nm);
+  if(num){ const x = all.find(y => y.number === num && (!n || scNorm(y.name) === n)) || all.find(y => y.number === num); if(x) return x }
+  if(!n) return null;
+  for(const set of [pool, all]){ const xs = set.filter(y => scNorm(y.name) === n); if(xs.length === 1) return xs[0]; if(xs.length > 1) return null }
+  return null;
+}
+/* 📄 나이스 ‘수행평가 강의실별 일람표’(.hwp로 받지만 속은 HWPML XML): 머리 줄의 평가 이름·만점, 학생마다 이름·점수 */
+function neisParse(xml){
+  const d = new DOMParser().parseFromString(xml, "application/xml");
+  if(d.querySelector("parsererror") || !d.querySelector("HWPML")) return null;
+  const txt = c => [...c.querySelectorAll("P")].map(p => [...p.querySelectorAll("CHAR")].map(x => x.textContent).join("")).join("\n").trim();
+  for(const t of d.querySelectorAll("TABLE")){
+    const rows = [...t.querySelectorAll(":scope > ROW")].map(r => [...r.querySelectorAll(":scope > CELL")].map(c => ({col:+c.getAttribute("ColAddr"), span:+c.getAttribute("ColSpan") || 1, t:txt(c)})));
+    const hi = rows.findIndex(r => r.some(c => /^성\s*명$/.test(c.t))); if(hi < 0) continue;
+    const head = rows[hi], nameCol = head.find(c => /^성\s*명$/.test(c.t)).col;
+    const items = head.filter(c => /만점/.test(c.t)).map(c => { const m = c.t.match(/만점\s*([\d.]+)/), nm = c.t.split(/\n?\(만점/)[0].replace(/\s+/g, " ").trim();
+      return {col:c.col, label:m ? `${nm}(${+m[1]})` : nm} });
+    if(!items.length) continue;
+    const stu = [];
+    rows.slice(hi + 1).forEach(r => { const nc = r.find(c => c.col === nameCol && c.span === 1); if(!nc || !nc.t) return;   // 응시생수·총점·평균 줄은 칸이 합쳐져 있어 빠진다
+      stu.push({name:nc.t, v:items.map(it => scClean(r.find(c => c.col === it.col)?.t)) }) });
+    return {items:items.map(x => x.label), stu};
+  }
+  return null;
+}
+async function scoreFile(files){
+  const f = MSGF(), sc = scoreF(), sel = new Set(f.sel); let hit = 0, bad = 0; const miss = [];
+  for(const file of [...files]){
+    let xml = ""; try{ xml = await file.text() }catch(e){}
+    const t = xml.replace(/^\uFEFF/, "").trimStart().startsWith("<") ? neisParse(xml) : null;
+    if(!t){ bad++; continue }
+    sc.items = t.items.slice(0, 8);
+    t.stu.forEach(x => { const m = scoreMatch("", x.name); if(!m){ miss.push(x.name); return } sc.v[m.id] = x.v.slice(0, 8); sel.add(m.id); hit++ });
+  }
+  f.sel = [...sel]; renderModal();
+  toast(bad && !hit ? "이 파일은 읽지 못했어요. 나이스에서 받은 ‘강의실별 일람표’ 파일을 넣거나, 한글에서 표를 복사해 아래에 붙여 넣어 주세요."
+    : `${hit}명의 점수를 넣었어요.` + (miss.length ? ` 명단에서 찾지 못한 학생 ${miss.length}명: ${miss.slice(0, 4).join(", ")}${miss.length > 4 ? " 외" : ""} — 직접 골라 점수를 적어 주세요.` : "") + (bad ? ` 읽지 못한 파일 ${bad}개.` : ""));
+}
 function scorePaste(){                                            // 엑셀에서 복사: ‘학번 이름 점수…’ (첫 줄이 ‘학번’으로 시작하면 평가 이름으로)
   const f = MSGF(), sc = scoreF(), txt = document.getElementById("sc-paste")?.value || "";
   const lines = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -8377,9 +8419,9 @@ function scorePaste(){                                            // 엑셀에�
   lines.forEach((l, li) => {
     const c = cells(l), ni = c.findIndex(v => /^\d{3,10}$/.test(v));
     if(ni < 0){ if(li === 0 && c.length > 2){ const hi = c.findIndex(v => /학번/.test(v)); const names = c.slice((hi >= 0 ? hi : 0) + 2).filter(Boolean); if(names.length) sc.items = names.slice(0, 8) } return }
-    const num = c[ni], nm = (c[ni + 1] || "").replace(/\s/g, ""), x = ros.find(y => y.number === num && (!nm || y.name.replace(/\s/g, "") === nm)) || ros.find(y => y.number === num);
+    const num = c[ni], nm = (c[ni + 1] || "").replace(/\s/g, ""), x = scoreMatch(num, nm);   // 학번이 안 맞으면(나이스 학번 등) 이름으로
     if(!x){ miss.push(num + (nm ? " " + nm : "")); return }
-    const vals = c.slice(ni + 2); while(sc.items.length < Math.min(vals.length, 8)) sc.items.push("수행평가 " + String.fromCharCode(65 + sc.items.length));
+    const vals = c.slice(ni + 2).filter(v => v !== "").map(scClean); while(sc.items.length < Math.min(vals.length, 8)) sc.items.push("수행평가 " + String.fromCharCode(65 + sc.items.length));
     sc.v[x.id] = sc.items.map((_, i) => vals[i] ?? sc.v[x.id]?.[i] ?? ""); sel.add(x.id); hit++;
   });
   f.sel = [...sel]; const ta = document.getElementById("sc-paste"); if(ta) ta.value = "";
@@ -8461,6 +8503,8 @@ function msgModalHTML(m){
       const sc = scoreF();
       h += `<p class="small muted">학생마다 <b>자기 점수만</b> 담긴 안내가 가요. 학생은 안내를 본 뒤 아래 질문에 <b>예/아니오</b>로 답하고, 선생님은 ‘보낸 안내’에서 응답을 <b>엑셀 파일</b>로 받아요.</p>
       ${msgPickerHTML(f)}
+      <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><label class="btn sm">${ic("file-text", "sm")} 나이스 성적 파일 넣기<input type="file" id="sc-file" accept=".hwp,.xml,.hml" multiple hidden></label>
+        <span class="small muted">나이스 ‘수행평가 강의실별 일람표’(.hwp)를 그대로 넣으면 평가 이름·만점·점수가 채워져요. 반이 여러 개면 파일을 함께 골라요. 학생은 이름으로 찾아요.</span></div>
       <details class="scpaste"><summary>${ic("clipboard", "sm")} 엑셀에서 점수 표 붙여 넣기</summary>
         <p class="hint">엑셀에서 <b>학번 · 이름 · 점수A · 점수B…</b> 칸을 복사해 붙여 넣으세요. 첫 줄이 ‘학번 이름 보고서 발표’ 같은 제목 줄이면 평가 이름도 함께 들어가요. 붙여 넣은 학생은 자동으로 골라져요.</p>
         <textarea id="sc-paste" rows="4" placeholder="학번&#9;이름&#9;보고서&#9;발표&#10;10301&#9;김가온&#9;18&#9;27&#10;10302&#9;나다은&#9;20&#9;25"></textarea>
@@ -10793,6 +10837,7 @@ document.addEventListener("change", e => {
     saveAssign(r, assign).then(ok => { if(ok){ toast("그룹 시간을 저장했어요." + (roomPushOn(r) && el.dataset.f === "startAt" && v > Date.now() ? " 그 시각에 이 그룹 학생에게 알림이 가요." : "")); schedSync({...r, assign}); render() } });
     return;
   }
+  if(el.id === "sc-file"){ if(el.files?.length) scoreFile(el.files); return }
   if(el.id === "h-label"){ S.hlabel = el.value; lsSet("nonjae.hlabel", S.hlabel); render(); return }
   if(el.id === "m-unit"){ S.munit = {...(S.munit || {}), [S.mcourse]: el.value === "*all" ? null : el.value}; render(); return }
   if(el.id === "m-sort" || el.id === "m-dur" || el.id === "s-sort" || el.id === "h-sort"){ S[{"m-sort":"msort","m-dur":"mdur","s-sort":"ss","h-sort":"hsort"}[el.id]] = el.value; if(el.id === "h-sort") lsSet("nonjae.hsort", el.value); render(); document.getElementById(el.id)?.focus(); return }
