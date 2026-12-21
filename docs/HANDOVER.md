@@ -6,6 +6,10 @@
 
 ---
 
+## 2026-12-21j — 창 다시 그릴 때 스크롤 유지
+- renderModal: 같은 창·같은 탭(el.dataset.mk = type|tab)을 다시 그리면 .modal-bg/.modal scrollTop 복원(출석부는 기존 attKeep). 닫으면 mk 지워 다음에 열 때는 맨 위.
+- 증상: 점수 안내 [엑셀 붙여 넣기] 탭 등 창 안 버튼을 누르면 맨 위로 튐.
+
 ## 2026-12-21i — 세특 안내: 나이스 세특 파일 넣기
 - ② 세특 넣기에 [나이스 파일|엑셀 붙여 넣기] 탭(S.stIn, action st-how), input #st-file(.xlsx/.hwp, 여러 개).
 - .xlsx: unzipText(중앙 디렉터리 + DecompressionStream deflate-raw) → xlsxRows(sharedStrings/inlineStr 모두) → stFromRows(머리 줄 성명·세부능력·과목).
