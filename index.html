@@ -1007,9 +1007,20 @@ a.autolink{color:var(--accent);text-decoration:underline;text-underline-offset:2
 .modal.wide{max-width:min(760px,100%)}.sctbl th .btn{white-space:nowrap}
 /* 점수 안내: 단계 카드 — 카드 사이 16px, 카드 안 10px로 맞춘다 */
 .mlead{margin:0 0 4px}
-.mlog{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px;margin-bottom:14px;background:var(--surface)}
-.mlog-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mlog-r b{margin-right:auto}.mlog-r select,.mlog-r input{width:auto;flex:0 1 auto}
-.mlog-f{justify-content:space-between;flex-wrap:nowrap}.mlog .hint{margin:0}
+.mlog{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.mlog-t{font-weight:600;font-size:14px;margin-right:auto;display:inline-flex;gap:4px;align-items:center}
+.mlog select,.mlog input{width:auto;flex:0 1 auto;padding:5px 28px 5px 10px;font-size:14px;min-height:34px}.mlog input{padding-right:8px}
+.mlog .btn small{font-weight:400;opacity:.8}.mlog-d{display:inline-flex;gap:4px;align-items:center}
+.msent{max-height:none;overflow:visible}
+.mitem>summary .mchev{color:var(--muted);transition:transform .15s;display:inline-flex}.mitem[open]>summary .mchev{transform:rotate(180deg)}
+.mitem[open]{display:grid;gap:10px}
+.mqs{margin:0;padding-left:0;list-style:none;display:grid;gap:2px}.mqs b{color:var(--fg);margin-right:4px}
+.mres{border:1px solid var(--line);border-radius:10px;border-collapse:separate;border-spacing:0;overflow:hidden}.mres tr:last-child td{border-bottom:0}.mres td{vertical-align:middle}
+.mres thead th{position:static;white-space:nowrap}
+.mres-n{display:inline-flex;align-items:center;gap:4px}
+.sc-bd{border:0;background:none;color:var(--muted);width:24px;height:24px;border-radius:6px;display:inline-grid;place-items:center;cursor:pointer}.sc-bd:hover{background:var(--sunk);color:var(--fg)}
+.scb-t{white-space:pre-wrap;margin:6px 0 0;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:8px;max-width:420px}
+.mact{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.mact-r{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .mstep{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:10px;margin-top:16px;background:var(--surface)}
 .mstep>*{min-width:0}.mstep .q{margin:0}.mstep .hint{margin:0}
 .mstep-h{display:flex;align-items:center;gap:8px;font-size:15px}.mstep-h .sn{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;background:var(--accent);color:var(--accent-ink,#fff);font-size:12.5px;font-weight:700;flex:0 0 auto}
@@ -2959,7 +2970,7 @@ const Auth = (() => { let t = null; return Object.freeze({ set(v){ if(t === null
 Object.defineProperty(S, "canTeach", {get: () => Auth.teacher, set(){} });        // 예전 코드 호환: 읽기만
 const isTeacher = () => Auth.teacher && S.role === "teacher";                       // 교사 권한 + 교사 화면(학생 화면 미리보기 중이면 false)
 /* 교사만 쓰는 동작: 학생 권한으로는 버튼이 없을 뿐 아니라 호출해도 실행되지 않는다 */
-const TEACHER_ACTS = new Set(["msg-draft-save","msg-draft-del","msg-draft-open","msg-draft-new","bell-open","cport-csv","cport-csv-go","c-seg","c-unit-pick","cinfo-edit","munit","unit-set","unit-rename","unit-save","ufold","att-open","att-close","att-cell","att-day","att-fill","att-deldate","att-adddate","att-month-days","att-csv","att-send","pg-facts","avatar-del","pg-mode","pg-type","pg-gen","pg-copy","pg-apply","msg-kind","sc-iadd","sc-idel","sc-paste","sc-how","msg-log","sc-ins","sc-tpl-reset","sc-export","msg-open","msg-tab","msg-all","msg-none","msg-cls","msg-send","msg-del","msg-withdraw","msg-repush","note-share","c-course","tname-open","tname-later","tname-save","q-custom","q-add","q-del","q-move","course-archive","courses-more","courses-arch","port-student","port-open","stu-close","stu-nav","tmr-start","tmr-add","tmr-pause","tmr-resume","tmr-stop","note-files","note-memoreq","ctx-img-del","lv-state","lv-team","lv-mute","lv-jhide","lv-note-del","lv-nick-reset","lv-del","lv-auto","qfb","qfb-close","fb-chip","pick-tool","mem-open","mem-cls","mem-all","mem-none","course-gsplit","ai-setup","ai-key-save","ai-key-del","ai-suggest","ai-pick","tadmin-open","tadmin-block","tadmin-tab","fbadmin-done","notice-add","notice-del","note-filter","note-req","note-req-send","note-req-cancel","nudge-open","nudge-all","nudge-clear","acct-del-open","acct-del-yes","create","edit-room","dup","dup-list","del","del-yes","del-ask","del-room","status","start-now","unit-pick","toggle","save-feedback","class-fb","pin","pin-move","pin-clear",
+const TEACHER_ACTS = new Set(["msg-draft-save","msg-draft-del","msg-draft-open","msg-draft-new","bell-open","cport-csv","cport-csv-go","c-seg","c-unit-pick","cinfo-edit","munit","unit-set","unit-rename","unit-save","ufold","att-open","att-close","att-cell","att-day","att-fill","att-deldate","att-adddate","att-month-days","att-csv","att-send","pg-facts","avatar-del","pg-mode","pg-type","pg-gen","pg-copy","pg-apply","msg-kind","sc-iadd","sc-idel","sc-paste","sc-how","msg-log","msg-body","sc-ins","sc-tpl-reset","sc-export","msg-open","msg-tab","msg-all","msg-none","msg-cls","msg-send","msg-del","msg-withdraw","msg-repush","note-share","c-course","tname-open","tname-later","tname-save","q-custom","q-add","q-del","q-move","course-archive","courses-more","courses-arch","port-student","port-open","stu-close","stu-nav","tmr-start","tmr-add","tmr-pause","tmr-resume","tmr-stop","note-files","note-memoreq","ctx-img-del","lv-state","lv-team","lv-mute","lv-jhide","lv-note-del","lv-nick-reset","lv-del","lv-auto","qfb","qfb-close","fb-chip","pick-tool","mem-open","mem-cls","mem-all","mem-none","course-gsplit","ai-setup","ai-key-save","ai-key-del","ai-suggest","ai-pick","tadmin-open","tadmin-block","tadmin-tab","fbadmin-done","notice-add","notice-del","note-filter","note-req","note-req-send","note-req-cancel","nudge-open","nudge-all","nudge-clear","acct-del-open","acct-del-yes","create","edit-room","dup","dup-list","del","del-yes","del-ask","del-room","status","start-now","unit-pick","toggle","save-feedback","class-fb","pin","pin-move","pin-clear",
   "present","present-exit","pmode","pnav","pq","pper","pnames","prand","fullscreen","export","export-go","save-tset","tpl-save-open","tpl-save","tpl-cancel","use-tpl","create-save","draft-save","publish-draft","discard-form",
   "preview","preview-form","preview-home","qr","copy-link","save-share","mcourse","course-new","course-edit","course-gadd","course-gdel","course-save","course-del","course-del-yes",
   "roster-open","roster-add","roster-reissue","roster-del","roster-print","rprint-back","rprint-go","lv-rec","lv-rec-f","lv-rec-csv","lv-memf","lv-note-del","lv-note-del-no","lv-note-del-yes","lv-nf","gsel","asg-add-open","asg-add-cancel","asg-add","asg-st","racts","mview","sview","sfilter","sgo","snav","ttab","mfilter","open-student","goal","tpl","st-add","st-del","depth"]);
@@ -7458,7 +7469,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-21e";
+const APP_VERSION = "2026-12-21f";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -8344,6 +8355,7 @@ async function loadMsgSent(){
 function msgOpen(pre, opt){
   const f = MSGF(); f.url = opt?.url || ""; if(pre){ f.sel = [pre]; f.q = ""; f.crs = "" }
   S.modal = {type:"msg", tab:pre ? "new" : (S.msgTab || "new")};
+  if(S.advOpen) Object.keys(S.advOpen).forEach(k => { if(k.startsWith("msg-")) delete S.advOpen[k] }); S.msgBodyX = null;   // 보낸 안내는 열 때마다 모두 접힌 목록으로
   if(!S.demo && S.roster === undefined && !S.rosterLoading){ S.rosterLoading = true; loadRoster().then(() => { S.rosterLoading = false; if(S.modal?.type === "msg") renderModal() }) }
   loadMsgSent();
 }
@@ -8577,26 +8589,27 @@ function msgModalHTML(m){
     h += `${push}<div class="row end"><button class="btn" type="button" data-a="modal-close">닫기</button><button class="btn" type="button" data-a="msg-draft-save">${ic("device-floppy", "sm")} 임시 저장</button><button class="btn pri" type="button" data-a="msg-send" ${S.msgBusy ? "disabled" : ""}>${S.msgBusy ? "보내는 중…" : score ? `점수 안내 보내기${f.sel.length ? ` (${f.sel.length}명)` : ""}` : att ? `출석 현황 보내기${attRows(f).length ? ` (${attRows(f).length}명)` : ""}` : "보내기"}</button></div>`;
   }else{
     const lo = S.msgLog || (S.msgLog = {per:"term", kind:"all", from:"", to:""}), lf = sent.length ? msgLogFilter() : null;
-    if(sent.length) h += `<div class="mlog"><div class="mlog-r"><b>${ic("download", "sm")} 발송 내역 엑셀로 받기</b>
-        <select id="mlog-per" aria-label="기간"><option value="term" ${lo.per === "term" ? "selected" : ""}>이번 학기 (${termRange().label.slice(5)})</option><option value="prev" ${lo.per === "prev" ? "selected" : ""}>지난 학기</option><option value="all" ${lo.per === "all" ? "selected" : ""}>전체</option><option value="custom" ${lo.per === "custom" ? "selected" : ""}>기간 정하기</option></select>
-        <select id="mlog-kind" aria-label="종류"><option value="all" ${lo.kind === "all" ? "selected" : ""}>모든 안내</option><option value="score" ${lo.kind === "score" ? "selected" : ""}>점수·출석 안내만</option><option value="note" ${lo.kind === "note" ? "selected" : ""}>일반 안내만</option></select></div>
-        ${lo.per === "custom" ? `<div class="mlog-r"><input type="date" id="mlog-from" value="${esc(lo.from)}" aria-label="시작일"> ~ <input type="date" id="mlog-to" value="${esc(lo.to)}" aria-label="끝일"></div>` : ""}
-        <div class="mlog-r mlog-f"><span class="small muted">안내 ${lf.list.length}건 · 학생 ${lf.list.reduce((n, b) => n + (b.rcpt || []).length, 0)}줄 · 학생 한 명이 한 줄 (받은 내용·발송일시·읽은 일시·응답)</span>
-        <button class="btn sm pri" type="button" data-a="msg-log" ${lf.list.length ? "" : "disabled"}>${ic("download", "sm")} 받기</button></div>
-        ${sent.length >= 100 ? `<p class="hint">최근 100건까지만 담겨요.</p>` : ""}</div>`;
+    const nLines = lf ? lf.list.reduce((n, b) => n + (b.rcpt || []).length, 0) : 0;
+    if(sent.length) h += `<div class="mlog"><span class="mlog-t">${ic("download", "sm")} 발송 내역</span>
+        <select id="mlog-per" aria-label="기간"><option value="term" ${lo.per === "term" ? "selected" : ""}>이번 학기</option><option value="prev" ${lo.per === "prev" ? "selected" : ""}>지난 학기</option><option value="all" ${lo.per === "all" ? "selected" : ""}>전체</option><option value="custom" ${lo.per === "custom" ? "selected" : ""}>기간 정하기</option></select>
+        <select id="mlog-kind" aria-label="종류"><option value="all" ${lo.kind === "all" ? "selected" : ""}>모든 안내</option><option value="score" ${lo.kind === "score" ? "selected" : ""}>점수·출석만</option><option value="note" ${lo.kind === "note" ? "selected" : ""}>일반 안내만</option></select>
+        ${lo.per === "custom" ? `<span class="mlog-d"><input type="date" id="mlog-from" value="${esc(lo.from)}" aria-label="시작일"> ~ <input type="date" id="mlog-to" value="${esc(lo.to)}" aria-label="끝일"></span>` : ""}
+        <button class="btn sm pri" type="button" data-a="msg-log" ${lf.list.length ? "" : "disabled"} title="학생 한 명이 한 줄: 받은 내용·발송일시·읽은 일시·응답${sent.length >= 100 ? " (최근 100건까지)" : ""}">${ic("download", "sm")} 엑셀로 받기 <small>(${lf.list.length}건 · ${nLines}줄)</small></button></div>`;
     h += !sent.length ? `<p class="muted small">${S.msgSent === undefined ? "불러오는 중…" : "아직 보낸 안내가 없어요."}</p>` : `<div class="msent">${sent.map(b => {
       const rc = Array.isArray(b.rcpt) ? b.rcpt : [], rd = rc.filter(x => x.read_at), un = rc.filter(x => !x.read_at), at = Date.parse(b.at) || b.at, isSc = b.kind === "score";
       const ask = Array.isArray(b.ask) ? b.ask : [], ans = rc.filter(x => x.answered_at), obj = ask.length > 1 ? rc.filter(x => x.answers?.[1] === true).length : 0;
       const lab = (x, ok) => `<span class="mrc ${ok ? "ok" : ""}">${ic(ok ? "check" : "circle-dashed", "sm")} ${esc(msgName(x.sid))}${ok ? ` <small>${esc(fmt(Date.parse(x.read_at) || x.read_at))}</small>` : ""}</span>`;
       const badge = isSc ? `<span class="mread ${ans.length === rc.length ? "all" : ""}">응답 ${ans.length}/${rc.length}${obj ? ` · <b>이의 ${obj}</b>` : ""}</span>` : `<span class="mread ${un.length ? "" : "all"}">${un.length ? `읽음 ${rd.length}/${rc.length}` : "모두 읽음"}</span>`;
       const pend = isSc ? rc.filter(x => !x.answered_at) : un;
-      const body = isSc ? `<div class="sctbl-wrap"><table class="sctbl scres"><thead><tr><th>학생</th>${ask.map(q => `<th>${esc(q)}</th>`).join("")}<th>응답일시</th></tr></thead><tbody>${rc.map(x => `<tr class="${x.answers?.[1] === true ? "obj" : ""}"><td>${esc(msgName(x.sid))}${x.body ? `<details class="scb"><summary class="small muted">보낸 내용</summary><p class="small">${esc(x.body)}</p></details>` : ""}</td>${ask.map((q, i) => `<td>${x.answered_at ? `<b class="yn ${x.answers?.[i] ? "y" : "n"}">${ynOf(x.answers?.[i])}</b>` : `<span class="muted">${x.read_at ? "읽음" : "–"}</span>`}</td>`).join("")}<td class="small">${x.answered_at ? esc(fmt(Date.parse(x.answered_at) || x.answered_at)) : ""}</td></tr>`).join("")}</tbody></table></div>`
+      const qShort = (q, i) => /이의/.test(q) ? "이의 제기" : /확인/.test(q) ? "확인 여부" : `질문 ${i + 1}`, anyAns = ans.length > 0, bOpen = S.msgBody === b.batch;
+      const body = isSc ? `${ask.length ? `<ol class="mqs small muted">${ask.map((q, i) => `<li><b>${esc(qShort(q, i))}</b> ${esc(q)}</li>`).join("")}</ol>` : ""}
+        <table class="sctbl scres mres"><thead><tr><th>학생</th>${ask.map((q, i) => `<th>${esc(qShort(q, i))}</th>`).join("")}${anyAns ? "<th>응답일시</th>" : ""}</tr></thead><tbody>${rc.map(x => `<tr class="${x.answers?.[1] === true ? "obj" : ""}"><td><span class="mres-n">${esc(msgName(x.sid))}${x.body ? `<button class="sc-bd" type="button" data-a="msg-body" data-v="${esc(b.batch + "|" + x.sid)}" aria-label="보낸 내용 보기" title="보낸 내용 보기">${ic("file-text", "sm")}</button>` : ""}</span>${x.body && S.msgBodyX === b.batch + "|" + x.sid ? `<p class="small scb-t">${esc(x.body)}</p>` : ""}</td>${ask.map((q, i) => `<td>${x.answered_at ? `<b class="yn ${x.answers?.[i] ? "y" : "n"}">${ynOf(x.answers?.[i])}</b>` : `<span class="muted small">${x.read_at ? "읽음" : "미응답"}</span>`}</td>`).join("")}${anyAns ? `<td class="small">${x.answered_at ? esc(fmt(Date.parse(x.answered_at) || x.answered_at)) : ""}</td>` : ""}</tr>`).join("")}</tbody></table>`
         : `<p class="mbody">${lnk(b.body)}</p><div class="mrcs">${rd.map(x => lab(x, true)).join("")}${un.map(x => lab(x, false)).join("")}</div>`;
-      return `<details class="mitem${isSc ? " sc" : ""}" data-keep="msg-${esc(b.batch)}" ${S.advOpen?.["msg-" + b.batch] ? "open" : ""}><summary><span class="mt"><b>${isSc ? ic("report-analytics", "sm") + " " : ""}${esc(b.title || String(b.body).slice(0, 40))}</b><small>${esc(fmt(at))} · ${rc.length === 1 ? esc(msgName(rc[0].sid)) : `${rc.length}명`}</small></span>${badge}</summary>
+      return `<details class="mitem${isSc ? " sc" : ""}" data-keep="msg-${esc(b.batch)}" ${S.advOpen?.["msg-" + b.batch] ? "open" : ""}><summary><span class="mt"><b>${isSc ? ic("report-analytics", "sm") + " " : ""}${esc(b.title || String(b.body).slice(0, 40))}</b><small>${esc(fmt(at))} · ${rc.length === 1 ? esc(msgName(rc[0].sid)) : `${rc.length}명`}</small></span>${badge}<span class="mchev">${ic("chevron-down", "sm")}</span></summary>
         ${body}
-        <div class="row end">${isSc ? `<button class="btn sm pri" type="button" data-a="sc-export" data-v="${esc(b.batch)}">${ic("download")} 응답 엑셀로 받기</button>` : ""}${pend.length && !S.demo ? `<button class="btn sm" type="button" data-a="msg-repush" data-v="${esc(b.batch)}">${ic("bell")} ${isSc ? "답하지 않은" : "안 읽은"} ${pend.length}명에게 다시 알림</button>` : ""}
-          ${S.msgDel === b.batch ? `<span class="small">학생 화면에서 사라져요.</span><button class="btn sm" type="button" data-a="msg-del" data-v="">취소</button><button class="btn sm danger" type="button" data-a="msg-withdraw" data-v="${esc(b.batch)}">거두기</button>`
-            : `<button class="btn sm" type="button" data-a="msg-del" data-v="${esc(b.batch)}">${ic("arrow-back-up")} 거두기</button>`}</div></details>` }).join("")}</div>`;
+        <div class="mact">${S.msgDel === b.batch ? `<span class="small">학생 화면에서 사라져요.</span><button class="btn sm" type="button" data-a="msg-del" data-v="">취소</button><button class="btn sm danger" type="button" data-a="msg-withdraw" data-v="${esc(b.batch)}">거두기</button>`
+            : `<button class="btn sm" type="button" data-a="msg-del" data-v="${esc(b.batch)}">${ic("arrow-back-up", "sm")} 거두기</button>`}
+          <span class="mact-r">${pend.length && !S.demo ? `<button class="btn sm" type="button" data-a="msg-repush" data-v="${esc(b.batch)}">${ic("bell", "sm")} ${isSc ? "미응답" : "안 읽은"} ${pend.length}명 다시 알림</button>` : ""}${isSc ? `<button class="btn sm pri" type="button" data-a="sc-export" data-v="${esc(b.batch)}">${ic("download", "sm")} 응답 엑셀로 받기</button>` : ""}</span></div></details>` }).join("")}</div>`;
     h += `<div class="row end"><button class="btn" type="button" data-a="modal-close">닫기</button></div>`;
   }
   return h;
@@ -11920,6 +11933,7 @@ async function act(a, b){
     case "sc-paste": scorePaste(); return;
     case "sc-how": S.scIn = b.dataset.v; renderModal(); return;
     case "msg-log": msgLogExport(); return;
+    case "msg-body": S.msgBodyX = S.msgBodyX === b.dataset.v ? null : b.dataset.v; renderModal(); return;
     case "sc-ins": { const ta = document.getElementById("sc-tpl"), sc = scoreF(); if(!ta) return; const a0 = ta.selectionStart ?? ta.value.length, a1 = ta.selectionEnd ?? a0;
       ta.value = ta.value.slice(0, a0) + b.dataset.v + ta.value.slice(a1); sc.tpl = ta.value; ta.focus(); ta.setSelectionRange(a0 + b.dataset.v.length, a0 + b.dataset.v.length); scoreRefresh(); return }
     case "sc-tpl-reset": scoreF().tpl = SCORE_TPL; break;
