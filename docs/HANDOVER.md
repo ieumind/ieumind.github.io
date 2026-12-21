@@ -6,6 +6,11 @@
 
 ---
 
+## 2026-12-21l — 학생 첫 화면 머리 정리
+- 소개 상자(wbanner)는 처음 들어온 날만(localStorage nonjae.wbseen = 그날 날짜). 활동이 없을 때와 미리보기가 아닌 첫날만. 미리보기는 늘 다시 온 학생처럼(상자 없음).
+- 인사말 아래 .shome-sum: "지금 할 활동 n개 · 마감 임박 n개(24시간 안)" 또는 "지금 할 활동이 없어요".
+- 선생님 안내 바: 안 읽은 게 있으면 "새 안내 n" 배지(눈에 띄게), 다 읽었으면 .inboxbar.quiet 흐린 한 줄 "최근: 제목 (m/d)".
+
 ## 2026-12-21k — 폰 화면(시트)에서 좌우 잘림
 - 원인: 폰은 html zoom 0.9. 이때 position:fixed .modal-bg.sheet 안의 width:auto 그리드 .modal이 뷰포트보다 넓게 잡힘(크롬·iOS 공통) + 그리드 칸이 표 최소 폭만큼 늘어남.
 - .modal-bg.sheet .modal: width:100%;min-width:0;grid-template-columns:minmax(0,1fr). .mitem[open]도 minmax(0,1fr).

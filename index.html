@@ -974,7 +974,8 @@ a.autolink{color:var(--accent);text-decoration:underline;text-underline-offset:2
 .bm-body{font-size:clamp(16px,4.2vw,19px);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;justify-self:stretch;background:var(--paper);border-radius:10px;padding:14px 16px;max-height:46vh;overflow:auto}
 .bm-ok{min-width:200px;font-size:16px;padding:12px 18px}
 .inboxbar{display:flex;gap:10px;align-items:center;width:100%;margin:0 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg);font:inherit;cursor:pointer;text-align:left}
-.inboxbar>span:first-child{flex:1}.inboxbar .new{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--warn-soft);color:var(--warn);font-weight:700}
+.inboxbar>span:first-child{flex:1;min-width:0}
+.inboxbar.quiet{border-color:transparent;background:none;padding:2px;margin:0;color:var(--muted);font-size:14px}.inboxbar.quiet>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inboxbar.quiet:hover{color:var(--fg)}.inboxbar .new{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--warn-soft);color:var(--warn);font-weight:700}
 .inlist{display:grid;gap:8px;max-height:60vh;overflow:auto}.initem{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.initem.new{border-color:var(--warn)}
 .initem .in-h{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.initem p{margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
 .mkind{margin-top:2px}
@@ -1284,6 +1285,7 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .shome-hi{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
 .shome-hi h1{font-family:var(--f-display);font-size:clamp(26px,4vw,34px);line-height:1.3;margin-top:4px}
 .shome-hi p{color:var(--muted);margin-top:4px}
+.shome-hi .eyebrow{margin:0}.shome-hi h1{margin-top:2px}.shome-sum{font-size:15px;margin-top:6px!important;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}.shome-sum b{color:var(--fg)}.shome-sum .soon{color:var(--warn);display:inline-flex;align-items:center;gap:3px}
 .sstats{display:flex;gap:8px}
 .sstats > div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-width:84px;display:grid;gap:2px}
 .sstats b{font-family:var(--f-mono);font-size:24px;font-variant-numeric:tabular-nums;line-height:1.1}
@@ -4047,10 +4049,15 @@ function viewDashList(groups, all){
   const nm = splitAuthor(S.name).name.trim(), now = new Date();
   const items = all.map(r => ({r, st:homeState(r)})), cnt = k => items.filter(x => x.st.k === k).length;
   const nextTodo = items.filter(x => x.st.o < 2).sort((a, b) => a.st.o - b.st.o || (a.r.dueAt||9e15) - (b.r.dueAt||9e15) || (b.r.createdAt||0) - (a.r.createdAt||0));
+  const nTodo = nextTodo.length, nSoon = nextTodo.filter(x => x.r.dueAt && x.r.dueAt - Date.now() < 864e5 && x.r.dueAt > Date.now()).length;
+  const today = now.toDateString(), seen = lsGet("nonjae.wbseen");   // 소개 상자는 처음 들어온 날만 (미리보기는 늘 다시 온 학생처럼)
+  if(!seen && groups.size && !S.preview) lsSet("nonjae.wbseen", today);
+  const firstVisit = !S.preview && (!seen || seen === today);
   let h = `<section class="shome">
     <div class="shome-hi"><div><div class="eyebrow">오늘은 ${now.getMonth()+1}월 ${now.getDate()}일 ${"일월화수목금토"[now.getDay()]}요일</div>
-      <h1>${nm ? `${esc(nm)}님, 안녕하세요` : "안녕하세요"}</h1></div></div>
-    ${wbanner("내 생각을 쓰고, 친구의 생각을 만나고, 다시 생각해 보세요.")}`;
+      <h1>${nm ? `${esc(nm)}님, 안녕하세요` : "안녕하세요"}</h1>
+      ${groups.size ? `<p class="shome-sum">${nTodo ? `<span>지금 할 활동 <b>${nTodo}개</b></span>${nSoon ? ` · <b class="soon">${ic("alarm", "sm")} 마감 임박 ${nSoon}개</b>` : ""}` : `${ic("circle-check", "sm")} 지금 할 활동이 없어요`}</p>` : ""}</div></div>
+    ${firstVisit || !groups.size ? wbanner("내 생각을 쓰고, 친구의 생각을 만나고, 다시 생각해 보세요.") : ""}`;
   h += pushBarHTML() + inboxBarHTML();
   const live = [...groups.values()].flat().filter(r => { const t = tmrOf(r); return t && t.st !== "end" });   // ⏱ 선생님이 타이머를 켠 활동 = 지금 수업 중
   h += live.map(r => `<button class="livebar" type="button" data-a="open" data-id="${esc(r.id)}" data-tmr="${esc(r.id)}"><span>${ic("clock")} <b>지금 수업 중</b> · ${esc(r.title)}</span><b class="tmr-t">${mmss(tmrOf(r).left)}</b>${ic("arrow-right")}</button>`).join("");
@@ -7486,7 +7493,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-21k";
+const APP_VERSION = "2026-12-21l";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -9064,7 +9071,10 @@ function inboxListHTML(){
     <div class="row end"><button class="btn pri" type="button" data-a="modal-close">닫기</button></div>`;
 }
 const inboxBarHTML = () => { const xs = inboxOf(), un = xs.filter(msgPending).length;
-  return xs.length ? `<button class="inboxbar" type="button" data-a="inbox-open"><span>${ic("mail")} <b>선생님 안내</b> ${xs.length}개</span>${un ? `<span class="new">확인할 안내 ${un}</span>` : `<span class="muted small">모두 확인했어요</span>`}${ic("arrow-right")}</button>` : "" };
+  if(!xs.length) return "";
+  if(un) return `<button class="inboxbar" type="button" data-a="inbox-open"><span>${ic("mail")} <b>선생님 안내</b></span><span class="new">새 안내 ${un}</span>${ic("arrow-right")}</button>`;
+  const last = [...xs].sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0))[0], d = new Date(Date.parse(last.at) || Date.now());
+  return `<button class="inboxbar quiet" type="button" data-a="inbox-open"><span>${ic("mail", "sm")} 선생님 안내 · 최근: ${esc(last.title || "안내")} <span class="muted">(${d.getMonth() + 1}/${d.getDate()})</span></span>${ic("chevron-right", "sm")}</button>` };
 document.addEventListener("visibilitychange", () => { if(!document.hidden && Date.now() - INBOX_AT > 60000) loadInbox() });
 
 /* 📢 과목 공지: 학생의 과목 화면 맨 위에 1~2개 띄운다 (과목 문서의 notices에 저장) */
