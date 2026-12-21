@@ -1008,6 +1008,17 @@ a.autolink{color:var(--accent);text-decoration:underline;text-underline-offset:2
 /* 점수 안내: 단계 카드 — 카드 사이 16px, 카드 안 10px로 맞춘다 */
 .mlead{margin:0 0 4px}
 .mkind{flex-wrap:wrap}.mkind button{flex:1 1 0;white-space:nowrap}
+/* 개별 안내: 위는 밑줄 탭(창 나누기), 아래는 종류 카드(고르기) */
+.utabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:2px 0 16px;overflow-x:auto;scrollbar-width:none}.utabs::-webkit-scrollbar{display:none}
+.utabs button{border:0;background:none;padding:10px 12px;margin-bottom:-1px;border-bottom:2px solid transparent;color:var(--muted);font:inherit;font-size:15px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.utabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent);font-weight:700}.utabs button:hover{color:var(--fg)}
+.ub{font-size:11.5px;font-weight:700;min-width:20px;height:20px;padding:0 6px;border-radius:99px;display:inline-grid;place-items:center;background:var(--sunk);color:var(--muted)}.ub.warn{background:var(--warn-soft);color:var(--warn)}
+.kcards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:4px}
+.kcards button{display:grid;justify-items:start;gap:2px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;font:inherit;color:var(--fg)}
+.kcards button:hover{border-color:var(--accent)}
+.kcards .kc-i{color:var(--muted);margin-bottom:2px;display:inline-flex}.kcards b{font-size:14.5px}.kcards small{font-size:12px;color:var(--muted);line-height:1.35}
+.kcards button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}.kcards button[aria-pressed="true"] .kc-i{color:var(--accent)}
+@media (max-width:640px){.kcards{grid-template-columns:1fr 1fr}}
 .st-opt{gap:10px;align-items:flex-end;flex-wrap:wrap}.st-opt .q{margin:0;flex:1 1 160px}.st-opt .q:last-child{flex:0 1 160px}
 .stlist{display:grid;gap:10px}.strow{display:grid;gap:4px}.strow-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
 .strow textarea{min-height:76px;font-family:inherit;font-size:14px;line-height:1.55}.stb{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}.stb.over{color:var(--danger,#c0392b);font-weight:700}
@@ -7474,7 +7485,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-21g";
+const APP_VERSION = "2026-12-21h";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -8604,26 +8615,26 @@ function msgDraftsHTML(){
 function msgModalHTML(m){
   const f = MSGF(), sent = S.msgSent || [], tab = m.tab === "sent" || m.tab === "drafts" ? m.tab : "new", score = f.kind === "score", att = f.kind === "attend", stk = f.kind === "seteuk", nDraft = msgDrafts().length;
   let h = `<h3>${ic("mail")} 학생에게 개별 안내</h3>
-    <div class="seg" role="tablist"><button type="button" data-a="msg-tab" data-v="new" aria-pressed="${tab === "new"}">${ic("pencil", "sm")} 새 안내</button><button type="button" data-a="msg-tab" data-v="drafts" aria-pressed="${tab === "drafts"}">${ic("device-floppy", "sm")} 임시 저장${nDraft ? ` ${nDraft}` : ""}</button><button type="button" data-a="msg-tab" data-v="sent" aria-pressed="${tab === "sent"}">${ic("mailbox", "sm")} 보낸 안내${sent.length ? ` ${sent.length}` : ""}</button></div>`;
+    <div class="utabs" role="tablist">${[["new", "pencil", "새 안내", ""], ["drafts", "device-floppy", "임시 저장", nDraft ? `<span class="ub">${nDraft}</span>` : ""],
+      ["sent", "mailbox", "보낸 안내", sent.length ? `<span class="ub${sent.some(b => (b.rcpt || []).some(x => Array.isArray(b.ask) && b.ask.length ? !x.answered_at : !x.read_at)) ? " warn" : ""}" title="${sent.length}건">${sent.length}</span>` : ""]].map(([k, i, l, x]) =>
+      `<button type="button" role="tab" data-a="msg-tab" data-v="${k}" aria-selected="${tab === k}" aria-pressed="${tab === k}">${ic(i, "sm")} ${l}${x}</button>`).join("")}</div>`;
   if(tab === "drafts"){ return h + msgDraftsHTML() + `<div class="row end"><button class="btn" type="button" data-a="modal-close">닫기</button></div>` }
   if(tab === "new"){
     if(S.msgDraftId && msgDrafts().some(x => x.id === S.msgDraftId)) h += `<p class="mdraft-note small">${ic("device-floppy", "sm")} 임시 저장한 안내를 고치는 중이에요. 보내면 저장함에서 빠져요. <button class="linkbtn small" type="button" data-a="msg-draft-new">새로 쓰기</button></p>`;
     const push = S.demo ? "" : `<label class="tgl"><input type="checkbox" id="msg-push" ${f.push ? "checked" : ""}><span>${ic("bell", "sm")} 알림을 켠 학생은 휴대폰 알림도 받기${score ? " (알림에는 점수가 보이지 않아요)" : att ? " (알림에는 출석 기록이 보이지 않아요)" : stk ? " (알림에는 세특 내용이 보이지 않아요)" : ""}</span></label>`;
     const st = (n, t, x = "") => `<div class="mstep-h"><span class="sn">${n}</span><b>${t}</b>${x}</div>`, who = `<section class="mstep mstep-who">${st(1, "받는 학생", ` <span class="pill">${f.sel.length}명</span>`)}${msgPickerHTML(f)}</section>`;
-    h += `<div class="seg mkind" role="group" aria-label="안내 종류">${[["note", "message-circle", "일반 안내"], ["score", "report-analytics", "점수 안내"], ["attend", "clipboard-list", "출석 현황"], ["seteuk", "file-text", "세특 안내"]].map(([k, i, l]) =>
-      `<button type="button" data-a="msg-kind" data-v="${k}" aria-pressed="${(f.kind || "note") === k || (k === "note" && !score && !att && !stk)}">${ic(i, "sm")} ${l}</button>`).join("")}</div>`;
+    h += `<div class="kcards" role="group" aria-label="안내 종류">${[["note", "message-circle", "일반 안내", "같은 글을 여럿에게"], ["score", "report-analytics", "점수 안내", "학생마다 자기 점수"], ["attend", "clipboard-list", "출석 현황", "그 달 출석 기록"], ["seteuk", "file-text", "세특 안내", "세특 초안 확인"]].map(([k, i, l, d]) =>
+      `<button type="button" data-a="msg-kind" data-v="${k}" aria-pressed="${(f.kind || "note") === k || (k === "note" && !score && !att && !stk)}"><span class="kc-i">${ic(i)}</span><b>${l}</b><small>${d}</small></button>`).join("")}</div>`;
     if(att){ h += attMsgHTML(f, st, who) }
     else if(stk){ h += stMsgHTML(f, st, who) }
     else if(!score){
-      h += `<p class="small muted mlead">고른 학생에게만 보여요. 학생이 다음에 생각이음을 열면 <b>화면 가운데에 크게</b> 뜨고, ‘확인했어요’를 누르면 <b>읽음</b>으로 표시돼요.</p>
-      ${who}
+      h += `${who}
       <section class="mstep">${st(2, "안내 내용")}
         <div class="q"><label for="msg-title">제목 <span class="opt">(선택)</span></label><input type="text" id="msg-title" maxlength="60" value="${esc(f.title)}" placeholder="예: 수행평가 보충 안내"></div>
         <div class="q"><label for="msg-body">내용 <span class="req">*</span></label><textarea id="msg-body" class="msg-ta" rows="4" maxlength="1000" placeholder="예: 지난 시간 결석해서 3·1 운동 활동을 아직 못 했어요. 이번 주 금요일까지 해 주세요.">${esc(f.body)}</textarea></div></section>`;
     }else{
       const sc = scoreF(), how = S.scIn === "paste" ? "paste" : "neis";
-      h += `<p class="small muted mlead">학생마다 <b>자기 점수만</b> 담긴 안내가 가요. 학생은 예/아니오로 답하고, 응답은 ‘보낸 안내’에서 엑셀로 받아요.</p>
-      ${who}
+      h += `${who}
       <section class="mstep">${st(2, "점수 넣기")}
         <div class="seg sc-how" role="tablist"><button type="button" data-a="sc-how" data-v="neis" aria-pressed="${how === "neis"}">${ic("file-text", "sm")} 나이스 파일</button><button type="button" data-a="sc-how" data-v="paste" aria-pressed="${how === "paste"}">${ic("clipboard", "sm")} 엑셀 붙여 넣기</button></div>
         ${how === "neis" ? `<div class="sc-in"><label class="btn sm pri">${ic("file-text", "sm")} 나이스 성적 파일 고르기<input type="file" id="sc-file" accept=".hwp,.xml,.hml" multiple hidden></label>
@@ -8916,8 +8927,7 @@ function attRefresh(){
 }
 function attMsgHTML(f, st, who){
   const at = attF();
-  return `<p class="small muted mlead">학생마다 <b>자기 출석 기록만</b> 담긴 안내가 가요. 출석부에 적은 그 달 기록으로 만들고, 학생은 예/아니오로 답해요. 응답은 ‘보낸 안내’에서 엑셀로 받아요.</p>
-    ${who}
+  return `${who}
     <section class="mstep">${st(2, "보낼 달")}
       <div class="row" style="gap:8px;flex-wrap:wrap"><input type="month" id="at-ym" value="${esc(at.ym)}" style="max-width:190px" aria-label="보낼 달"><button class="btn sm" type="button" data-a="att-open" data-v="msg">${ic("clipboard-list", "sm")} 출석부에서 입력·확인</button></div>
       <p class="hint" id="at-hint">${esc(attHint(f))}</p></section>
@@ -8929,8 +8939,7 @@ function attMsgHTML(f, st, who){
 }
 function stMsgHTML(f, stp, who){
   const st = stF();
-  return `<p class="small muted mlead">학생마다 <b>자기 세특만</b> 담긴 안내가 가요. 학생은 확인 여부·수정 요청을 예/아니오로 답하고, 응답은 ‘보낸 안내’에서 엑셀로 받아요.</p>
-    ${who}
+  return `${who}
     <section class="mstep">${stp(2, "세특 넣기")}
       <div class="row st-opt"><div class="q"><label for="st-subj">과목</label><input type="text" id="st-subj" maxlength="30" value="${esc(st.subj)}" placeholder="예: 한국사2"></div>
         <div class="q"><label for="st-max">바이트 한도</label><select id="st-max">${[[1500, "1500바이트"], [1000, "1000바이트"], [0, "확인 안 함"]].map(([v, l]) => `<option value="${v}" ${+st.max === v ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
