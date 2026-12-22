@@ -1042,7 +1042,19 @@ a.autolink{color:var(--accent);text-decoration:underline;text-underline-offset:2
 .mres-n{display:inline}.mres-n .sc-bd{vertical-align:middle;margin-left:2px}.mres{width:100%}.mres-t{word-break:keep-all;min-width:44px}.mres-w{overflow-x:auto;min-width:0;max-width:100%}
 @media (max-width:640px){.mres thead th{white-space:normal;word-break:keep-all}.mres th,.mres td{padding:8px 6px}.mres td{font-size:14px}}
 .sc-bd{border:0;background:none;color:var(--muted);width:24px;height:24px;border-radius:6px;display:inline-grid;place-items:center;cursor:pointer}.sc-bd:hover{background:var(--sunk);color:var(--fg)}
-.scb-t{white-space:pre-wrap;margin:6px 0 0;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:8px;max-width:420px}
+.scb-t{white-space:pre-wrap;margin:0;padding:2px 0 2px 12px;border-left:3px solid var(--accent-soft,var(--line));font-size:14px;line-height:1.65;color:var(--fg);max-width:70ch}
+.mres tr.bopen>td{border-bottom:0}.mres-bd>td{padding-top:0!important;background:none}.sc-bd.on{color:var(--accent);background:var(--accent-soft)}
+@media (max-width:640px){                                         /* 폰: 학생 한 명 = 카드 한 장(이름 / 응답 칩) */
+  .mres thead{display:none}.mres,.mres tbody{display:block;border:0}.mres-w{overflow:visible}
+  .mres tr:not(.mres-bd){display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 2px 8px;border-top:1px solid var(--line)}
+  .mres tr:not(.mres-bd)>td{display:inline-flex;align-items:center;gap:4px;padding:0!important;border:0!important;font-size:13px}
+  .mres tr:not(.mres-bd)>td.mres-who{flex:1 0 100%;font-size:15px}
+  .mres tr:not(.mres-bd)>td[data-l]{background:var(--sunk);border-radius:99px;padding:2px 10px!important}
+  .mres tr:not(.mres-bd)>td[data-l]::before{content:attr(data-l);color:var(--muted);font-size:12px}
+  .mres tr:not(.mres-bd)>td.mres-t{color:var(--muted)}.mres tr:not(.mres-bd)>td.mres-t:empty{display:none}
+  .mres tr.mres-bd{display:block}.mres tr.mres-bd>td{display:block;padding:0 2px 12px!important;border:0!important}
+  .mres tr.obj:not(.mres-bd)>td:not([data-l]){background:none}.mres tr.obj .mres-who{color:var(--warn);font-weight:700}
+}
 .mact{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.mact-r{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .mstep{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:10px;margin-top:16px;background:var(--surface)}
 .mstep>*{min-width:0}.mstep .q{margin:0}.mstep .hint{margin:0}
@@ -7527,7 +7539,7 @@ document.addEventListener("pointerdown", e => {
 });
 /* 🔄 새 버전 알림: 배포 때마다 APP_VERSION과 version.json의 v를 같은 값으로 올린다.
    GitHub Pages는 화면을 10분쯤 기억하므로, 옛 화면이면 아래쪽에 ‘새로고침’ 띠를 띄우고 주소를 바꿔 새로 받는다 */
-const APP_VERSION = "2026-12-21m";
+const APP_VERSION = "2026-12-22a";
 async function checkVersion(){
   if(!/^https?:$/.test(location.protocol)) return;
   try{
@@ -8777,7 +8789,9 @@ function msgModalHTML(m){
       const pend = isSc ? rc.filter(x => !x.answered_at) : un;
       const qShort = (q, i) => /이의/.test(q) ? "이의 제기" : /수정/.test(q) ? "수정 요청" : /확인/.test(q) ? "확인 여부" : `질문 ${i + 1}`, anyAns = ans.length > 0, bOpen = S.msgBody === b.batch;
       const body = isSc ? `${ask.length ? `<ol class="mqs small muted">${ask.map((q, i) => `<li><b>${esc(qShort(q, i))}</b> ${esc(q)}</li>`).join("")}</ol>` : ""}
-        <div class="mres-w"><table class="sctbl scres mres"><thead><tr><th>학생</th>${ask.map((q, i) => `<th>${esc(qShort(q, i))}</th>`).join("")}${anyAns ? "<th>응답 시각</th>" : ""}</tr></thead><tbody>${rc.map(x => `<tr class="${x.answers?.[1] === true ? "obj" : ""}"><td><span class="mres-n">${esc(msgName(x.sid))}${x.body ? `<button class="sc-bd" type="button" data-a="msg-body" data-v="${esc(b.batch + "|" + x.sid)}" aria-label="보낸 내용 보기" title="보낸 내용 보기">${ic("file-text", "sm")}</button>` : ""}</span>${x.body && S.msgBodyX === b.batch + "|" + x.sid ? `<p class="small scb-t">${esc(x.body)}</p>` : ""}</td>${ask.map((q, i) => `<td>${x.answered_at ? `<b class="yn ${x.answers?.[i] ? "y" : "n"}">${ynOf(x.answers?.[i])}</b>` : `<span class="muted small">${x.read_at ? "읽음" : "미응답"}</span>`}</td>`).join("")}${anyAns ? `<td class="small mres-t">${x.answered_at ? esc(msgDT(x.answered_at).slice(5).replace("-", "/")) : ""}</td>` : ""}</tr>`).join("")}</tbody></table></div>`
+        <div class="mres-w"><table class="sctbl scres mres"><thead><tr><th>학생</th>${ask.map((q, i) => `<th>${esc(qShort(q, i))}</th>`).join("")}${anyAns ? "<th>응답 시각</th>" : ""}</tr></thead><tbody>${rc.map(x => { const bk = b.batch + "|" + x.sid, open = x.body && S.msgBodyX === bk;
+          return `<tr class="${x.answers?.[1] === true ? "obj" : ""}${open ? " bopen" : ""}"><td class="mres-who"><span class="mres-n">${esc(msgName(x.sid))}${x.body ? `<button class="sc-bd${open ? " on" : ""}" type="button" data-a="msg-body" data-v="${esc(bk)}" aria-expanded="${!!open}" aria-label="보낸 내용 보기" title="보낸 내용 보기">${ic("file-text", "sm")}</button>` : ""}</span></td>${ask.map((q, i) => `<td data-l="${esc(qShort(q, i))}">${x.answered_at ? `<b class="yn ${x.answers?.[i] ? "y" : "n"}">${ynOf(x.answers?.[i])}</b>` : `<span class="muted small">${x.read_at ? "읽음" : "미응답"}</span>`}</td>`).join("")}${anyAns ? `<td class="small mres-t">${x.answered_at ? esc(msgDT(x.answered_at).slice(5).replace("-", "/")) : ""}</td>` : ""}</tr>
+          ${open ? `<tr class="mres-bd"><td colspan="${1 + ask.length + (anyAns ? 1 : 0)}"><p class="scb-t">${esc(x.body)}</p></td></tr>` : ""}` }).join("")}</tbody></table></div>`
         : `<p class="mbody">${lnk(b.body)}</p><div class="mrcs">${rd.map(x => lab(x, true)).join("")}${un.map(x => lab(x, false)).join("")}</div>`;
       return `<details class="mitem${isSc ? " sc" : ""}" data-keep="msg-${esc(b.batch)}" ${S.advOpen?.["msg-" + b.batch] ? "open" : ""}><summary><span class="mt"><b>${isSc ? ic("report-analytics", "sm") + " " : ""}${esc(b.title || String(b.body).slice(0, 40))}</b><small>${esc(fmt(at))} · ${rc.length === 1 ? esc(msgName(rc[0].sid)) : `${rc.length}명`}</small></span>${badge}<span class="mchev">${ic("chevron-down", "sm")}</span></summary>
         ${body}

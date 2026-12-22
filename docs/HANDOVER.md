@@ -6,6 +6,10 @@
 
 ---
 
+## 2026-12-22a — 보낸 안내 표: 펼친 글 넓게·폰 카드
+- 📄(msg-body)로 펼친 글은 학생 줄 아래 새 줄(tr.mres-bd, colspan 전체)에. 테두리 상자 대신 왼쪽 색 줄(.scb-t, 최대 70ch).
+- 폰(≤640): thead 숨기고 학생 한 명 = 카드(이름 한 줄 + 응답 칩 td[data-l]::before 칸 이름). 수정 요청·이의 '예'는 이름 주황 굵게.
+
 ## 2026-12-21m — 맨 위로 버튼
 - #totop(지름 40, 반투명): 스크롤이 화면 높이 2배를 넘을 때만 .on. 입력칸·textarea·select·contenteditable에 포커스면 숨김.
 - 스크롤 대상 totopScroller(): 열린 창이 있으면 .modal-bg 또는 .modal 중 실제로 스크롤되는 것, 아니면 window. scroll(capture)·resize·focus·#modal MutationObserver로 갱신(rAF 1회).
